@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { recoveryOrigin, passwordValidation, validRecoveryToken } from '@/features/auth/recovery'
+import { acceptsRegistrationTerms, REGISTRATION_TERMS_VERSION } from '@/lib/registration-consent'
 
 
 import { createClient } from '@/lib/supabase/server'
@@ -82,6 +83,9 @@ export async function login(prevState: unknown, formData: FormData) {
 }
 
 export async function signup(prevState: unknown, formData: FormData) {
+    if (!acceptsRegistrationTerms(formData.get('acceptedTerms'))) {
+        return { error: 'Confirma a maioridade e aceita os Termos e Condições para criar a conta.' }
+    }
     const supabase = await createClient()
 
     const securityError = await verifyTurnstile(formData.get('cf-turnstile-response'))
@@ -113,7 +117,9 @@ export async function signup(prevState: unknown, formData: FormData) {
             data: {
                 full_name: fullName,
                 birth_date: birthDate,
-                nationality: nationality
+                nationality: nationality,
+                registration_terms_version: REGISTRATION_TERMS_VERSION,
+                registration_terms_accepted_at: new Date().toISOString()
             },
         },
     })

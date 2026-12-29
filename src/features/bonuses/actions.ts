@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
+import type { Bonus, BonusStatus, PromoCode, UserBonus, UserVip, VipLevel } from './types'
 
 // ============================================
 // USER-FACING ACTIONS
@@ -24,6 +25,7 @@ export async function getUserBonuses() {
         `)
         .eq('user_id', user.id)
         .order('activated_at', { ascending: false })
+        .overrideTypes<UserBonus[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { bonuses: data }
@@ -70,12 +72,13 @@ export async function getVipStatus() {
             level:vip_levels(*)
         `)
         .eq('user_id', user.id)
-        .single()
+        .single<UserVip>()
 
     const { data: levels } = await supabase
         .from('vip_levels')
         .select('*')
         .order('sort_order', { ascending: true })
+        .overrideTypes<VipLevel[], { merge: false }>()
 
     return { vip, levels }
 }
@@ -102,29 +105,18 @@ export async function getAvailableBonuses() {
 export async function hasActiveFreePlay(userId: string): Promise<boolean> {
     const supabase = await createClient()
 
-    const { data } = await supabase
+    // Apply the relationship filter before limiting the result. A player may
+    // have several active bonuses and only one of them may grant free play.
+    const { data, error } = await supabase
         .from('user_bonuses')
-        .select('id')
+        .select('id, bonus:bonuses!inner(type)')
         .eq('user_id', userId)
         .eq('status', 'active')
+        .eq('bonus.type', 'free_play')
         .limit(1)
-        .single()
+        .maybeSingle()
 
-    // Also check if the linked bonus is of type free_play
-    if (!data) return false
-
-    const { data: userBonus } = await supabase
-        .from('user_bonuses')
-        .select(`
-            id,
-            bonus:bonuses(type)
-        `)
-        .eq('user_id', userId)
-        .eq('status', 'active')
-        .limit(1)
-        .single()
-
-    return (userBonus?.bonus as any)?.type === 'free_play'
+    return !error && Boolean(data)
 }
 
 // ============================================
@@ -164,7 +156,7 @@ export async function createBonus(formData: FormData) {
         action: 'create_bonus',
         entityType: 'bonus',
         entityId: data.id,
-        details: bonusData as any,
+        details: bonusData,
     })
 
     revalidatePath('/admin/bonuses')
@@ -174,14 +166,16 @@ export async function createBonus(formData: FormData) {
 /**
  * Atualizar bónus (admin)
  */
-export async function updateBonus(bonusId: string, updates: Record<string, any>) {
+export async function updateBonus(bonusId: string, updates: { status: BonusStatus }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
+    if (!['active', 'paused'].includes(updates?.status)) return { error: 'Estado de bónus inválido' }
+    const { status } = updates
     const { error } = await supabase
         .from('bonuses')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ status, updated_at: new Date().toISOString() })
         .eq('id', bonusId)
 
     if (error) return { error: error.message }
@@ -191,7 +185,7 @@ export async function updateBonus(bonusId: string, updates: Record<string, any>)
         action: 'update_bonus',
         entityType: 'bonus',
         entityId: bonusId,
-        details: updates,
+        details: { status },
     })
 
     revalidatePath('/admin/bonuses')
@@ -208,6 +202,7 @@ export async function getAllBonuses() {
         .from('bonuses')
         .select('*')
         .order('created_at', { ascending: false })
+        .overrideTypes<Bonus[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { bonuses: data }
@@ -262,6 +257,7 @@ export async function getAllPromoCodes() {
             bonus:bonuses(name, type)
         `)
         .order('created_at', { ascending: false })
+        .overrideTypes<PromoCode[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { promoCodes: data }

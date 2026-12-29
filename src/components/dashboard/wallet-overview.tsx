@@ -1,78 +1,30 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
+import { History, Plus } from 'lucide-react'
+import { formatCredits, useBalance } from './header-balance'
 
-export function WalletOverview({
-    initialBalance,
-    userId
-}: {
-    initialBalance: number,
-    userId: string
-}) {
-    const [balance, setBalance] = useState(initialBalance)
-    const supabase = createClient()
-
-    useEffect(() => {
-        setBalance(initialBalance)
-    }, [initialBalance])
-
-    useEffect(() => {
-        if (!userId) return
-
-        const channel = supabase
-            .channel(`wallet-${userId}`)
-            .on(
-                'postgres_changes',
-                {
-                    event: 'UPDATE',
-                    schema: 'public',
-                    table: 'wallets',
-                    filter: `user_id=eq.${userId}`
-                },
-                (payload) => {
-                    if (payload.new && typeof payload.new.balance === 'number') {
-                        setBalance(payload.new.balance)
-                    }
-                }
-            )
-            .subscribe()
-
-        return () => {
-            supabase.removeChannel(channel)
-        }
-    }, [userId, supabase])
-
+export function WalletOverview({ allowCredits }: { allowCredits: boolean }) {
+    const balance = useBalance()
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/90 p-6 text-white shadow-xl shadow-accent/20">
-            <div className="relative z-10">
-                <p className="text-sm font-medium opacity-80">Créditos fictícios · sem valor monetário</p>
-                <p className="mt-2 text-4xl font-bold tracking-tight">
-                    {Number(balance).toFixed(2)} MZN
-                </p>
-            </div>
-            <div className="mt-8 flex gap-3">
-                <Link
-                    href="/dashboard/wallet/deposit"
-                    className="flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-sm font-semibold backdrop-blur-md transition-colors hover:bg-white/30"
-                >
-                    <ArrowDownLeft className="h-4 w-4" />
-                    Adicionar créditos
-                </Link>
-                <Link
-                    href="/dashboard/wallet/withdraw"
-                    className="flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-sm font-semibold backdrop-blur-md transition-colors hover:bg-white/30"
-                >
-                    <ArrowUpRight className="h-4 w-4" />
-                    Sobre levantamentos
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+            <p className="font-medium text-muted-foreground">Créditos de teste</p>
+            <p className="mt-2 text-4xl font-bold tracking-tight text-primary tabular-nums">
+                {balance === null ? 'Indisponível' : formatCredits(balance)}
+            </p>
+            <p className="mt-3 text-sm text-muted-foreground">Os créditos são gratuitos, sem valor monetário e sem possibilidade de levantamento.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+                {allowCredits && balance !== null && (
+                    <Link href="/dashboard/wallet/deposit" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-foreground hover:bg-[#eaca73]">
+                        <Plus size={18} aria-hidden /> Adicionar créditos
+                    </Link>
+                )}
+                <Link href="/dashboard/history" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:border-accent">
+                    <History size={18} aria-hidden /> Ver movimentos
                 </Link>
             </div>
-
-            {/* Decorative circles */}
-            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-            <div className="absolute -bottom-6 -right-6 h-32 w-32 rounded-full bg-white/10 blur-xl" />
+            {balance === null && <p role="alert" className="mt-5 text-sm">Não foi possível consultar a carteira. <Link className="underline" href="/dashboard/support">Contactar o apoio</Link></p>}
+            <Link href="/dashboard/wallet/withdraw" className="mt-5 inline-block text-sm text-muted-foreground underline">Sobre levantamentos</Link>
         </div>
     )
 }

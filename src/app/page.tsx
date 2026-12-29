@@ -1,166 +1,134 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { ArrowRight, ChevronDown, CirclePlay, ShieldCheck } from 'lucide-react'
 import { BetaNotice } from '@/components/beta-notice'
-import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-import { GlobalHeader } from "@/components/layout/global-header";
-import { GlobalFooter } from "@/components/layout/global-footer";
+import { GlobalHeader } from '@/components/layout/global-header'
+import { GlobalFooter } from '@/components/layout/global-footer'
+import { SuecaHand } from '@/components/sueca-hand'
+import { createClient } from '@/lib/supabase/server'
+import { institutional } from '@/lib/institutional'
+import { operationalPolicy } from '@/lib/operational-policy'
 
+const questions = [
+    ['Preciso de uma conta para experimentar?', 'Pode jogar uma partida de demonstração com três jogadores automáticos, sem registo. Basta abrir o jogo no navegador do telemóvel ou do computador, com ligação à internet.'],
+    ['Como entro numa mesa com outras pessoas?', 'Crie uma conta, confirme que reside e participa em Moçambique e aceite os termos na página de participação responsável. Consulte o saldo na Carteira e escolha uma mesa com entrada compatível. A adição de créditos de teste depende da elegibilidade da conta e pode exigir verificação de identidade.'],
+    ['Há pagamentos ou prémios em dinheiro?', 'Não. Os créditos de teste são gratuitos, não têm valor monetário e não podem ser levantados. A operação com dinheiro real depende de licença e da contratação de um prestador de pagamentos.'],
+    ['Como se calcula a taxa simulada?', 'Nas mesas online, quatro entradas de 100 créditos formam um total de 400. A taxa simulada de 20% deixa 320 para a equipa vencedora, ou 160 por jogador. Num empate, cada jogador recebe a sua entrada de volta e a taxa é zero.'],
+    ['Posso fazer uma pausa?', 'Sim. Na conta, em Participação responsável, pode bloquear a participação online por 1, 7, 30, 90 ou 365 dias. Não pode encurtar esse período. Continua a ter acesso à conta e ao apoio.'],
+]
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ code?: string; error?: string }> }) {
-    const params = await searchParams;
+    const params = await searchParams
     // Supabase can fall back to Site URL for old/unlisted email redirects.
-    if (params.code) redirect(`/auth/callback?${new URLSearchParams({ code: params.code })}`);
-    if (params.error) redirect('/auth/auth-code-error');
-    const supabase = await createClient();
-    const { data: { session } } = await supabase.auth.getSession();
-
-    if (session) {
-        redirect("/dashboard");
-    }
-
-
+    if (params.code) redirect(`/auth/callback?${new URLSearchParams({ code: params.code })}`)
+    if (params.error) redirect('/auth/auth-code-error')
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) redirect('/dashboard')
+    const { demoCreditsEnabled } = operationalPolicy(process.env.PLATFORM_MODE)
 
     return (
-        <div className="min-h-screen bg-background flex flex-col font-sans">
-            {/* Header */}
-            <GlobalHeader isLoggedIn={!!session} />
-
+        <div className="min-h-screen bg-background font-sans [--font-serif:var(--font-playfair)]">
+            <GlobalHeader />
             <BetaNotice />
-            {/* Hero Section */}
-            <main className="flex-1">
-                <section className="relative overflow-hidden py-24 sm:py-32 lg:pb-40">
-                    <div className="absolute inset-0 z-0 overflow-hidden">
-                        <Image src="/images/hero-banner.png" alt="Hero Clube da Sueca" fill className="hidden sm:block object-cover opacity-30" priority />
-                        <Image src="/images/hero-banner.png" alt="Hero Clube da Sueca" fill className="sm:hidden object-cover opacity-30" priority />
-
-                        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
-                    </div>
-                    <div className="container mx-auto px-4 relative z-10">
-                        <div className="mx-auto max-w-3xl text-center flex flex-col items-center">
-
-                            <div className="relative w-32 h-32 mb-6 drop-shadow-2xl">
-                                <Image src="/images/clubedasueca-fundoclaro-perfil.png" alt="Logo Clube da Sueca" fill className="object-contain dark:hidden" priority />
-                                <Image src="/images/clubedasueca-fundoescuro-perfil.png" alt="Logo Clube da Sueca" fill className="object-contain hidden dark:block" priority />
-                            </div>
-
-                            <div className="mb-8 inline-flex items-center rounded-full border border-accent/30 bg-background/50 backdrop-blur-md px-3 py-1 text-sm font-medium text-accent shadow-sm">
-                                <span className="flex h-2 w-2 rounded-full bg-accent mr-2 animate-pulse" />
-                                Sueca online para Moçambique · Beta
-                            </div>
-                            <h1 className="text-5xl font-serif font-bold tracking-tight text-foreground sm:text-7xl mb-6">
-                                A sua mesa de <br className="hidden sm:block" />
-                                <span className="text-accent">Sueca Online</span>
+            <main>
+                <section aria-labelledby="welcome-title" className="overflow-hidden border-b border-border bg-[#0b211b] text-[#fff9e9]">
+                    <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-[1.15fr_1fr] lg:py-20">
+                        <div>
+                            <p className="flex items-center gap-3 text-xs font-semibold tracking-[.18em] text-[#eaca73] uppercase">
+                                <span className="h-px w-8 bg-current" /> Moçambique · 18+
+                            </p>
+                            <h1 id="welcome-title" className="mt-5 font-serif text-[clamp(2.35rem,5.3vw,4rem)] leading-[1.12] font-bold tracking-tight text-balance">
+                                Sueca online <br /><span className="text-[#eaca73]">em boa companhia</span>
                             </h1>
-                            <p className="text-lg leading-8 text-muted-foreground mb-10 max-w-2xl mx-auto">
-                                Jogue Sueca em dupla, pratique com bots e experimente as mesas online. Durante o beta, todos os créditos são fictícios e gratuitos.
+                            <p className="mt-5 max-w-lg text-base leading-relaxed text-pretty text-[#d3e2dc] sm:text-lg">
+                                Quatro jogadores, duas duplas e 40 cartas. Experimente uma partida grátis com bots, sem criar conta.
                             </p>
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                <Link href="/register" className="w-full sm:w-auto">
-                                    <Button variant="primary" size="lg" className="w-full text-lg h-14 px-8">
-                                        Entrar para o Clube
-                                    </Button>
+                            <div className="mt-7 flex flex-wrap gap-3">
+                                <Link href="/demo" className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 font-bold text-accent-foreground hover:bg-[#eaca73] focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
+                                    <CirclePlay aria-hidden size={21} /> Jogar sem conta
                                 </Link>
-                                <Link href="/demo" className="w-full sm:w-auto">
-                                    <Button variant="outline" size="lg" className="w-full text-lg h-14 px-8 border-accent/20 hover:border-accent hover:bg-accent/10 text-foreground hover:text-accent transition-colors">
-                                        Jogar Partida de Demonstração
-                                    </Button>
-                                </Link>
+                                {demoCreditsEnabled && (
+                                    <Link href="/register" className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl border border-white/40 px-5 font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
+                                        Criar conta grátis <ArrowRight aria-hidden size={18} />
+                                    </Link>
+                                )}
                             </div>
-                            <p className="mt-4 text-sm text-muted-foreground">
-                                Sem compromisso. Jogue contra os nossos bots e sinta na pele.
+                            <p className="mt-4 max-w-md text-sm leading-6 text-[#b8cec5]">
+                                {demoCreditsEnabled ? 'Com uma conta, pode jogar em dupla nas mesas online com créditos fictícios.' : 'As operações com créditos de teste estão temporariamente suspensas.'}
                             </p>
+                        </div>
+                        <div className="relative mx-auto w-full max-w-[19rem] md:max-w-none">
+                            <div aria-hidden className="absolute inset-0 rounded-full bg-[#287956]/50 blur-3xl" />
+                            <SuecaHand className="relative w-full" />
                         </div>
                     </div>
                 </section>
 
-                {/* Info / Cards Section */}
-                <section className="py-24 bg-card border-y border-border">
-                    <div className="container mx-auto px-4">
-                        <div className="mx-auto max-w-2xl text-center mb-16">
-                            <h2 className="text-3xl font-serif font-bold text-foreground sm:text-4xl">Porquê o Clube da Sueca?</h2>
-                            <p className="mt-4 text-lg text-muted-foreground">Quatro jogadores, duas equipas e a tradição da Sueca no seu telemóvel.</p>
+                <section aria-labelledby="rules-title" className="border-b border-border bg-card">
+                    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                            <h2 id="rules-title" className="font-serif text-3xl font-bold">Como se joga?</h2>
+                            <Link href="/p/regulamento" className="flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                                Ver regulamento <ArrowRight size={16} aria-hidden />
+                            </Link>
                         </div>
-                        <div className="grid sm:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                            <div className="bg-background rounded-2xl p-8 border border-border shadow-sm text-center">
-                                <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                                    <span className="text-2xl">♠️</span>
-                                </div>
-                                <h3 className="text-xl font-bold mb-2 text-foreground">Tradição Pura</h3>
-                                <p className="text-muted-foreground">Baralho de 40 cartas, equipas de dois e obrigação de assistir ao naipe.</p>
-                            </div>
-                            <div className="bg-background rounded-2xl p-8 border border-border shadow-sm text-center">
-                                <div className="mx-auto h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center mb-4">
-                                    <span className="text-2xl">🏆</span>
-                                </div>
-                                <h3 className="text-xl font-bold mb-2 text-foreground">Treino e mesas online</h3>
-                                <p className="text-muted-foreground">Aprenda com bots na demonstração e junte-se a outros jogadores nas mesas do beta.</p>
-                            </div>
-                            <div className="bg-background rounded-2xl p-8 border border-border shadow-sm text-center">
-                                <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                                    <span className="text-2xl">🤝</span>
-                                </div>
-                                <h3 className="text-xl font-bold mb-2 text-foreground">Comunidade</h3>
-                                <p className="text-muted-foreground">Convide amigos, encontre parceiros e partilhe a sua experiência com o suporte.</p>
-                            </div>
-                        </div>
+                        <ol className="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-9">
+                            {[
+                                ['Jogue em dupla', 'O jogador à sua frente é o seu parceiro. Cada pessoa recebe dez cartas.'],
+                                ['Siga o naipe', 'Se tiver uma carta do naipe que abriu a vaza, tem de a jogar. O trunfo mais alto vence.'],
+                                ['Some os pontos', 'O Ás vale 11 pontos e o 7 vale 10. Das dez vazas, ganha a dupla que somar mais de 60 pontos.'],
+                            ].map(([title, detail], i) => (
+                                <li key={title} className="border-l border-accent/50 pl-4">
+                                    <h3 className="font-bold"><span className="mr-2 font-serif text-xl text-primary">0{i + 1}</span> {title}</h3>
+                                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
+                                </li>
+                            ))}
+                        </ol>
                     </div>
                 </section>
 
+                <section aria-labelledby="faq-title" className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-16">
+                    <div>
+                        <h2 id="faq-title" className="font-serif text-3xl font-bold">Perguntas frequentes</h2>
+                        <p className="mt-4 text-muted-foreground">Tem outra dúvida? <Link href="/p/contactos" className="text-primary underline underline-offset-4">Contacte o apoio</Link></p>
+                    </div>
+                    <div className="divide-y divide-border border-y border-border">
+                        {questions.map(([question, answer]) => (
+                            <details key={question} className="group">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold hover:text-primary focus-visible:outline-2">
+                                    {question} <ChevronDown aria-hidden className="size-5 shrink-0 text-primary group-open:rotate-180" />
+                                </summary>
+                                <p className="pb-5 leading-relaxed text-muted-foreground">{answer}</p>
+                            </details>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="border-y border-border bg-card" aria-labelledby="trust-title">
+                    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+                        <h2 id="trust-title" className="flex items-center gap-3 font-serif text-2xl font-bold"><ShieldCheck aria-hidden className="shrink-0 text-primary" /> Segurança e infraestrutura</h2>
+                        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
+                            A licença ainda não foi concedida. {institutional.applicant} é a entidade requerente e futura operadora. A plataforma foi desenvolvida por {institutional.developer}.
+                        </p>
+                        <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">A plataforma utiliza Supabase para autenticação e dados, prevê alojamento em Vercel e integra Resend para email quando configurado. As credenciais dos fornecedores não constituem certificação do Clube da Sueca.</p>
+                        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-primary underline underline-offset-4">
+                            <Link href="/p/seguranca">Medidas de segurança e fontes oficiais</Link>
+                            <Link href="/p/jogo-responsavel">Jogo responsável</Link>
+                            <Link href="/p/termos">Termos da demonstração</Link>
+                        </div>
+                    </div>
+                </section>
+                {demoCreditsEnabled && (
+                    <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
+                        <h2 className="font-serif text-3xl font-bold">Quer jogar com outras pessoas?</h2>
+                        <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-accent px-6 font-bold text-accent-foreground hover:bg-[#eaca73]">
+                            Criar conta grátis <ArrowRight aria-hidden size={18} />
+                        </Link>
+                    </section>
+                )}
             </main>
-
-            {/* FAQ Section */}
-            <section className="py-24 bg-background">
-                <div className="container mx-auto px-4">
-                    <div className="mx-auto max-w-3xl text-center mb-16">
-                        <h2 className="text-3xl font-serif font-bold text-foreground sm:text-4xl text-accent">Perguntas frequentes</h2>
-                        <p className="mt-4 text-lg text-muted-foreground">Tudo o que precisa saber para entrar no jogo.</p>
-                    </div>
-                    <div className="max-w-3xl mx-auto space-y-6">
-                        <div className="bg-card p-6 rounded-2xl border border-border">
-                            <h3 className="text-lg font-bold text-foreground mb-2">Posso jogar grátis?</h3>
-                            <p className="text-muted-foreground">Sim. Você pode abrir uma conta e experimentar o modo de Treino contra bots totalmente de graça para se acostumar com a interface e com as regras clássicas da sueca.</p>
-                        </div>
-                        <div className="bg-card p-6 rounded-2xl border border-border">
-                            <h3 className="text-lg font-bold text-foreground mb-2">Como funcionam os prémios?</h3>
-                            <p className="text-muted-foreground">Os resultados movimentam apenas créditos de teste, sem valor monetário. Não existem prémios em dinheiro nem levantamentos no beta. Todos os saldos serão repostos a zero no lançamento oficial.</p>
-                        </div>
-                        <div className="bg-card p-6 rounded-2xl border border-border">
-                            <h3 className="text-lg font-bold text-foreground mb-2">Em que fase está a plataforma?</h3>
-                            <p className="text-muted-foreground">Estamos a testar a plataforma. A operação com dinheiro real aguarda aprovação da licença em Moçambique e a contratação de um prestador de pagamentos. Partilhe eventuais falhas com o suporte.</p>
-                        </div>
-                        <div className="bg-card p-6 rounded-2xl border border-border">
-                            <h3 className="text-lg font-bold text-foreground mb-2">Existe taxa?</h3>
-                            <p className="text-muted-foreground">Nas mesas de teste, a taxa simulada é de 20% do pote. Exemplo: quatro entradas de 100 créditos formam 400; a equipa vencedora recebe 320, ou 160 por jogador. No empate, cada entrada é devolvida e a taxa é zero. Não há cobrança.</p>
-                        </div>
-                        <div className="bg-card p-6 rounded-2xl border border-border">
-                            <h3 className="text-lg font-bold text-foreground mb-2">Posso jogar no telemóvel?</h3>
-                            <p className="text-muted-foreground">Pode jogar pelo navegador do telemóvel, sem instalar uma aplicação. A experiência está em testes e precisa de ligação à internet.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* CTA Final */}
-            <section className="py-24 bg-card border-t border-border relative overflow-hidden">
-                <div className="absolute inset-0 z-0">
-                    <Image src="/images/hero-banner.png" alt="Banner CTA" fill className="object-cover opacity-10" />
-                </div>
-                <div className="container mx-auto px-4 relative z-10 text-center">
-                    <h2 className="text-4xl font-serif font-bold text-foreground sm:text-5xl mb-6">
-                        A tradição continua. <span className="text-accent text-nowrap">Agora online.</span>
-                    </h2>
-                    <Link href="/register">
-                        <Button variant="primary" size="lg" className="text-lg h-14 px-10 shadow-xl">
-                            Entrar no Clube Hoje
-                        </Button>
-                    </Link>
-                </div>
-            </section>
-
-            {/* Footer */}
             <GlobalFooter />
         </div>
-    );
+    )
 }

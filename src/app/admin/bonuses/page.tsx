@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { getAllBonuses, createBonus, updateBonus, getAllPromoCodes, createPromoCode } from '@/features/bonuses/actions'
-import { Gift, Tag, Plus, Pause, Play, Trash2, Copy, ChevronDown, ChevronUp } from 'lucide-react'
+import type { Bonus, PromoCode } from '@/features/bonuses/types'
+import { Gift, Tag, Plus, Pause, Play, Copy } from 'lucide-react'
 import Link from 'next/link'
 
 function BonusTypeLabel({ type }: { type: string }) {
@@ -20,8 +21,8 @@ function BonusTypeLabel({ type }: { type: string }) {
 }
 
 export default function AdminBonusesPage() {
-    const [bonuses, setBonuses] = useState<any[]>([])
-    const [promoCodes, setPromoCodes] = useState<any[]>([])
+    const [bonuses, setBonuses] = useState<Bonus[]>([])
+    const [promoCodes, setPromoCodes] = useState<PromoCode[]>([])
     const [loading, setLoading] = useState(true)
     const [showCreateBonus, setShowCreateBonus] = useState(false)
     const [showCreatePromo, setShowCreatePromo] = useState(false)
@@ -136,7 +137,7 @@ export default function AdminBonusesPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Valor Fixo (MT)</label>
+                                <label className="block text-sm font-medium text-foreground/80 mb-1">Valor Fixo (créditos de teste)</label>
                                 <input name="amount" type="number" step="0.01" min="0" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm" placeholder="5.00" />
                             </div>
                             <div>
@@ -144,11 +145,11 @@ export default function AdminBonusesPage() {
                                 <input name="percentage" type="number" step="0.01" min="0" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm" placeholder="100" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Máximo (MT)</label>
+                                <label className="block text-sm font-medium text-foreground/80 mb-1">Máximo (créditos de teste)</label>
                                 <input name="max_amount" type="number" step="0.01" min="0" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm" placeholder="50.00" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Depósito Mínimo (MT)</label>
+                                <label className="block text-sm font-medium text-foreground/80 mb-1">Depósito Mínimo (créditos de teste)</label>
                                 <input name="min_deposit" type="number" step="0.01" min="0" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm" placeholder="10.00" />
                             </div>
                             <div>
@@ -253,9 +254,9 @@ export default function AdminBonusesPage() {
                                                     }`}>{bonus.status}</span>
                                             </div>
                                             <div className="mt-1 text-xs text-muted-foreground space-x-3">
-                                                {bonus.amount && <span>Fixo: MT{bonus.amount}</span>}
+                                                {bonus.amount && <span>Fixo: {bonus.amount} créditos</span>}
                                                 {bonus.percentage && <span>Match: {bonus.percentage}%</span>}
-                                                {bonus.max_amount && <span>Máx: MT{bonus.max_amount}</span>}
+                                                {bonus.max_amount && <span>Máx: {bonus.max_amount} créditos</span>}
                                                 <span>Rollover: {bonus.rollover_multiplier}x</span>
                                                 <span>Usos: {bonus.current_uses}{bonus.max_uses ? `/${bonus.max_uses}` : ''}</span>
                                             </div>
@@ -295,7 +296,7 @@ export default function AdminBonusesPage() {
                                                 }`}>{promo.is_active ? 'Ativo' : 'Inativo'}</span>
                                         </div>
                                         <div className="mt-1 text-xs text-muted-foreground space-x-3">
-                                            <span>Bónus: {(promo.bonus as any)?.name || '—'}</span>
+                                            <span>Bónus: {promo.bonus?.name || '—'}</span>
                                             <span>Resgates: {promo.current_redemptions}{promo.max_redemptions ? `/${promo.max_redemptions}` : ''}</span>
                                             {promo.valid_until && <span>Válido até: {new Date(promo.valid_until).toLocaleDateString('pt-PT')}</span>}
                                         </div>

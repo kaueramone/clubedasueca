@@ -1,0 +1,13 @@
+# Match the LF inventory of the published sources on Windows and Linux.
+src/** text=auto eol=lf
+scripts/** text=auto eol=lf
+tests/** text=auto eol=lf
+supabase/*.sql text eol=lf
+supabase/migrations/*.sql text eol=lf
+docs/gli/preflight.sql text eol=lf
+/*.json text eol=lf
+/*.config.* text eol=lf
+public/*.json text eol=lf
+public/**/*.svg text eol=lf
+# Preserve byte-exact reports and JSON Lines samples, including CRLF captures.
+docs/gli/evidencias/** -text whitespace=cr-at-eol

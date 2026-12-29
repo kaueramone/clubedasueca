@@ -1,0 +1,77 @@
+{
+  "measuredAt": "2026-12-29T23:07:35.7303391Z",
+  "node": "v24.22.1",
+  "target": "workspace-local",
+  "tasks": [
+    {
+      "task": "npm run test",
+      "code": 0,
+      "seconds": 8.6,
+      "summary": [
+        "PASS multiplayer refresh, bursts, recovery, visibility, cleanup, lobby pagination",
+        "PASS random table UI: explicit decision, server deadline, retries, session and mode guards, RPC arguments and trusted redirect",
+        "PASS invite client: authentication, authoritative RPCs, reconnect, late replies, expiry, tap guard and cleanup",
+        "PASS wallet: both schemas, safe identity notice, service failure, direct action, balance limits, expired access and bot guidance",
+        "PASS support access, MFA, paged requests, 1003 messages across a new reply, lobby refusals and redirect (offline)"
+      ]
+    },
+    {
+      "task": "npm run test:db",
+      "code": 0,
+      "seconds": 8.7,
+      "summary": [
+        "PASS migrations 106/107/108 and support status apply to isolated PostgreSQL",
+        "PASS 411 security/game assertions (local PostgreSQL; no deployed Supabase claim)",
+        "PASS isolated identity schema, combined credit controls, private BI records and storage, admin MFA",
+        "PASS fair play: read-only aggregate, service-only grants, MFA, thresholds, team changes, seat references, privacy and output limits",
+        "PASS invite deadlines, isolation, expiry, retry, eligibility, rollback, single debit and deal"
+      ]
+    },
+    {
+      "task": "npm run test:clock-monitor",
+      "code": 0,
+      "seconds": 0.5,
+      "summary": [
+        "PASS clock monitor: UTC and Maputo, source, skew, outage, recovery, gaps and timing uncertainty"
+      ]
+    },
+    {
+      "task": "npm run gli:continuity",
+      "code": 0,
+      "seconds": 0.5,
+      "summary": [
+        "PASS local continuity evidence · 25 tables, 29 games reconciled, separate TOTP fixture and isolated exercises"
+      ]
+    },
+    {
+      "task": "npm run gli:deliveries",
+      "code": 0,
+      "seconds": 0.6,
+      "summary": [
+        "PASS offline evidence checks and 15 negative controls"
+      ]
+    },
+    {
+      "task": "npm run gli:mobile",
+      "code": 0,
+      "seconds": 0.5,
+      "summary": []
+    },
+    {
+      "task": "npm run typecheck",
+      "code": 0,
+      "seconds": 3.2,
+      "summary": [
+        "✓ Types generated successfully"
+      ]
+    },
+    {
+      "task": "npm run lint",
+      "code": 0,
+      "seconds": 8.8,
+      "summary": [
+        "✖ 93 problems (0 errors, 93 warnings)"
+      ]
+    }
+  ]
+}

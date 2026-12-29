@@ -1,9 +1,10 @@
 import { memo } from 'react'
 import Image from 'next/image'
 import { UserPlus } from 'lucide-react'
+import type { TablePlayer } from '../table-state'
 
 interface PlayerAvatarProps {
-    player: any
+    player: Pick<TablePlayer, 'profiles'> | undefined
     gameStatus: string
     borderColorClass: string
     onInvite?: () => void

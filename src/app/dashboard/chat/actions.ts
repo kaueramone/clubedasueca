@@ -7,6 +7,29 @@ import { startConversation, sendChatMessage } from "@/features/chat/actions";
 // Define the Support "User" ID as a constant string mapping to recognize it in UI
 const SUPPORT_CONTACT_ID = "support-official-contact";
 
+type PublicProfile = { id: string; username: string | null; avatar_url: string | null };
+type Friendship = {
+  id: string;
+  status: "accepted" | "pending" | "blocked" | null;
+  user1_id: string;
+  user2_id: string;
+  sender_id: string;
+  created_at: string | null;
+};
+type Contact = {
+  friendship_id: string;
+  id: string;
+  username: string;
+  avatar_url: string | null;
+};
+type SupportMessage = {
+  id: string;
+  sender_id: string | null;
+  message: string;
+  created_at: string | null;
+  is_bot: boolean | null;
+};
+
 export async function searchUsers(query: string) {
   if (!query || query.length < 3) return [];
 
@@ -112,51 +135,45 @@ export async function getContacts() {
   } = await supabase.auth.getUser();
   if (!user) return { friends: [], pendingRequests: [] };
 
-  // Get friendships where status is accepted or pending
   const { data: friendships, error } = await supabase
     .from("friendships")
     .select("id, status, sender_id, created_at, user1_id, user2_id")
-    .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`);
+    .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
+    .overrideTypes<Friendship[], { merge: false }>();
 
   if (error) {
     console.error("Error fetching contacts:", error);
     return { friends: [], pendingRequests: [] };
   }
 
-  const ids = [
-    ...new Set((friendships || []).flatMap((f) => [f.user1_id, f.user2_id])),
-  ];
+  const peerId = (f: Friendship) => f.user1_id === user.id ? f.user2_id : f.user1_id;
+  const ids = [...new Set(friendships.map(peerId))];
   const { data: profiles } = ids.length
     ? await supabase
         .from("public_profiles")
         .select("id, username, avatar_url")
         .in("id", ids)
+        .overrideTypes<PublicProfile[], { merge: false }>()
     : { data: [] };
-  const friends: any[] = [];
-  const pendingRequests: any[] = [];
+  const byId = new Map(profiles?.map((profile) => [profile.id, profile]));
+  const friends: Contact[] = [];
+  const pendingRequests: (Contact & { created_at: string | null })[] = [];
 
-  friendships?.forEach((f: any) => {
-    const u1 = profiles?.find((p) => p.id === f.user1_id);
-    const u2 = profiles?.find((p) => p.id === f.user2_id);
-    const isUser1 = u1?.id === user.id;
-    const friendProfile = isUser1 ? u2 : u1;
-
+  for (const f of friendships) {
+    const id = peerId(f);
+    const profile = byId.get(id);
+    const contact = {
+      friendship_id: f.id,
+      id,
+      username: profile?.username ?? "",
+      avatar_url: profile?.avatar_url ?? null,
+    };
     if (f.status === "accepted") {
-      friends.push({
-        friendship_id: f.id,
-        ...friendProfile,
-      });
-    } else if (f.status === "pending") {
-      // Include if I am the receiver
-      if (f.sender_id !== user.id) {
-        pendingRequests.push({
-          friendship_id: f.id,
-          ...friendProfile,
-          created_at: f.created_at,
-        });
-      }
+      friends.push(contact);
+    } else if (f.status === "pending" && f.sender_id !== user.id) {
+      pendingRequests.push({ ...contact, created_at: f.created_at });
     }
-  });
+  }
 
   return { friends, pendingRequests };
 }
@@ -227,17 +244,18 @@ export async function getDirectMessages(contactId: string) {
       .from("live_messages")
       .select("id, sender_id, message, created_at, is_bot")
       .eq("conversation_id", conv.id)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true })
+      .overrideTypes<SupportMessage[], { merge: false }>();
 
     if (error) return [];
-    return data.map((m: any) => ({
+    return data.map((m) => ({
       id: m.id,
       sender_id: m.is_bot
         ? SUPPORT_CONTACT_ID
         : m.sender_id || SUPPORT_CONTACT_ID,
       receiver_id: m.sender_id === user.id ? SUPPORT_CONTACT_ID : user.id,
       content: m.message,
-      created_at: m.created_at,
+      created_at: m.created_at ?? "",
     }));
   }
 

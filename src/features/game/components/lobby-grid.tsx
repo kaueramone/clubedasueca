@@ -1,9 +1,12 @@
 'use client'
 import { settlementAmounts } from '../settlement'
 
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
+import { fetchLobby, type LobbyGame } from '../lobby'
 import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
+import Link from 'next/link'
+import { unstable_rethrow } from 'next/navigation'
 import { Search, User, Trash2, X, UserPlus, Loader2, Check } from 'lucide-react'
 import { SubmitButton } from '@/components/submit-button'
 import { getFriendsForInvite, sendTableInvite } from '@/features/game/actions'
@@ -16,13 +19,33 @@ interface Friend {
 
 interface InviteModalState {
     gameId: string
-    seatPosition: number
+    team: 'A' | 'B'
 }
 
-export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame }: { initialGames: any[], currentUser: any, onJoinGame: any, onCancelGame: any }) {
-    const [games, setGames] = useState<any[]>(initialGames)
+export function LobbyGrid({ initialLobby, currentUserId, onJoinGame, onCancelGame }: {
+    initialLobby: Awaited<ReturnType<typeof fetchLobby>>
+    currentUserId?: string
+    onJoinGame: (formData: FormData) => Promise<string | void>
+    onCancelGame: (formData: FormData) => Promise<string | void>
+}) {
     const [search, setSearch] = useState('')
+    const [page, setPage] = useState(0)
+    const [result, setResult] = useState({ search: '', page: 0, lobby: initialLobby })
+    const firstLoad = useRef(true)
     const supabase = useMemo(() => createClient(), [])
+    const [notice, setNotice] = useState('')
+
+    // Keep refusals visible even if a refresh removes the table or switches pages.
+    const submit = (action: typeof onJoinGame) => async (form: FormData) => {
+        setNotice('')
+        try {
+            const problem = await action(form)
+            if (problem) setNotice(problem)
+        } catch (error) {
+            unstable_rethrow(error) // Success redirects to the table or the lobby.
+            setNotice('Operação por confirmar. Consulte a mesa e o histórico antes de repetir.')
+        }
+    }
 
     // Invite modal state
     const [inviteModal, setInviteModal] = useState<InviteModalState | null>(null)
@@ -30,95 +53,107 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
     const [loadingFriends, setLoadingFriends] = useState(false)
     const [inviteSent, setInviteSent] = useState<Record<string, boolean>>({})
     const [sendingInvite, setSendingInvite] = useState<string | null>(null)
+    const [inviteError, setInviteError] = useState('')
+    const latestInvite = useRef<InviteModalState | null>(null)
 
+    // Do not subscribe every browser to game_players: a single busy table can
+    // otherwise trigger a snapshot request per lobby visitor. A bounded page
+    // also reconciles seats that become invisible to RLS after the fourth join.
     useEffect(() => {
-        setGames(initialGames)
-    }, [initialGames])
+        let disposed = false
+        let timer: number
+        let inFlight: AbortController | null = null
+        const delay = () => 4000 + Math.random() * 2000
 
-    useEffect(() => {
-        const gamesChannel = supabase.channel('public:games')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, (payload) => {
-                if (payload.eventType === 'INSERT' && payload.new.status === 'waiting') {
-                    supabase.from('public_profiles').select('username, avatar_url').eq('id', payload.new.host_id).single().then(({ data }) => {
-                        setGames(prev => {
-                            const exists = prev.find(g => g.id === payload.new.id)
-                            if (exists) return prev
-                            return [{ ...payload.new, profiles: data, game_players: [] }, ...prev].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-                        })
-                    })
-                } else if (payload.eventType === 'UPDATE') {
-                    setGames(prev => prev.map(g => {
-                        if (g.id !== payload.new.id) return g
-                        const updated = { ...g, ...payload.new }
-                        return updated
-                    }).filter(g => g.status === 'waiting'))
-                } else if (payload.eventType === 'DELETE') {
-                    setGames(prev => prev.filter(g => g.id !== payload.old.id))
-                }
-            })
-            .subscribe()
-
-        const playersChannel = supabase.channel('public:game_players')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'game_players' }, async (payload) => {
-                const gameId = payload.eventType === 'DELETE' ? payload.old.game_id : payload.new.game_id
-                const { data: snapshot } = await supabase.rpc('get_table_state', { p_game_id: gameId })
-                const currentPlayers = (snapshot as any)?.players
-                if (currentPlayers) {
-                    setGames(prev => prev.map(g => g.id === gameId ? { ...g, game_players: currentPlayers } : g))
-                }
-            })
-            .subscribe()
-
-        return () => {
-            supabase.removeChannel(gamesChannel)
-            supabase.removeChannel(playersChannel)
+        const refresh = async () => {
+            if (disposed || inFlight || document.hidden) return
+            clearTimeout(timer)
+            inFlight = new AbortController()
+            const timeout = window.setTimeout(() => inFlight?.abort(), 10000)
+            try {
+                const lobby = await fetchLobby(supabase, search, page, inFlight.signal)
+                if (disposed) return
+                if (lobby && !lobby.games.length && page > 0) setPage(page - 1)
+                else setResult({ search, page, lobby })
+            } catch {
+                if (!disposed) setResult({ search, page, lobby: null })
+            } finally {
+                clearTimeout(timeout)
+                inFlight = null
+                if (!disposed && !document.hidden) timer = window.setTimeout(refresh, delay())
+            }
         }
-    }, [supabase])
+        timer = window.setTimeout(refresh, firstLoad.current && initialLobby ? delay() : 250)
+        firstLoad.current = false
+        document.addEventListener('visibilitychange', refresh)
+        window.addEventListener('online', refresh)
+        return () => {
+            disposed = true
+            inFlight?.abort()
+            clearTimeout(timer)
+            document.removeEventListener('visibilitychange', refresh)
+            window.removeEventListener('online', refresh)
+        }
+    }, [supabase, page, search, initialLobby])
 
     const openInviteModal = useCallback(async (gameId: string, seatPosition: number) => {
-        setInviteModal({ gameId, seatPosition })
+        const modal: InviteModalState = { gameId, team: seatPosition % 2 === 0 ? 'A' : 'B' }
+        latestInvite.current = modal
+        setInviteModal(modal)
+        setInviteError('')
+        setSendingInvite(null)
         setInviteSent({})
+        setFriends([])
         setLoadingFriends(true)
-        const data = await getFriendsForInvite()
-        setFriends(data)
-        setLoadingFriends(false)
+        try {
+            const data = await getFriendsForInvite()
+            if (latestInvite.current === modal) setFriends(data)
+        } catch (error) {
+            unstable_rethrow(error)
+            if (latestInvite.current === modal) setInviteError('Não foi possível consultar os amigos. Volte a abrir o convite.')
+        } finally {
+            if (latestInvite.current === modal) setLoadingFriends(false)
+        }
     }, [])
 
     const handleSendInvite = async (friendId: string) => {
         if (!inviteModal || sendingInvite) return
         setSendingInvite(friendId)
-        const res = await sendTableInvite(inviteModal.gameId, friendId)
-        setSendingInvite(null)
-        if (res?.success) {
-            setInviteSent(prev => ({ ...prev, [friendId]: true }))
+        setInviteError('')
+        try {
+            const res = await sendTableInvite(inviteModal.gameId, friendId, inviteModal.team)
+            if (latestInvite.current !== inviteModal) return
+            if (res.success) setInviteSent(prev => ({ ...prev, [friendId]: true }))
+            else setInviteError(res.error || 'Não foi possível enviar o convite.')
+        } catch (error) {
+            unstable_rethrow(error)
+            if (latestInvite.current === inviteModal) setInviteError('Envio por confirmar. Consulte a mesa antes de repetir.')
+        } finally {
+            if (latestInvite.current === inviteModal) setSendingInvite(null)
         }
     }
 
-    const filteredGames = games.filter(g => {
-        if (!search) return true
-        return g.profiles?.username?.toLowerCase().includes(search.toLowerCase())
-    })
-
-    const renderSeat = (game: any, playersList: any[], position: number) => {
-        const p = playersList.find((pl: any) => pl.position === position)
-        const isMyGame = game.host_id === currentUser?.id
-        const isEmpty = !p
+    const pending = result.search !== search || result.page !== page
+    const renderSeat = (game: LobbyGame, playersList: LobbyGame['game_players'], position: number) => {
+        const p = playersList.find(pl => pl.position === position)
+        const isMyGame = game.host_id === currentUserId
 
         if (p) {
             return (
                 <div className="h-10 w-10 text-xs rounded-full flex items-center justify-center overflow-hidden border border-primary/50 shadow-sm bg-primary text-white">
                     {p.profiles?.avatar_url
-                        ? <img src={p.profiles.avatar_url} className="h-full w-full object-cover" alt="" />
+                        ? <Image unoptimized width={40} height={40} src={p.profiles.avatar_url} className="h-full w-full object-cover" alt="" />
                         : <span className="font-bold">{p.profiles?.username?.charAt(0) || 'P'}</span>
                     }
                 </div>
             )
         }
 
-        if (isEmpty && isMyGame && !game.isDummy) {
+        if (isMyGame) {
             return (
                 <button
                     onClick={() => openInviteModal(game.id, position)}
+                    aria-label={position % 2 === 0 ? 'Convidar para a equipa A' : 'Convidar para a equipa B'}
                     className="h-10 w-10 rounded-full flex items-center justify-center border border-dashed border-accent/50 bg-accent/5 hover:bg-accent/20 hover:border-accent text-accent transition-all group"
                     title="Convidar amigo"
                 >
@@ -136,59 +171,70 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
 
     return (
         <>
+            {notice && (
+                <div role="alert" className="fixed inset-x-3 bottom-24 z-[120] mx-auto flex max-w-lg items-start gap-3 rounded-xl border border-accent bg-card p-4 text-sm text-foreground shadow-xl md:bottom-6">
+                    <div className="flex-1 space-y-2">
+                        <p>{notice}</p>
+                        <div className="flex flex-wrap gap-4 underline">
+                            <Link href="/dashboard/history">Ver histórico</Link>
+                            <Link href="/dashboard/responsible">Participação responsável</Link>
+                        </div>
+                    </div>
+                    <button type="button" className="grid size-11 place-items-center" aria-label="Fechar aviso" onClick={() => setNotice('')}><X aria-hidden size={18} /></button>
+                </div>
+            )}
             <div className="rounded-2xl bg-white shadow-sm border border-gray-100 overflow-hidden">
-                <div className="border-b bg-gray-50 px-6 py-4 flex items-center justify-between">
+                <div className="border-b bg-gray-50 px-6 py-4 flex flex-wrap gap-2 items-center justify-between">
                     <h2 className="font-semibold text-gray-700">Mesas Disponíveis</h2>
-                    <div className="relative hidden sm:block">
+                    <div className="relative w-full sm:w-64">
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                         <input
                             type="text"
-                            placeholder="Procurar mesa..."
+                            placeholder="Procurar anfitrião..."
+                            aria-label="Procurar pelo nome do anfitrião"
+                            maxLength={64}
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="h-9 w-64 rounded-full border border-gray-300 pl-9 pr-4 text-sm focus:border-accent focus:outline-none"
+                            onChange={(e) => { setSearch(e.target.value); setPage(0) }}
+                            className="h-9 w-full rounded-full border border-gray-300 pl-9 pr-4 text-sm focus:border-accent focus:outline-none"
                         />
                     </div>
                 </div>
 
                 <div className="p-6">
-                    {filteredGames.length === 0 ? (
+                    {pending ? (
+                        <p role="status">A procurar mesas…</p>
+                    ) : !result.lobby ? (
+                        <p role="status">Não foi possível consultar as mesas. A tentar novamente…</p>
+                    ) : result.lobby.games.length === 0 ? (
                         <div className="py-12 flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border">
                             <span className="text-4xl mb-4">🪑</span>
-                            <p>Não há mesas disponíveis no momento. Crie a primeira!</p>
+                            <p>{search ? 'Não há mesas para esta pesquisa.' : 'Não há mesas disponíveis no momento. Crie a primeira!'}</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {filteredGames.map((game: any) => {
-                                const playerCount = game.isDummy ? 4 : (Array.isArray(game.game_players) && game.game_players[0] && game.game_players[0].count !== undefined) ? game.game_players[0].count : (game.game_players?.length || 0);
-                                const playersList = Array.isArray(game.game_players) ? game.game_players : [];
+                            {result.lobby.games.map(game => {
+                                const playersList = game.game_players
+                                const playerCount = playersList.length
 
                                 return (
-                                    <div key={game.id} className={`relative flex flex-col overflow-hidden rounded-xl border transition-all ${game.isDummy ? 'bg-muted/5 border-border/50 grayscale-[20%]' : 'bg-card border-border shadow-sm hover:shadow-md hover:border-accent/30'}`}>
+                                    <div key={game.id} className="relative flex flex-col overflow-hidden rounded-xl border transition-all bg-card border-border shadow-sm hover:shadow-md hover:border-accent/30">
                                         <div className="absolute inset-0 z-0">
-                                            <Image src="/images/hero-banner.png" alt="" fill className="object-cover opacity-10 mix-blend-luminosity" />
+                                            <Image src="/images/hero-banner.png" alt="" fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw" className="object-cover opacity-10 mix-blend-luminosity" />
                                             <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
                                         </div>
 
                                         <div className="relative z-10 p-4 flex-1 space-y-3">
                                             <div className="flex items-start justify-between">
                                                 <div>
-                                                    <h3 className={`font-bold text-lg line-clamp-1 ${(game.isDummy || game.status === 'playing') && game.host_id !== currentUser?.id ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>
+                                                    <h3 className="font-bold text-lg line-clamp-1 text-foreground">
                                                         Mesa de {game.profiles?.username || "Anónimo"}
                                                     </h3>
                                                     <p className="text-sm font-medium text-muted-foreground mt-1">Entrada: <span className="font-bold text-success">{game.stake.toFixed(2)} créditos de teste</span></p>
                                                     <p className="text-xs text-muted-foreground">Taxa simulada: 20% do pote. Vitória: {settlementAmounts(game.stake).perWinner.toFixed(2)} créditos por jogador. Empate: devolução integral.</p>
                                                 </div>
-                                                {game.isDummy ? (
-                                                    <span className="flex items-center gap-1.5 text-danger font-bold text-xs bg-danger/10 px-2.5 py-1 rounded-full border border-danger/20">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse" />
-                                                        Em Jogo
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs font-bold text-accent bg-accent/10 px-2.5 py-1 rounded-full border border-accent/20">
-                                                        {playerCount}/4 Vagas
-                                                    </span>
-                                                )}
+                                                <span className="text-xs font-bold text-accent bg-accent/10 px-2.5 py-1 rounded-full border border-accent/20">
+                                                    {playerCount}/4 lugares ocupados
+                                                </span>
                                             </div>
 
                                             {/* Seats */}
@@ -197,18 +243,24 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                                                     <span className="text-primary-foreground/50 font-serif font-bold text-xs">VS</span>
                                                 </div>
 
-                                                <div className="flex gap-1 z-10">
-                                                    {renderSeat(game, playersList, 0)}
-                                                    {renderSeat(game, playersList, 1)}
+                                                <div className="z-10 space-y-1">
+                                                    <p className="text-center text-xs font-semibold">Equipa A</p>
+                                                    <div className="flex gap-1">
+                                                        {renderSeat(game, playersList, 0)}
+                                                        {renderSeat(game, playersList, 2)}
+                                                    </div>
                                                 </div>
-                                                <div className="flex gap-1 z-10">
-                                                    {renderSeat(game, playersList, 2)}
-                                                    {renderSeat(game, playersList, 3)}
+                                                <div className="z-10 space-y-1">
+                                                    <p className="text-center text-xs font-semibold">Equipa B</p>
+                                                    <div className="flex gap-1">
+                                                        {renderSeat(game, playersList, 1)}
+                                                        {renderSeat(game, playersList, 3)}
+                                                    </div>
                                                 </div>
                                             </div>
 
                                             {/* Invite hint for host */}
-                                            {game.host_id === currentUser?.id && !game.isDummy && playerCount < 4 && (
+                                            {game.host_id === currentUserId && playerCount < 4 && (
                                                 <p className="text-[10px] text-accent/70 flex items-center gap-1">
                                                     <UserPlus className="w-3 h-3" />
                                                     Clica nas cadeiras vazias para convidar amigos
@@ -217,19 +269,15 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                                         </div>
 
                                         <div className="relative z-10 p-3 bg-card/80 backdrop-blur-sm border-t border-border mt-auto flex flex-col gap-2">
-                                            {game.isDummy ? (
-                                                <button disabled className="w-full rounded-lg bg-muted py-2 text-sm font-semibold text-muted-foreground border border-border cursor-not-allowed">
-                                                    Mesa Preenchida
-                                                </button>
-                                            ) : game.host_id === currentUser?.id ? (
+                                            {game.host_id === currentUserId ? (
                                                 <div className="flex flex-col gap-2">
-                                                    <form action={onJoinGame}>
+                                                    <form action={submit(onJoinGame)}>
                                                         <input type="hidden" name="gameId" value={game.id} />
                                                         <SubmitButton className="w-full rounded-lg bg-accent py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90 shadow-sm transition-all">
                                                             Entrar na Mesa
                                                         </SubmitButton>
                                                     </form>
-                                                    <form action={onCancelGame}>
+                                                    <form action={submit(onCancelGame)}>
                                                         <input type="hidden" name="gameId" value={game.id} />
                                                         <SubmitButton className="w-full flex items-center justify-center gap-2 rounded-lg bg-red-500/10 border border-red-500/20 py-2 text-sm font-semibold text-red-600 hover:bg-red-500/20 shadow-sm transition-all">
                                                             <Trash2 className="w-4 h-4" />
@@ -238,7 +286,7 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                                                     </form>
                                                 </div>
                                             ) : (
-                                                <form action={onJoinGame} className="flex flex-col gap-2">
+                                                <form action={submit(onJoinGame)} className="flex flex-col gap-2">
                                                     <input type="hidden" name="gameId" value={game.id} />
                                                     <select name="team" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent" defaultValue="">
                                                         <option value="" disabled>Escolha a Equipa (Opcional)</option>
@@ -257,6 +305,13 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                             })}
                         </div>
                     )}
+                    {!pending && (page > 0 || result.lobby?.more) && (
+                        <nav aria-label="Páginas de mesas" className="flex items-center justify-center gap-4 pt-5 text-sm">
+                            <button type="button" className="disabled:opacity-40" disabled={!page} onClick={() => setPage(page - 1)}>Anterior</button>
+                            <span>Página {page + 1}</span>
+                            <button type="button" className="disabled:opacity-40" disabled={!result.lobby?.more} onClick={() => setPage(page + 1)}>Seguinte</button>
+                        </nav>
+                    )}
                 </div>
             </div>
 
@@ -271,7 +326,7 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                         <div className="flex items-center justify-between p-4 border-b border-border bg-accent/5">
                             <div className="flex items-center gap-2">
                                 <UserPlus className="w-5 h-5 text-accent" />
-                                <h3 className="font-bold text-foreground">Convidar Amigo</h3>
+                                <h3 className="font-bold text-foreground">Convidar para a equipa {inviteModal.team}</h3>
                             </div>
                             <button onClick={() => setInviteModal(null)} className="text-muted-foreground hover:text-foreground p-1.5 rounded-full hover:bg-muted transition-colors">
                                 <X className="w-4 h-4" />
@@ -279,6 +334,8 @@ export function LobbyGrid({ initialGames, currentUser, onJoinGame, onCancelGame 
                         </div>
 
                         <div className="p-4 max-h-80 overflow-y-auto">
+                            <p className="mb-3 text-xs text-muted-foreground">O convite indica a equipa e não reserva um lugar.</p>
+                            {inviteError && <p role="alert" className="mb-3 text-sm text-danger">{inviteError}</p>}
                             {loadingFriends ? (
                                 <div className="flex justify-center py-8">
                                     <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />

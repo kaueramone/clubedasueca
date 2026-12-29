@@ -1,4 +1,6 @@
-/** Public facts reviewed against the product on 2026-10-10. Update with product changes. */
+export const WALLET_CREDIT_REPLY = 'Consulte a Carteira para saber se pode adicionar créditos fictícios. Quando disponível, a operação é gratuita, de 50 a 10 000 créditos inteiros, até ao saldo de 100 000. Não há depósitos de dinheiro nem levantamentos. Pode ser necessária verificação de identidade. Não envie o BI nem fotografias por chat ou email.'
+
+/** Public facts reviewed against the product. Update with product changes. */
 export const PLATFORM_KNOWLEDGE = [
     { id: 'beta', facts: 'Clube da Sueca está em beta gratuito com créditos fictícios, sem valor monetário. Todos os saldos serão repostos a zero no lançamento oficial. A licença para dinheiro real em Moçambique e o prestador de pagamentos estão pendentes. Sem data de lançamento confirmada.' },
     { id: 'rules', facts: 'Sueca: 4 jogadores em 2 equipas de 2, parceiros frente a frente. Baralho de 40 cartas sem 8,9,10; 10 cartas por jogador e 10 vazas. Ás=11, 7=10, Rei=4, Valete=3, Dama=2 pontos; 6,5,4,3,2=0. Força: A,7,K,J,Q,6,5,4,3,2. Total 120 pontos; 61 ou mais vence; 60-60 é empate.' },
@@ -7,7 +9,7 @@ export const PLATFORM_KNOWLEDGE = [
     { id: 'tables', facts: 'Menu Jogar (/dashboard/play): criar ou entrar numa mesa com saldo suficiente. Entradas disponíveis: 50,100,250,500,1000 créditos fictícios por jogador. Começa com quatro jogadores; há convites para amigos. Enquanto a mesa aguarda, sair permite devolver a entrada. Não prometer reembolso por abandonar partida iniciada.' },
     { id: 'results', facts: 'Pote soma as quatro entradas. Vitória: taxa simulada de 20%, arredondada ao cêntimo, restante dividido igualmente pelos dois vencedores. Entrada 100: pote 400, cada vencedor recebe 160 créditos fictícios (ganho líquido 60). Empate: cada jogador recebe a entrada de volta, sem taxa. Resultado e crédito calculados no servidor.' },
     { id: 'mobile', facts: 'Mobile: toca na carta para selecionar e novamente para jogar; segue as indicações da tua vez e cartas permitidas. Contador indica prazo; ao esgotar, o servidor permite jogada automática válida. Problemas de ligação: restabelece ligação e reabre a mesma mesa; se persistirem, regista no Suporte. Não garantir recuperação/reembolso.' },
-    { id: 'wallet', facts: 'Carteira (/dashboard/wallet) > Adicionar créditos de teste (/dashboard/wallet/deposit): adição gratuita de 50 a 10000 créditos inteiros por operação, limite de carteira 100000. Não há cobrança, depósitos de dinheiro, M-Pesa, e-Mola, pagamentos móveis nem levantamentos ativos no beta. Créditos não viram dinheiro e serão resetados no lançamento.' },
+    { id: 'wallet', facts: WALLET_CREDIT_REPLY + ' Não há pagamentos móveis no beta.' },
     { id: 'account', facts: 'Registo exige 18 anos e confirmação de email. Login por email e senha com verificação de segurança. Minha Conta (/dashboard/profile) permite editar perfil, username e avatar. Para recuperar senha: Esqueceu a password? no login (/forgot-password), pede novo email e usa o link mais recente, de utilização única e sujeito a expiração. Nunca partilhar senha, PIN, tokens ou links de recuperação no chat.' },
     { id: 'history', facts: 'Histórico (/dashboard/history): partidas concluídas e movimentos da carteira com paginação. Movimentos do beta são fictícios. O bot não consulta histórico nem saldo particular.' },
     { id: 'bonuses', facts: 'Bónus (/dashboard/bonuses): ofertas disponíveis, bónus do utilizador e resgate de códigos promocionais. Condições e prazos dependem da oferta exibida. Não inventar códigos, campanhas, valores ou níveis VIP. Bónus do beta são fictícios e não levantáveis.' },
@@ -19,4 +21,4 @@ export const PLATFORM_KNOWLEDGE = [
 ] as const
 
 export const OFF_TOPIC_REPLY = 'Estou aqui apenas para ajudar com assuntos da Clube da Sueca. Tens alguma dúvida sobre o jogo ou a plataforma?'
-export const PRIVATE_SUPPORT_REPLY = 'Para analisar o teu caso, abre um pedido em Suporte no menu da Clube da Sueca. Não partilhes senhas, PINs ou dados pessoais neste chat público.'
+export const PRIVATE_SUPPORT_REPLY = 'Para analisar o teu caso, abre um pedido em Suporte no menu do Clube da Sueca. Não partilhes o BI, fotografias, senhas, PIN ou dados pessoais por chat ou email.'

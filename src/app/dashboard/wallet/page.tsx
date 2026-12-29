@@ -1,25 +1,14 @@
-import { createClient } from '@/lib/supabase/server'
 import { WalletOverview } from '@/components/dashboard/wallet-overview'
-import { redirect } from 'next/navigation'
+import { creditAccess } from './credit-access'
+import { CreditNotice } from './credit-notice'
 
 export default async function WalletPage() {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        redirect('/login')
-    }
-
-    const { data: wallet } = await supabase
-        .from('wallets')
-        .select('*')
-        .eq('user_id', user.id)
-        .single()
-
+    const access = await creditAccess()
     return (
-        <div className="max-w-2xl mx-auto space-y-8">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">A Minha Carteira</h1>
-            <WalletOverview initialBalance={wallet?.balance || 0} userId={user.id} />
+        <div className="mx-auto max-w-2xl space-y-6">
+            <h1 className="font-serif text-3xl font-bold">A minha carteira</h1>
+            {!access.available && <CreditNotice {...access} />}
+            <WalletOverview allowCredits={access.available} />
         </div>
     )
 }

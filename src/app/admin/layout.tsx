@@ -1,6 +1,7 @@
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
+import { hasAdminMfa } from '@/lib/admin-mfa'
 
 export default async function AdminLayout({
     children,
@@ -24,10 +25,12 @@ export default async function AdminLayout({
         redirect('/dashboard')
     }
 
+    if (!await hasAdminMfa(supabase)) redirect('/dashboard/security')
+
     return (
-        <div className="flex min-h-screen bg-background text-foreground">
+        <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row">
             <AdminSidebar />
-            <main className="flex-1 overflow-auto p-8">
+            <main className="min-w-0 flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
                 {children}
             </main>
         </div>

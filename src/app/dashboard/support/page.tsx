@@ -1,64 +1,56 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   startConversation,
-  getUserConversations,
-  getChatMessages,
   sendChatMessage,
 } from "@/features/chat/actions";
 
 import { supportStatuses, supportStatus } from "@/features/chat/status";
 
-type Ticket = {
-  id: string;
-  subject: string;
-  status: string;
-  agent?: { username: string } | null;
-};
-type Message = {
-  id: string;
-  message: string;
-  is_bot: boolean;
-  sender?: { username: string } | null;
-};
+import { mySupportPage } from "@/features/chat/support-pages";
+import { SupportHistory, TicketPages } from "@/features/chat/support-history";
+
+type Page = Awaited<ReturnType<typeof mySupportPage>>;
+
 export default function SupportPage() {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [active, setActive] = useState<string>("");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const ref = useSearchParams().get("mesa") ?? "";
+  const table = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(ref) ? ref : null;
+  const [tickets, setTickets] = useState<Page | null>(null);
+  const [active, setActive] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  async function refresh() {
-    const r = await getUserConversations();
-    if (r.error) throw new Error(r.error);
-    setTickets(r.conversations || []);
-  }
+  const [listError, setListError] = useState(false);
+
   useEffect(() => {
-    refresh().catch(() => setNotice("Não foi possível carregar os pedidos."));
-  }, []);
-  useEffect(() => {
-    if (!active) return;
-    let cancelled = false;
+    let activeRead = true;
+    let loading = false;
     const load = async () => {
+      if (loading) return;
+      loading = true;
       try {
-        const r = await getChatMessages(active);
-        if (!cancelled) {
-          if (r.error) setNotice(r.error);
-          else setMessages(r.messages || []);
-        }
+        const result = await mySupportPage(page);
+        if (!activeRead) return;
+        setListError(false);
+        setTickets(result);
       } catch {
-        if (!cancelled) setNotice("Não foi possível atualizar as mensagens.");
-      }
+        if (!activeRead) return;
+        setListError(true);
+        setTickets(null);
+      } finally { loading = false; }
     };
-    load();
-    const timer = setInterval(() => {
-      load();
-      refresh().catch(() => {});
-    }, 10000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    void load();
+    const timer = active ? window.setInterval(() => { if (!document.hidden) void load(); }, 10000) : undefined;
+    return () => { activeRead = false; window.clearInterval(timer); };
+  }, [page, active, revision]);
+
+  useEffect(() => {
+    if (active) document.getElementById("open-ticket")?.focus();
   }, [active]);
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -69,6 +61,7 @@ export default function SupportPage() {
       const result = await startConversation(
         String(data.get("subject")),
         String(data.get("message")),
+        table,
       );
       if (result.error) setNotice(result.error);
       else {
@@ -78,8 +71,9 @@ export default function SupportPage() {
             ". Acompanhe a resposta abaixo.",
         );
         setActive(result.conversationId || "");
+        setPage(0);
+        setRevision(n => n + 1);
         form.reset();
-        await refresh();
       }
     } catch {
       setNotice(
@@ -99,9 +93,8 @@ export default function SupportPage() {
       if (r.error) setNotice(r.error);
       else {
         form.reset();
-        const m = await getChatMessages(active);
-        setMessages(m.messages || []);
-        await refresh();
+        setPage(0);
+        setRevision(n => n + 1);
         setNotice("Mensagem registada.");
       }
     } catch {
@@ -117,8 +110,8 @@ export default function SupportPage() {
       <h1 className="text-3xl font-bold">Suporte</h1>
       <p>
         Abra um pedido e acompanhe a resposta aqui. Durante o beta, o
-        atendimento não tem horário ou prazo garantido. Não envie PIN nem dados
-        financeiros.
+        atendimento não tem horário ou prazo garantido. Não envie o BI, fotografias
+        de documentos, PIN ou dados financeiros.
       </p>
       {notice && (
         <p role="status" className="rounded border border-accent p-3">
@@ -126,13 +119,20 @@ export default function SupportPage() {
         </p>
       )}
       <form
+        key={table}
         onSubmit={submit}
         className="space-y-3 rounded-xl bg-card border border-border p-5"
       >
+        {table && <p className="mb-3 text-sm text-muted-foreground">
+          Descreva o que aconteceu, a vaza e a posição do jogador. Pode comunicar conluio, uso de assistência externa ou um erro no resultado. Só a equipa de apoio recebe o pedido.
+          <span className="mt-1 block break-all">Mesa a confirmar · {table}</span>
+          <Link className="block mt-2 underline" href="/dashboard/support">Abrir pedido geral sem associar uma mesa</Link>
+        </p>}
         <label htmlFor="subject">Assunto</label>
         <input
           id="subject"
           name="subject"
+          defaultValue={table ? `Integridade do jogo · Mesa ${table}` : ""}
           required
           maxLength={150}
           className="block w-full bg-background border border-border rounded p-3"
@@ -147,55 +147,49 @@ export default function SupportPage() {
         />
         <button
           disabled={busy}
-          className="bg-accent rounded p-3 disabled:opacity-50"
+          className="bg-accent text-accent-foreground font-bold rounded p-3 disabled:opacity-50"
         >
           {busy ? "A enviar…" : "Abrir pedido"}
         </button>
       </form>
       <h2 className="text-xl font-bold">Os meus pedidos</h2>
       <button
-        onClick={() =>
-          refresh().catch(() => setNotice("Não foi possível atualizar."))
-        }
+        onClick={() => setRevision(n => n + 1)}
         className="underline"
       >
         Atualizar lista
       </button>
-      {!tickets.length && <p>Sem pedidos carregados.</p>}
-      {tickets.map((t) => (
+      {listError ? <p role="alert">Não foi possível carregar os pedidos.</p>
+        : !tickets ? <p role="status">A carregar pedidos…</p>
+        : !tickets.rows.length && <p>Sem pedidos nesta página.</p>}
+      <TicketPages page={page} more={!!tickets?.more} disabled={busy || (!tickets && !listError)}
+        change={next => { setActive(""); setTickets(null); setPage(next); }} />
+      {tickets?.rows.map((t) => (
         <button
           key={t.id}
+          disabled={busy}
           onClick={() => {
-            setMessages([]);
+            if (t.id === active) return;
+            setNotice("");
             setActive(t.id);
           }}
-          className="block text-left w-full border border-border rounded p-3"
+          aria-pressed={t.id === active}
+          className="block text-left w-full break-words border border-border aria-pressed:border-accent rounded p-3"
         >
           <strong>{t.subject}</strong>
+          {t.game_id && <span className="block text-xs break-all">Participação confirmada · Mesa {t.game_id}</span>}
           <br />
           <span className="text-sm break-all">
             {t.id} · {supportStatuses[supportStatus(t.status)]} · Responsável:{" "}
-            {t.agent?.username || "A atribuir"}
+            {t.agent || "A atribuir"}
           </span>
         </button>
       ))}
       {active && (
         <section className="space-y-3">
-          <h2 className="font-bold break-all">Pedido {active}</h2>
-          {messages.map((m) => (
-            <div
-              key={m.id}
-              className="bg-card rounded border border-border p-3"
-            >
-              <p className="text-xs text-muted-foreground">
-                {m.is_bot
-                  ? "Resposta automática"
-                  : m.sender?.username || "Participante"}
-              </p>
-              <p className="whitespace-pre-wrap break-words">{m.message}</p>
-            </div>
-          ))}
-          <form onSubmit={reply} className="space-y-3">
+          <h2 id="open-ticket" tabIndex={-1} className="font-bold break-all">Pedido {active}</h2>
+          <SupportHistory key={active} id={active} scope="mine" revision={revision}>
+          <form key={active} onSubmit={reply} className="space-y-3">
             <label htmlFor="reply">
               Nova mensagem (também pode responder a pedidos resolvidos)
             </label>
@@ -208,11 +202,12 @@ export default function SupportPage() {
             />
             <button
               disabled={busy}
-              className="bg-accent rounded p-3 disabled:opacity-50"
+              className="bg-accent text-accent-foreground font-bold rounded p-3 disabled:opacity-50"
             >
               Enviar à equipa
             </button>
           </form>
+          </SupportHistory>
         </section>
       )}
     </div>

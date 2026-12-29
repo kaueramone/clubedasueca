@@ -1,0 +1,723 @@
+{
+  "measuredAt": "2026-12-29T19:03:58.459Z",
+  "target": "isolated-local-supabase",
+  "catalogueSha256": "69292895846d1e141c74c693c143199f063a8b7ee2ee02887dd25b69c539a9ed",
+  "version": "17.6",
+  "schemas": [
+    "dashboard_internal",
+    "private",
+    "public"
+  ],
+  "functions": [
+    {
+      "signature": "dashboard_internal.heartbeat()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": false,
+      "sha256": "e03eab7cf0a7f4db43ef93599643acbee061b811d9b08ad3e4290585e94448a0"
+    },
+    {
+      "signature": "dashboard_internal.process_play_card(uuid,text,uuid,timestamp with time zone)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": false,
+      "sha256": "e39f8518c603f08dd958e455665df8bf7610b682b8fe1bb09a0e23a799794b60"
+    },
+    {
+      "signature": "dashboard_internal.random_table(uuid,boolean)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": false,
+      "sha256": "d7f671a7c4a95cf2f536ce90fdb7531c0ec6d7cfdd8b6c5fe798bfab0ae8fa9b"
+    },
+    {
+      "signature": "dashboard_internal.respond_table_invite(uuid,boolean)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": false,
+      "sha256": "383cf3a59fcfe1b199f7b74bbdce2ef5ad9a09774dc59efd095eac3fe4a495f0"
+    },
+    {
+      "signature": "dashboard_internal.send_table_invite(uuid,uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": false,
+      "sha256": "d3f6ea6603c1cb60b0df09be6fa5f6e75bd0d28cb8ab386e043e100f738ae565"
+    },
+    {
+      "signature": "private.audit_profile_access()",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "3d56a62792058ad76c44628c7ae58ac81efcbcec2a9880a791e43731eda8212d"
+    },
+    {
+      "signature": "private.credit_activated_user()",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "c802dd584c2666a50da8579c81159f4bd895a747796444c241e8d48630dc27be"
+    },
+    {
+      "signature": "private.identity_credit_error(uuid)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "3db1553ae3bd911565098685864905b74232d6dc1958493c7dc9b3db05f35a59"
+    },
+    {
+      "signature": "private.limit_chat_posts()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "231ec3db39d8b8e51f783e7301ff1eb9569629748276004c52b8a636310c7394"
+    },
+    {
+      "signature": "private.normalized_identity_name(text)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "8a0d9146c2088b8ccfdd7db9a25347ed7ed9e7ff65499dcd4806dfb99bbb23de"
+    },
+    {
+      "signature": "private.process_affiliate_commission(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "6105b0eb697c964057c6a525772100dcbdbef1a25ace64cb6e29db7ed1439d46"
+    },
+    {
+      "signature": "private.process_cancel_game(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "4ac312d5b3406df777f153a5b1d6313b13fe5953ec0a1a279dc56ab5254d43c2"
+    },
+    {
+      "signature": "private.process_create_game(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "71396870b60792c835e465e89ee0d4c817a897a4383a6883cf5b6499ae490178"
+    },
+    {
+      "signature": "private.process_game_end(uuid,integer,integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "9f750752ca90e6300324b0ca02a55a37bddf0879e2121862539e19e417842430"
+    },
+    {
+      "signature": "private.process_join_game(uuid,uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "7708d36bac9ad475177401c1f302595f6e487e5ecb388413b1bf66e17f078a7b"
+    },
+    {
+      "signature": "private.process_leave_game(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "273835b45857346c83470729bb05abc3bfc135fd384f5987a189881ace1b188d"
+    },
+    {
+      "signature": "private.process_play_card(uuid,text,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "162a2513df7a51c2a3025ffaf7c4d7fe1592fb0e520826bd3fcec805226f82fd"
+    },
+    {
+      "signature": "private.protect_profile()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "8b803c1dde05f0247b46fc396e297c38aac7612fc1e2eadc6c29c6177ecd2f37"
+    },
+    {
+      "signature": "private.record_game_receipts()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "08971193c615eef95ebc7c4196f883632f83558254607905972d7f40538c6c40"
+    },
+    {
+      "signature": "private.record_seat()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "0c824767af0bee5139da9c429b87631305c21c222bc5d95d6076bb0e42bb1ca6"
+    },
+    {
+      "signature": "private.redeem_promo_code(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "79507ce77227f858c9729d9e65604ad58487b74a1ef3951049ab4636e6b82676"
+    },
+    {
+      "signature": "private.register_affiliate_referral(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "81364074711db4ff06b6ff014f2eed8259ef369175e4b9e5acb0556afa6be07c"
+    },
+    {
+      "signature": "private.require_beta()",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "72f337e07abba7f66d0c9dc19bfd13e6311af1b0627e719cb38454f8317c5d7d"
+    },
+    {
+      "signature": "private.require_player(uuid,boolean)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "9006ffd6d2a6322361268834960e76a3f92d29ae768623bc77a091b4ebf78206"
+    },
+    {
+      "signature": "private.secure_sueca_deck()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "7477fd215df66ddc7daf912226b748cca7a0c75cefec492fb7e7b3e53b8bd902"
+    },
+    {
+      "signature": "private.start_next_sueca_turn()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "deaaf477f4a29003e210694382ebb0e541355f0a59d7c026a61ae58f6f51b150"
+    },
+    {
+      "signature": "private.sync_profile_card()",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "e166939609c8d095753942b1cc798f5b9a351e921e60737639e42dbd84f641fb"
+    },
+    {
+      "signature": "private.update_affiliate_status_admin(uuid,text,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "9df36f9e346cfdca834bb3dbfd1327ffa554a4c722299e2c4687db1040325784"
+    },
+    {
+      "signature": "private.validate_registration()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": false,
+      "sha256": "8afa941713636a3fcdc041965cba693cde4863d160f908c471af58b986ef8b64"
+    },
+    {
+      "signature": "public.add_vip_points(uuid,integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "d81693eda3c43cc9f84ac111f12ce0d28539489d261e7badcf22e5922c215b6d"
+    },
+    {
+      "signature": "public.admin_apply_bonus(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "42d17090bc5237a8c8bcfa6d44d9cc9e826197586c81fc4a44b18fc651344e2c"
+    },
+    {
+      "signature": "public.admin_demo_stats()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "f153d12ab02cb47bb1e7490623dc0c80a3953a039ae6173734efc9b4105ce679"
+    },
+    {
+      "signature": "public.admin_fair_play_signals()",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "98acc935613c551ccdae2d82b478cea863cb0e8b0761d3cbdd42243b6f1b0ce4"
+    },
+    {
+      "signature": "public.admin_participation_controls()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "a228b2db37a8911985363532af6ec0da3243c7bbd4b5c5b3d3c9bf7af67d8945"
+    },
+    {
+      "signature": "public.append_support_message(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "43b655b93bbc3d5945944ccf04cb981349970549c2e89a1e95180e33f6c3916c"
+    },
+    {
+      "signature": "public.apply_bonus(uuid,uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "4a76a4255d817ca225e58be4ace2f3718bc254c59625e32748c0fc74b95baa95"
+    },
+    {
+      "signature": "public.card_rank(text)",
+      "definer": false,
+      "anon": true,
+      "authenticated": true,
+      "service": true,
+      "sha256": "d1900b4b402f26a77faf70142472edf6013aadd07a2899b8497018c1640663f2"
+    },
+    {
+      "signature": "public.card_strength(text)",
+      "definer": false,
+      "anon": true,
+      "authenticated": true,
+      "service": true,
+      "sha256": "c7c13882cc1d87c78b63301835042236ebb5beba548fa06c61e5a21d669d26e5"
+    },
+    {
+      "signature": "public.card_suit(text)",
+      "definer": false,
+      "anon": true,
+      "authenticated": true,
+      "service": true,
+      "sha256": "e615cdd157da9242c3230e9f9537829d647c84150f32659e11ecf0661333edb1"
+    },
+    {
+      "signature": "public.card_value(text)",
+      "definer": false,
+      "anon": true,
+      "authenticated": true,
+      "service": true,
+      "sha256": "c865d66b5eabe8336c4e8441c31a13dda92c1e1954a599c26bf8d0e7e9757d7c"
+    },
+    {
+      "signature": "public.claim_community_message(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "9f0d97f2385a19be7421e236beb8ddbc1645466f4de1ffc5b5c4125a55494fc0"
+    },
+    {
+      "signature": "public.claim_identity_extraction(uuid)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "1dd917337143af4e42c05046c52934f9cb0bea7e293ccf358d4a55889b3d6b1f"
+    },
+    {
+      "signature": "public.confirm_demo_eligibility(text,boolean)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "c11a603be92ea22970201be7af232221e578d5028c4eb6b3a2e9f8ccdf4bb27e"
+    },
+    {
+      "signature": "public.create_support_ticket(text,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "b35a7e64a5b089b3ae0f3e6156da915dfc0078e9979f2357694210df1e0e74c3"
+    },
+    {
+      "signature": "public.dashboard_heartbeat()",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "5b352be2e4e8452012aa7e2406aa8ce4e17b99be9294ec1c62d01242bb6e20f5"
+    },
+    {
+      "signature": "public.deal_cards_for_game(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "e564f701558e990c11f6a59f71babf52e934b4fc0b1daf8eb91319fed11bcf23"
+    },
+    {
+      "signature": "public.get_participation_controls()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "df7a5078528f8a6ff51b2a8d026c0bea1078e7eb324da53aaa09e4539459e8bb"
+    },
+    {
+      "signature": "public.get_table_state(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "ac460c694647cca5e8fa56eef35cd28d8cab097a75b03cda3854146f5d7c2023"
+    },
+    {
+      "signature": "public.handle_new_user()",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "402274433937fd993759d9b7f4df4cad700b5cd0618c2126a9fb9ad6562a3ad5"
+    },
+    {
+      "signature": "public.identity_credit_status()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "1141fd435a952d599119fa0f9d09da6f95c28801ac0832893b591e31b160ee25"
+    },
+    {
+      "signature": "public.increment_blog_views(uuid)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "adf63ec13aa1da50c4fd2184b55b79fa5ba19ad145dde9f761ac4ba578f791ee"
+    },
+    {
+      "signature": "public.increment_user_metrics(uuid,numeric,numeric,numeric,numeric,integer,integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "40a3cd339d3f90a7ff9767968e280f9fa040ea62abf2555f25d48c3beed81193"
+    },
+    {
+      "signature": "public.is_admin()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "4c99c56c0f4d2f68c84b4c6b29573569e464a5546c724040593eba5c2650d34b"
+    },
+    {
+      "signature": "public.is_game_participant(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "54652524f5e04f66bc623579f8993704d5e2f07d168d108fc0777ae9d328dd69"
+    },
+    {
+      "signature": "public.is_game_waiting(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "342057d03a8f89bb2b2fe9d1c359499ab6ceaa5e063338ca5a36d41c3aedefb7"
+    },
+    {
+      "signature": "public.list_waiting_games(text,integer)",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "551fe6d4c08ff6c7b58db2e1c8a31ca73e2758610302a2282035a33307cc5c2a"
+    },
+    {
+      "signature": "public.pay_affiliate(uuid,numeric,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "0f9e4a2aff49dcfb703b5c947bf03360830568fb795da7b369ee9fb3c8fb796f"
+    },
+    {
+      "signature": "public.pending_table_invites()",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "135a5f96b648fa1f19b8806750e6e587151cd395d47e9eac7f808c3a034f6cd7"
+    },
+    {
+      "signature": "public.process_affiliate_commission(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "c94e97d2b6f479a2e225e23d00ca4f5470825feba56a41eb023e8c81751d567e"
+    },
+    {
+      "signature": "public.process_cancel_game(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "8cacf283a37bf6eba1d22d97d8bc14b4223adcb08034de76af793e37b7f33fb1"
+    },
+    {
+      "signature": "public.process_create_game(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "4f07c1368ec723d86bc55f29f0af6fd1af46e9d91ed90d41bdbb947dea354cab"
+    },
+    {
+      "signature": "public.process_deposit(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "54d4ac643c759306f5289ab6108695d271dd6071cdd5a1b7fa6c2eada2b99cde"
+    },
+    {
+      "signature": "public.process_expired_turns(timestamp with time zone,timestamp with time zone,uuid)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "0f1e74b44e7b7053084de53f13bd40962548ece2dba8404e9d9e39e483449df2"
+    },
+    {
+      "signature": "public.process_game_end(uuid,integer,integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "3638e5cce0fea6331738358675b110b5cc37ee0cbb92f3f1645baeff8996755c"
+    },
+    {
+      "signature": "public.process_join_game(uuid,uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "5a350fdb9ddecdea86c79f6a3fcb241b72390f6df0fe1f763daa349b682b5ead"
+    },
+    {
+      "signature": "public.process_leave_game(uuid,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "3ba9eecf2608ce4ccfb4a1435c4703e8191b0e798e6f3ef1974b1f9b570c348d"
+    },
+    {
+      "signature": "public.process_play_card(uuid,text,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "cb7adbf96b7ca6f78c5f2ff606a877a99233b5c2b57aeaa8c2b75687d16f199b"
+    },
+    {
+      "signature": "public.process_play_card(uuid,text,uuid,timestamp with time zone)",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "dff44e43b1e9ddcdd4a8727db2103702edae292d47026408099042ad67cda40e"
+    },
+    {
+      "signature": "public.process_turn_timeout(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "880fa06827b99aaabad34a3937d1184c18cb955e91d3b9bf6d61824ad20e37c5"
+    },
+    {
+      "signature": "public.process_withdrawal(uuid,numeric,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "dcdefcb0ac14240028c85e2b7e5491da5b38cc8ec598fcb944a248a2e5650eda"
+    },
+    {
+      "signature": "public.random_table(uuid,boolean)",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "4b5efde2516a44cd5332613946f3d560ab8a05ee002c35dd39e9713776919dd2"
+    },
+    {
+      "signature": "public.record_banner_click(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "b7237424bff9b8ad99f80f4390e894406ef9e2b8eb52521e773661a5012608d6"
+    },
+    {
+      "signature": "public.redeem_promo_code(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "e5a4fb51f37ab8cbc819608f934e3e6c8e66a773b60ad57a0910a2ccc38c34a9"
+    },
+    {
+      "signature": "public.register_affiliate_referral(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "0023a48b1bf193f6ed8173b7d8051a552a1623ecf604da3359be259b1e5b9da4"
+    },
+    {
+      "signature": "public.resolve_support_ticket(uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "1d9e568f9343c5bb5a7d30afe912662ea7cea15fb0736c4e9f9b10ca6d257779"
+    },
+    {
+      "signature": "public.respond_table_invite(uuid,boolean)",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "5f4019b1eef52ce4d92f4f3d81b62a769f4c01ba0e3a31024e1ef31944315d69"
+    },
+    {
+      "signature": "public.self_exclude_demo(integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "ae45f472e4d8190c7fe0170abb8d7696ab5839a2f6ba544c3c6e5846d362204a"
+    },
+    {
+      "signature": "public.send_game_message(uuid,text,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "1ea65dbfe3fbfce3296bbbf2d87be2dbadc45f0cd4bc86c071e0b26a52ed21db"
+    },
+    {
+      "signature": "public.send_table_invite(uuid,uuid,text)",
+      "definer": false,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "2b1ecf35d842e4fb7483d0f3803163a593bca82db23374380ae89dd02f0b617e"
+    },
+    {
+      "signature": "public.set_support_ticket_status(uuid,text)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "362fc074ebb192f0ac8ebf350d49934a880068b0589c190df4d27cfd526bc217"
+    },
+    {
+      "signature": "public.touch_last_seen()",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "b802901fca4562ca3d0140b059d5ad1f2162635b4b33278a701cae8fc54b0099"
+    },
+    {
+      "signature": "public.track_affiliate_click(text)",
+      "definer": false,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "4e291a4dfabf6a89ee06b3008735a92a1fe7740ef3709ff72eeb91a5c4507475"
+    },
+    {
+      "signature": "public.update_affiliate_status_admin(uuid,text,uuid)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "358009db994f42c13295b570deb81268ddd39f00fccf1d6ea5a0433d5c23e683"
+    },
+    {
+      "signature": "public.update_bonus_wagered(uuid,numeric)",
+      "definer": true,
+      "anon": false,
+      "authenticated": false,
+      "service": true,
+      "sha256": "14ca24d22d743c66204391335285817be331c3d3f9308758f1e162bacb73e84b"
+    },
+    {
+      "signature": "public.write_community_knowledge(text,text,text,text,integer)",
+      "definer": true,
+      "anon": false,
+      "authenticated": true,
+      "service": true,
+      "sha256": "b0537edeb7ffa60c08d795c678d9bb3fb896f140d4e9e63c5d29c5753c7f6a78"
+    }
+  ],
+  "groups": {
+    "column": {
+      "count": 363,
+      "sha256": "3350ae593a3ef3d0dfca88a6e8202a5fdd7c275c7c1edc136a950f810dad3d51"
+    },
+    "constraint": {
+      "count": 156,
+      "sha256": "4ffe7fb0b2a5904f2eb8a8f97217485f171925d2e605e7fd2b0092f2074ed43d"
+    },
+    "event": {
+      "count": 8,
+      "sha256": "eaf25fb40953a4dc08d212529cbba254f8e92ad725b52ff05fed827210685d55"
+    },
+    "index": {
+      "count": 121,
+      "sha256": "0d99aa9c81d32fde2dda3602944e683cc110062bfd138f971c02592aae0f12d0"
+    },
+    "policy": {
+      "count": 72,
+      "sha256": "b25455311b38610ba148021e475a81c8b5cedada7ffd17d9dc4da235e044e815"
+    },
+    "relation": {
+      "count": 48,
+      "sha256": "2b1e75cf3386b736f32ed7cf13c26ce275d57f6c4aca95c2c7dd88bc536e68a1"
+    },
+    "trigger": {
+      "count": 7,
+      "sha256": "06f36fd8ca519b0a582b6b7f0db4aae1c3c824dbf4af0e5c17bb9d38fb7a8181"
+    }
+  }
+}

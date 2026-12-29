@@ -1,0 +1,32 @@
+{
+  "source": "Transcrição da saída do verificador após o cancelamento das 20 mesas em espera e antes da prova adicional de entregas.",
+  "measuredAt": "2026-12-29T20:16:52.225Z",
+  "target": "local-supabase",
+  "synthetic": true,
+  "snapshot": "repeatable read, read only",
+  "currency": "demo credits",
+  "accounts": 140,
+  "finished": 332,
+  "recalled": 332,
+  "cancelled": 81,
+  "open": 0,
+  "draws": 7,
+  "tricks": 3320,
+  "moves": 13280,
+  "automaticGames": 1,
+  "automatic": 1,
+  "manual": 13279,
+  "receipts": 1328,
+  "transactions": 2308,
+  "debits": 1409,
+  "waitingRefunds": 81,
+  "totals": {
+    "issued": 14000,
+    "debited": 14250,
+    "waitingRefunds": 810,
+    "settlementsPaid": 10808,
+    "wallets": 11368,
+    "house": 2632,
+    "difference": 0
+  }
+}

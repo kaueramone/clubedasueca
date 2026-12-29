@@ -22,51 +22,8 @@ async function asUser(id, role='authenticated') {
 async function owner() { await db.exec('RESET ROLE'); }
 const uid = n => `10000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
 async function main() {
-  await db.exec(`
-    CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
-    CREATE SCHEMA auth;
-    CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb,email_confirmed_at timestamptz);
-    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-    CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT current_setting('request.jwt.claim.role',true) $$;
-    CREATE FUNCTION public.uuid_generate_v4() RETURNS uuid LANGUAGE sql AS $$ SELECT gen_random_uuid() $$;
-    GRANT USAGE ON SCHEMA public,auth TO anon,authenticated,service_role;
-    GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon,authenticated,service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon,authenticated,service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon,authenticated,service_role;
-    CREATE SCHEMA storage;
-    CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean);
-    CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text);
-    ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
-    GRANT USAGE ON SCHEMA storage TO anon,authenticated;
-    GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO anon,authenticated;
-    CREATE PUBLICATION supabase_realtime;
-  `);
-  const files = ['src/lib/supabase/schema.sql','supabase/admin_schema.sql',
-    ...['001_audit_logs','002_financial_rpc','003_game_scoring','010_bonuses','020_affiliates','030_banners','040_crm','050_cms','060_live_chat',
-      '070_profile_updates','085_chat_search_and_affiliates','086_banners_rls_fix','087_game_leave_and_cancel','090_create_banners_bucket','091_global_chat','094_single_session',
-      '098_process_play_card','099_deal_in_join','102_rake20_mzn_limits','103_hide_opponent_hands_rls','104_fix_rls_recursion','105_fix_draw_rake_audit_and_audit_insert_policy']
-      .map(n => `supabase/migrations/${n}.sql`)];
-  for (const file of files) {
-    let sql = fs.readFileSync(path.join(root,file),'utf8').replace(/CREATE EXTENSION IF NOT EXISTS "uuid-ossp";/,'');
-    await db.exec(sql);
-  }
-  await db.exec(`ALTER TABLE public.games ADD COLUMN turn_started_at timestamptz DEFAULT now();
-    ALTER TABLE public.profiles ADD COLUMN last_seen_at timestamptz;
-    CREATE FUNCTION public.touch_last_seen() RETURNS void LANGUAGE sql SECURITY DEFINER AS $$ UPDATE public.profiles SET last_seen_at=now() WHERE id=auth.uid() $$;`);
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/106_beta_security_and_game_contract.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/107_support_integrity.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/108_review_accounting_and_admin.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010120123_support_reopenable_status.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010122011_responsive_banner_templates.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010153401_secure_table_chat_and_server_clock.sql'),'utf8'));
-  // PGlite lacks pgcrypto: this UUID byte shim exercises shuffle logic, NOT RNG strength.
-  await db.exec(`CREATE SCHEMA extensions;
-    CREATE FUNCTION extensions.gen_random_bytes(n integer) RETURNS bytea LANGUAGE sql VOLATILE AS $$
-      SELECT decode(replace(gen_random_uuid()::text,'-',''),'hex') $$;`);
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010153805_cryptographic_online_shuffle.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010163638_community_bot_message_length.sql'),'utf8'));
-  for (const name of ['20261010165010_community_knowledge_admin','20261010165013_enforce_mzn_wallet_currency']) await db.exec(fs.readFileSync(path.join(root, 'supabase/migrations/'+name+'.sql'),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261010191149_enforce_online_turn_deadline.sql'),'utf8'));
+  const { installGameSchema } = require('./database-schema.cjs');
+  await installGameSchema(sql => db.exec(sql), { pglite: true });
   const decks=(await run(`SELECT private.secure_sueca_deck() deck FROM generate_series(1,200)`)).rows.map(r=>r.deck);
   check(decks.every(d=>d.length===40 && new Set(d).size===40),'secure shuffle preserves all 40 unique cards');
   check(new Set(decks.map(d=>d.join(','))).size===200,'secure shuffle generates distinct permutations (smoke test, not certification)');
@@ -409,7 +366,81 @@ async function main() {
   resetDenied=false;
   try { await db.exec(resetSQL); } catch { resetDenied=true; await db.exec('ROLLBACK'); }
   check(resetDenied,'one-time reset replay denied');
+  // This audit migration is applied after legacy coverage so regression fixtures remain explicit.
+  await owner();
+  await db.exec(fs.readFileSync(path.join(root,'supabase/storage_setup.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261011153404_prelicense_participation_controls.sql'),'utf8'));
+  await asUser(uid(1));
+  await deny(`SELECT process_deposit('${uid(1)}',50)`,'undeclared territory blocks direct RPC credit');
+  await deny(`SELECT confirm_demo_eligibility('PT',true)`,'non-MZ territory refused');
+  await deny(`SELECT confirm_demo_eligibility('MZ',false)`,'terms acceptance required');
+  await deny(`SELECT confirm_demo_eligibility(NULL,true)`,'missing territory refused');
+  await deny(`SELECT * FROM private.participation_controls`,'private controls not exposed');
+  await run(`SELECT confirm_demo_eligibility('MZ',true)`);
+  await run(`SELECT process_deposit('${uid(1)}',100)`);
+  const pauseGame=(await run(`SELECT process_create_game('${uid(1)}',50) result`)).rows[0].result.game_id;
+  await deny(`SELECT self_exclude_demo(0)`,'zero-length pause denied');
+  await deny(`SELECT self_exclude_demo(NULL)`,'missing pause denied');
+  await run(`SELECT self_exclude_demo(30)`);
+  const controls=(await run(`SELECT get_participation_controls() result`)).rows[0].result;
+  check(controls.declared_country==='MZ' && controls.terms_version==='2026-10-11','self declaration and terms persisted');
+  await run(`SELECT self_exclude_demo(1)`);
+  check((await run(`SELECT get_participation_controls() result`)).rows[0].result.excluded_until===controls.excluded_until,'shorter pause cannot reduce restriction');
+  await run(`SELECT confirm_demo_eligibility('MZ',true)`);
+  check((await run(`SELECT get_participation_controls() result`)).rows[0].result.excluded_until===controls.excluded_until,'reconfirmation cannot clear pause');
+  await deny(`SELECT process_deposit('${uid(1)}',50)`,'paused credit RPC denied');
+  await deny(`SELECT process_create_game('${uid(1)}',50)`,'paused table creation denied');
+  await deny(`SELECT process_join_game('${uid(1)}','${pauseGame}',NULL)`,'paused table join denied');
+  await deny(`SELECT process_play_card('${pauseGame}','hearts-A','${uid(1)}')`,'paused manual play denied');
+  await run(`SELECT process_cancel_game('${uid(1)}','${pauseGame}')`);
+  await owner();
+  check((await run(`SELECT id FROM games WHERE id='${pauseGame}'`)).rows.length===0,'paused owner can cancel waiting game');
+  check(Number((await run(`SELECT balance FROM wallets WHERE user_id='${uid(1)}'`)).rows[0].balance)===100,'paused cancellation refunds demo entry');
+  await asUser(uid(1));
+  const pauseTicket=(await run(`SELECT create_support_ticket('Pausa e apoio','Pedido de apoio durante pausa') id`)).rows[0].id;
+  check((await run(`SELECT count(*) n FROM live_messages WHERE conversation_id='${pauseTicket}'`)).rows[0].n===1,'pause preserves access to support');
+  await deny(`SELECT * FROM admin_participation_controls()`,'non-admin cannot inspect other participation controls');
+  await run(`INSERT INTO storage.objects(bucket_id,name) VALUES('avatars','${uid(1)}/avatar.png')`);
+  await deny(`INSERT INTO storage.objects(bucket_id,name) VALUES('avatars','${uid(2)}/forged.png')`,'foreign avatar upload denied');
+  await asUser(uid(2));
+  await run(`INSERT INTO storage.objects(bucket_id,name) VALUES('avatars','${uid(2)}/avatar.png')`);
+  check((await run(`UPDATE storage.objects SET name='${uid(2)}/stolen.png' WHERE name='${uid(1)}/avatar.png' RETURNING id`)).rows.length===0,'foreign avatar update has no permitted rows');
+  check((await run(`DELETE FROM storage.objects WHERE name='${uid(1)}/avatar.png' RETURNING id`)).rows.length===0,'foreign avatar delete denied');
+  await deny(`UPDATE storage.objects SET name='${uid(1)}/forged.png' WHERE name='${uid(2)}/avatar.png'`,'avatar cannot be moved to foreign namespace');
+  check((await run(`SELECT get_participation_controls() result`)).rows[0].result.excluded_until===null,'another player cannot see pause');
+  await owner();
+  check(Number((await run(`SELECT count(*) n FROM audit_logs WHERE action='demo_table_cancelled' AND entity_id='${pauseGame}'`)).rows[0].n)===1,'cancelled waiting table retains audit event');
+  check(Number((await run(`SELECT count(*) n FROM audit_logs WHERE action='demo_self_exclusion'`)).rows[0].n)===2,'both pause requests have atomic audit');
+  await run(`UPDATE private.participation_controls SET excluded_until=now()-interval '1 second' WHERE user_id='${uid(1)}'`);
+  await asUser(uid(1));
+  await run(`SELECT process_deposit('${uid(1)}',50)`);
+  await asUser(null,'anon');
+  await deny(`SELECT self_exclude_demo(1)`,'anonymous pause denied');
+  await deny(`SELECT get_participation_controls()`,'anonymous control read denied');
+  await owner();
+  await deny(`UPDATE wallets SET ledger_mode='production' WHERE user_id='${uid(1)}'`,'even owner cannot relabel a beta wallet as money');
+  await deny(`UPDATE private.app_config SET mode='PRODUCTION'`,'database config has no production money state');
+  const context = {db,check,deny,asUser,owner,uid,root};
+  await require('./security-review.cjs')(context);
+  await require('./admin-mfa-db.cjs')(context);
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229162624_multiplayer_lobby.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229162734_certification_controls.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229164405_random_table_offers.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229170858_fair_play_triage.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229171124_completed_trick_snapshot.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229171441_private_realtime_delivery.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229174800_invite_deadlines.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229175804_expected_turn.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229181100_turn_clock_after_locks.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229204000_single_game_start.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229220300_validate_deck.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229220500_offer_expiry.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229221500_support_reassignment.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229222000_serialize_beta_pause.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229222200_support_resolution.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229231000_waiting_pause.sql'),'utf8'));
+  await require('./certification-controls.cjs')(context);
   console.log(`PASS ${assertions} security/game assertions (local PostgreSQL; no deployed Supabase claim)`);
   await db.close();
 }
-main().catch(error=>{console.error('FAIL',error.message); process.exitCode=1;});
+main().catch(error=>{console.error('FAIL',error.stack); process.exitCode=1;});

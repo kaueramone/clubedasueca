@@ -36,6 +36,7 @@ export async function sendGlobalMessage(content: string) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Não autenticado" };
 
+  if (typeof content !== "string") return { error: "Mensagem inválida" };
   const text = content.trim().slice(0, 200);
   if (!text) return { error: "Mensagem vazia" };
 
@@ -45,7 +46,9 @@ export async function sendGlobalMessage(content: string) {
     .select("id, created_at")
     .single();
 
-  if (error) return { error: error.message };
+  if (error) return { error: error.code === "P0001"
+    ? "Aguarde dois segundos antes de enviar outra mensagem."
+    : "Não foi possível enviar a mensagem." };
 
   return {
     success: true,

@@ -1,0 +1,100 @@
+{
+  "measuredAt": "2026-12-29T22:20:36.762Z",
+  "target": "local-supabase",
+  "preflight": [
+    {
+      "control": "actividade",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "baralho",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "convite",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "decisão de convite",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "estado",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "hora efectiva das jogadas",
+      "state": "relógio de jogadas e avanço de turno presentes"
+    },
+    {
+      "control": "indicadores",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "integridade",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "jogada",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "jogada anterior",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "lista de convites",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "lobby",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "participacao",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "pausa",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "proposta",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "publicação de eventos",
+      "state": "chat_messages, game_messages, game_players, games, global_messages, profiles, table_invites, wallets"
+    },
+    {
+      "control": "recibos",
+      "state": "presente com RLS"
+    },
+    {
+      "control": "trilho administrativo",
+      "state": "trigger presente"
+    },
+    {
+      "control": "turnos",
+      "state": "presente e permissões básicas verificadas"
+    },
+    {
+      "control": "variante de identidade",
+      "state": "confirmar integração documental"
+    }
+  ],
+  "profiles": 3,
+  "missingDocumentCreditRefused": true,
+  "serverFunctionsDenied": 3,
+  "recipientReadOnly": true,
+  "privateMessageDeliveries": {
+    "sender": 1,
+    "recipient": 1,
+    "unrelated": 0
+  },
+  "walletEvents": {
+    "owner": 2,
+    "other": 0
+  },
+  "balanceRecovered": true
+}

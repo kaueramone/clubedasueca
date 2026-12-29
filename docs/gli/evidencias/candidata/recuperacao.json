@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "measuredAt": "2026-12-29T23:02:53.042Z",
+  "target": "temporary-native-postgresql",
+  "synthetic": true,
+  "method": "cold physical copy to separate directory, no schema reinstall",
+  "postgresVersion": 170012,
+  "physical": {
+    "files": 1219,
+    "bytes": 45440189,
+    "verification": "SHA-256 per file",
+    "damagedDestinationRejected": true,
+    "backupVerifiedMs": 1331,
+    "restoreAndCheckMs": 1678
+  },
+  "timingMs": {
+    "fromStopToDatabaseReady": 4215,
+    "fromStopToChecksPassed": 4448,
+    "fromStopToNextMove": 4528
+  },
+  "preserved": {
+    "tables": 47,
+    "privateTables": 7,
+    "auditRows": 37,
+    "roles": 3,
+    "policies": 78,
+    "routines": 100,
+    "columnGrants": 2935,
+    "publicationEntries": 8,
+    "offers": 3,
+    "settledGames": 1,
+    "interruptedAtMove": 6,
+    "remainingCards": 34,
+    "privateViews": 4,
+    "unchangedDeadline": true,
+    "deniedOperationsPerPass": 5,
+    "ledger": {
+      "closing": "672.32",
+      "pending": "50.00",
+      "tableFees": "8.00",
+      "receipts": 4,
+      "settlements": 1
+    }
+  },
+  "resumed": {
+    "staleMoveRefused": true,
+    "offerAndChatReplayUnchanged": true,
+    "pendingOfferDecision": "declined",
+    "waitingTableRefunded": true,
+    "remainingMoves": 34,
+    "automatic": 0,
+    "finished": 2,
+    "moves": 80,
+    "pointsPerGame": 120,
+    "openTables": 0,
+    "ledger": {
+      "closing": "714.32",
+      "pending": "0.00",
+      "tableFees": "16.00",
+      "receipts": 8,
+      "settlements": 2
+    },
+    "issued": "730.32",
+    "difference": "0.00"
+  }
+}

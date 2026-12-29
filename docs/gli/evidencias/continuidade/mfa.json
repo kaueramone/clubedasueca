@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "measuredAt": "2026-12-29T22:24:06.527Z",
+  "target": "local-supabase",
+  "ledger": {
+    "finished": 1,
+    "receipts": 4,
+    "manual": 40,
+    "mismatches": 0,
+    "total": 600
+  },
+  "accounts": 6,
+  "players": 4,
+  "completedGames": 1,
+  "manualPlays": 40,
+  "authentication": "GoTrue TOTP",
+  "verifiedFactors": 2,
+  "transport": "PostgREST",
+  "adminAtAal1": false,
+  "adminAtAal2": true,
+  "linkedReport": true,
+  "otherPlayerHidden": true,
+  "aal1Denied": true,
+  "aal2ReviewerAllowed": true,
+  "prematureResolutionDenied": true,
+  "replyVisible": true,
+  "resolved": true,
+  "accessChangeAudited": true,
+  "adminAfterRoleRemoval": false,
+  "sameAal2Token": true,
+  "revokedReviewerDenied": true,
+  "supervisorRetainsRead": true
+}

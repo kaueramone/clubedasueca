@@ -1,0 +1,818 @@
+{
+  "measuredAt": "2026-12-29T22:22:26.826Z",
+  "target": "local-supabase",
+  "synthetic": true,
+  "currency": "demo credits",
+  "results": [
+    {
+      "scenario": "timeout",
+      "game": {
+        "stake": 10,
+        "created_at": "2026-12-29T22:10:44.022Z",
+        "status": "finished",
+        "trump_suit": "diamonds",
+        "trump_card": "diamonds-K",
+        "score_a": 33,
+        "score_b": 87,
+        "winner_team": "B",
+        "automatic": 1
+      },
+      "fee": 8,
+      "receipts": [
+        {
+          "position": 0,
+          "team": "A",
+          "openingCredits": 100,
+          "stake": 10,
+          "received": 0,
+          "closingCredits": 90,
+          "settledAt": "2026-12-29T22:11:15.203Z"
+        },
+        {
+          "position": 1,
+          "team": "B",
+          "openingCredits": 100,
+          "stake": 10,
+          "received": 16,
+          "closingCredits": 106,
+          "settledAt": "2026-12-29T22:11:15.203Z"
+        },
+        {
+          "position": 2,
+          "team": "A",
+          "openingCredits": 100,
+          "stake": 10,
+          "received": 0,
+          "closingCredits": 90,
+          "settledAt": "2026-12-29T22:11:15.203Z"
+        },
+        {
+          "position": 3,
+          "team": "B",
+          "openingCredits": 100,
+          "stake": 10,
+          "received": 16,
+          "closingCredits": 106,
+          "settledAt": "2026-12-29T22:11:15.203Z"
+        }
+      ],
+      "tricks": [
+        {
+          "trick": 1,
+          "points": 3,
+          "winner": 0,
+          "score": {
+            "A": 3,
+            "B": 0
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "clubs-6",
+              "automatic": true,
+              "at": "2026-12-29T22:11:14.217Z"
+            },
+            {
+              "position": 2,
+              "card": "clubs-3",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.427Z"
+            },
+            {
+              "position": 3,
+              "card": "clubs-5",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.456Z"
+            },
+            {
+              "position": 0,
+              "card": "clubs-J",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.483Z"
+            }
+          ]
+        },
+        {
+          "trick": 2,
+          "points": 11,
+          "winner": 3,
+          "score": {
+            "A": 3,
+            "B": 11
+          },
+          "plays": [
+            {
+              "position": 0,
+              "card": "spades-5",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.511Z"
+            },
+            {
+              "position": 1,
+              "card": "spades-4",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.536Z"
+            },
+            {
+              "position": 2,
+              "card": "spades-6",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.558Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-A",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.578Z"
+            }
+          ]
+        },
+        {
+          "trick": 3,
+          "points": 10,
+          "winner": 1,
+          "score": {
+            "A": 3,
+            "B": 21
+          },
+          "plays": [
+            {
+              "position": 3,
+              "card": "hearts-3",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.598Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-2",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.616Z"
+            },
+            {
+              "position": 1,
+              "card": "hearts-7",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.634Z"
+            },
+            {
+              "position": 2,
+              "card": "hearts-6",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.652Z"
+            }
+          ]
+        },
+        {
+          "trick": 4,
+          "points": 13,
+          "winner": 1,
+          "score": {
+            "A": 3,
+            "B": 34
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "clubs-A",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.672Z"
+            },
+            {
+              "position": 2,
+              "card": "clubs-4",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.694Z"
+            },
+            {
+              "position": 3,
+              "card": "hearts-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.718Z"
+            },
+            {
+              "position": 0,
+              "card": "clubs-2",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.744Z"
+            }
+          ]
+        },
+        {
+          "trick": 5,
+          "points": 20,
+          "winner": 1,
+          "score": {
+            "A": 3,
+            "B": 54
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "clubs-K",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.764Z"
+            },
+            {
+              "position": 2,
+              "card": "clubs-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.784Z"
+            },
+            {
+              "position": 3,
+              "card": "hearts-A",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.804Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-J",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.820Z"
+            }
+          ]
+        },
+        {
+          "trick": 6,
+          "points": 15,
+          "winner": 1,
+          "score": {
+            "A": 3,
+            "B": 69
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "diamonds-A",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.836Z"
+            },
+            {
+              "position": 2,
+              "card": "diamonds-6",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.856Z"
+            },
+            {
+              "position": 3,
+              "card": "diamonds-3",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.877Z"
+            },
+            {
+              "position": 0,
+              "card": "diamonds-K",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.896Z"
+            }
+          ]
+        },
+        {
+          "trick": 7,
+          "points": 15,
+          "winner": 0,
+          "score": {
+            "A": 18,
+            "B": 69
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "spades-3",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.914Z"
+            },
+            {
+              "position": 2,
+              "card": "spades-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.928Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-J",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.945Z"
+            },
+            {
+              "position": 0,
+              "card": "spades-7",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.961Z"
+            }
+          ]
+        },
+        {
+          "trick": 8,
+          "points": 4,
+          "winner": 1,
+          "score": {
+            "A": 18,
+            "B": 73
+          },
+          "plays": [
+            {
+              "position": 0,
+              "card": "spades-K",
+              "automatic": false,
+              "at": "2026-12-29T22:11:14.980Z"
+            },
+            {
+              "position": 1,
+              "card": "diamonds-5",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.001Z"
+            },
+            {
+              "position": 2,
+              "card": "hearts-5",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.020Z"
+            },
+            {
+              "position": 3,
+              "card": "diamonds-4",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.037Z"
+            }
+          ]
+        },
+        {
+          "trick": 9,
+          "points": 14,
+          "winner": 3,
+          "score": {
+            "A": 18,
+            "B": 87
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "clubs-7",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.056Z"
+            },
+            {
+              "position": 2,
+              "card": "hearts-K",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.076Z"
+            },
+            {
+              "position": 3,
+              "card": "diamonds-2",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.097Z"
+            },
+            {
+              "position": 0,
+              "card": "spades-2",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.119Z"
+            }
+          ]
+        },
+        {
+          "trick": 10,
+          "points": 15,
+          "winner": 2,
+          "score": {
+            "A": 33,
+            "B": 87
+          },
+          "plays": [
+            {
+              "position": 3,
+              "card": "diamonds-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.142Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-4",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.160Z"
+            },
+            {
+              "position": 1,
+              "card": "diamonds-J",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.178Z"
+            },
+            {
+              "position": 2,
+              "card": "diamonds-7",
+              "automatic": false,
+              "at": "2026-12-29T22:11:15.200Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "four-browser-contexts",
+      "game": {
+        "stake": 50,
+        "created_at": "2026-12-29T22:21:15.650Z",
+        "status": "finished",
+        "trump_suit": "diamonds",
+        "trump_card": "diamonds-K",
+        "score_a": 55,
+        "score_b": 65,
+        "winner_team": "B",
+        "automatic": 0
+      },
+      "fee": 40,
+      "receipts": [
+        {
+          "position": 0,
+          "team": "A",
+          "openingCredits": 100,
+          "stake": 50,
+          "received": 0,
+          "closingCredits": 50,
+          "settledAt": "2026-12-29T22:22:13.011Z"
+        },
+        {
+          "position": 1,
+          "team": "B",
+          "openingCredits": 100,
+          "stake": 50,
+          "received": 80,
+          "closingCredits": 130,
+          "settledAt": "2026-12-29T22:22:13.011Z"
+        },
+        {
+          "position": 2,
+          "team": "A",
+          "openingCredits": 100,
+          "stake": 50,
+          "received": 0,
+          "closingCredits": 50,
+          "settledAt": "2026-12-29T22:22:13.011Z"
+        },
+        {
+          "position": 3,
+          "team": "B",
+          "openingCredits": 100,
+          "stake": 50,
+          "received": 80,
+          "closingCredits": 130,
+          "settledAt": "2026-12-29T22:22:13.011Z"
+        }
+      ],
+      "tricks": [
+        {
+          "trick": 1,
+          "points": 0,
+          "winner": 1,
+          "score": {
+            "A": 0,
+            "B": 0
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "hearts-5",
+              "automatic": false,
+              "at": "2026-12-29T22:21:23.802Z"
+            },
+            {
+              "position": 2,
+              "card": "hearts-3",
+              "automatic": false,
+              "at": "2026-12-29T22:21:26.102Z"
+            },
+            {
+              "position": 3,
+              "card": "hearts-2",
+              "automatic": false,
+              "at": "2026-12-29T22:21:28.317Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-4",
+              "automatic": false,
+              "at": "2026-12-29T22:21:30.854Z"
+            }
+          ]
+        },
+        {
+          "trick": 2,
+          "points": 5,
+          "winner": 2,
+          "score": {
+            "A": 5,
+            "B": 0
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "hearts-J",
+              "automatic": false,
+              "at": "2026-12-29T22:21:32.285Z"
+            },
+            {
+              "position": 2,
+              "card": "diamonds-4",
+              "automatic": false,
+              "at": "2026-12-29T22:21:33.439Z"
+            },
+            {
+              "position": 3,
+              "card": "hearts-6",
+              "automatic": false,
+              "at": "2026-12-29T22:21:34.416Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:21:35.600Z"
+            }
+          ]
+        },
+        {
+          "trick": 3,
+          "points": 4,
+          "winner": 0,
+          "score": {
+            "A": 9,
+            "B": 0
+          },
+          "plays": [
+            {
+              "position": 2,
+              "card": "diamonds-6",
+              "automatic": false,
+              "at": "2026-12-29T22:21:37.011Z"
+            },
+            {
+              "position": 3,
+              "card": "diamonds-5",
+              "automatic": false,
+              "at": "2026-12-29T22:21:38.098Z"
+            },
+            {
+              "position": 0,
+              "card": "diamonds-K",
+              "automatic": false,
+              "at": "2026-12-29T22:21:39.094Z"
+            },
+            {
+              "position": 1,
+              "card": "diamonds-2",
+              "automatic": false,
+              "at": "2026-12-29T22:21:40.260Z"
+            }
+          ]
+        },
+        {
+          "trick": 4,
+          "points": 9,
+          "winner": 2,
+          "score": {
+            "A": 18,
+            "B": 0
+          },
+          "plays": [
+            {
+              "position": 0,
+              "card": "hearts-K",
+              "automatic": false,
+              "at": "2026-12-29T22:21:41.657Z"
+            },
+            {
+              "position": 1,
+              "card": "diamonds-3",
+              "automatic": false,
+              "at": "2026-12-29T22:21:42.809Z"
+            },
+            {
+              "position": 2,
+              "card": "diamonds-J",
+              "automatic": false,
+              "at": "2026-12-29T22:21:43.962Z"
+            },
+            {
+              "position": 3,
+              "card": "diamonds-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:21:45.106Z"
+            }
+          ]
+        },
+        {
+          "trick": 5,
+          "points": 11,
+          "winner": 3,
+          "score": {
+            "A": 18,
+            "B": 11
+          },
+          "plays": [
+            {
+              "position": 2,
+              "card": "clubs-2",
+              "automatic": false,
+              "at": "2026-12-29T22:21:46.510Z"
+            },
+            {
+              "position": 3,
+              "card": "clubs-A",
+              "automatic": false,
+              "at": "2026-12-29T22:21:47.662Z"
+            },
+            {
+              "position": 0,
+              "card": "clubs-5",
+              "automatic": false,
+              "at": "2026-12-29T22:21:48.628Z"
+            },
+            {
+              "position": 1,
+              "card": "clubs-3",
+              "automatic": false,
+              "at": "2026-12-29T22:21:49.596Z"
+            }
+          ]
+        },
+        {
+          "trick": 6,
+          "points": 31,
+          "winner": 1,
+          "score": {
+            "A": 18,
+            "B": 42
+          },
+          "plays": [
+            {
+              "position": 3,
+              "card": "diamonds-7",
+              "automatic": false,
+              "at": "2026-12-29T22:21:51.004Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-7",
+              "automatic": false,
+              "at": "2026-12-29T22:21:52.140Z"
+            },
+            {
+              "position": 1,
+              "card": "diamonds-A",
+              "automatic": false,
+              "at": "2026-12-29T22:21:53.116Z"
+            },
+            {
+              "position": 2,
+              "card": "clubs-6",
+              "automatic": false,
+              "at": "2026-12-29T22:21:54.247Z"
+            }
+          ]
+        },
+        {
+          "trick": 7,
+          "points": 14,
+          "winner": 2,
+          "score": {
+            "A": 32,
+            "B": 42
+          },
+          "plays": [
+            {
+              "position": 1,
+              "card": "clubs-4",
+              "automatic": false,
+              "at": "2026-12-29T22:21:55.659Z"
+            },
+            {
+              "position": 2,
+              "card": "clubs-J",
+              "automatic": false,
+              "at": "2026-12-29T22:21:56.789Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-2",
+              "automatic": false,
+              "at": "2026-12-29T22:21:57.802Z"
+            },
+            {
+              "position": 0,
+              "card": "hearts-A",
+              "automatic": false,
+              "at": "2026-12-29T22:21:58.921Z"
+            }
+          ]
+        },
+        {
+          "trick": 8,
+          "points": 6,
+          "winner": 2,
+          "score": {
+            "A": 38,
+            "B": 42
+          },
+          "plays": [
+            {
+              "position": 2,
+              "card": "clubs-K",
+              "automatic": false,
+              "at": "2026-12-29T22:22:00.328Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-4",
+              "automatic": false,
+              "at": "2026-12-29T22:22:01.559Z"
+            },
+            {
+              "position": 0,
+              "card": "spades-3",
+              "automatic": false,
+              "at": "2026-12-29T22:22:02.735Z"
+            },
+            {
+              "position": 1,
+              "card": "clubs-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:22:03.845Z"
+            }
+          ]
+        },
+        {
+          "trick": 9,
+          "points": 17,
+          "winner": 2,
+          "score": {
+            "A": 55,
+            "B": 42
+          },
+          "plays": [
+            {
+              "position": 2,
+              "card": "clubs-7",
+              "automatic": false,
+              "at": "2026-12-29T22:22:05.241Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-K",
+              "automatic": false,
+              "at": "2026-12-29T22:22:06.212Z"
+            },
+            {
+              "position": 0,
+              "card": "spades-J",
+              "automatic": false,
+              "at": "2026-12-29T22:22:07.337Z"
+            },
+            {
+              "position": 1,
+              "card": "spades-6",
+              "automatic": false,
+              "at": "2026-12-29T22:22:08.366Z"
+            }
+          ]
+        },
+        {
+          "trick": 10,
+          "points": 23,
+          "winner": 3,
+          "score": {
+            "A": 55,
+            "B": 65
+          },
+          "plays": [
+            {
+              "position": 2,
+              "card": "spades-5",
+              "automatic": false,
+              "at": "2026-12-29T22:22:09.788Z"
+            },
+            {
+              "position": 3,
+              "card": "spades-A",
+              "automatic": false,
+              "at": "2026-12-29T22:22:10.821Z"
+            },
+            {
+              "position": 0,
+              "card": "spades-7",
+              "automatic": false,
+              "at": "2026-12-29T22:22:11.798Z"
+            },
+            {
+              "position": 1,
+              "card": "spades-Q",
+              "automatic": false,
+              "at": "2026-12-29T22:22:13.007Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,39 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
+type CrmProfile = {
+    username: string | null
+    email: string | null
+}
+
+export type CrmUser = {
+    id: string
+    profile: CrmProfile | null
+    segment: string | null
+    ltv: number | null
+    total_deposited: number | null
+    games_played: number | null
+    games_won: number | null
+    last_game_at: string | null
+}
+
+export type AutomationRule = {
+    id: string
+    name: string
+    is_active: boolean | null
+    trigger: string
+    subject: string
+}
+
+export type EmailLog = {
+    id: string
+    created_at: string | null
+    profile: CrmProfile | null
+    subject: string
+    rule: Pick<AutomationRule, 'name'> | null
+    status: 'queued' | 'sent' | 'failed' | 'opened' | null
+}
+
 // ADMIN ACTIONS
 // ============================================
 
@@ -24,7 +57,7 @@ export async function getCrmUsers(filters?: { segment?: string, search?: string 
         query = query.eq('segment', filters.segment)
     }
 
-    const { data, error } = await query
+    const { data, error } = await query.overrideTypes<CrmUser[], { merge: false }>()
 
     if (error) return { error: error.message }
 
@@ -33,8 +66,8 @@ export async function getCrmUsers(filters?: { segment?: string, search?: string 
     if (filters?.search) {
         const term = filters.search.toLowerCase()
         finalData = finalData.filter(u =>
-            (u.profile as any)?.username?.toLowerCase().includes(term) ||
-            (u.profile as any)?.email?.toLowerCase().includes(term)
+            u.profile?.username?.toLowerCase().includes(term) ||
+            u.profile?.email?.toLowerCase().includes(term)
         )
     }
 
@@ -50,6 +83,7 @@ export async function getAutomationRules() {
         .from('email_automation_rules')
         .select('*')
         .order('created_at', { ascending: false })
+        .overrideTypes<AutomationRule[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { rules: data }
@@ -100,6 +134,7 @@ export async function getEmailLogs(limit = 50) {
         `)
         .order('created_at', { ascending: false })
         .limit(limit)
+        .overrideTypes<EmailLog[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { logs: data }

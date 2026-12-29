@@ -21,16 +21,19 @@ export default function AdminBannersPage() {
   const [editor, setEditor] = useState<Banner | 'new' | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
-  const loadData = useCallback(async () => {
-    setLoading(true)
-    try {
-      const result = await getAllBanners()
+  const loadData = useCallback((signal?: AbortSignal) =>
+    getAllBanners().then(result => {
+      if (signal?.aborted) return
       if (result.error) setMessage(result.error)
       else setBanners(result.banners || [])
-    } catch { setMessage('Não foi possível carregar os banners. Tente atualizar a lista.') }
-    finally { setLoading(false) }
-  }, [])
-  useEffect(() => { void loadData() }, [loadData])
+    }).catch(() => {
+      if (!signal?.aborted) setMessage('Não foi possível carregar os banners. Tente atualizar a lista.')
+    }).finally(() => { if (!signal?.aborted) setLoading(false) }), [])
+  useEffect(() => {
+    const request = new AbortController()
+    void loadData(request.signal)
+    return () => request.abort()
+  }, [loadData])
 
   async function mutate(banner: Banner, remove: boolean) {
     if (busy) return
@@ -62,7 +65,7 @@ export default function AdminBannersPage() {
         onCancel={() => setEditor(null)} onSaved={() => { setEditor(null); setMessage('Banner guardado.'); void loadData() }} />}
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Banners existentes</h2>
-        <button disabled={loading || !!busy} onClick={() => void loadData()} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">Atualizar lista</button>
+        <button disabled={loading || !!busy} onClick={() => { setLoading(true); void loadData() }} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">Atualizar lista</button>
       </div>
       {loading ? <p role="status" className="py-8 text-muted-foreground">A carregar…</p> : banners.length === 0
         ? <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">Ainda não há banners. Crie o primeiro escolhendo um modelo.</p>

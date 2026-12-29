@@ -1,7 +1,7 @@
 export const botFaqResponses = [
     {
-        keywords: ['deposito', 'depositar', 'mpesa', 'm-pesa', 'emola', 'e-mola', 'mkesh', 'pagamento', 'saldo', 'carteira', 'dinheiro'],
-        response: 'No beta, adicione créditos de teste gratuitamente na Carteira. Não há cobrança, pagamentos móveis nem valor monetário. Todos os saldos serão repostos a zero no lançamento oficial.'
+        keywords: ['deposito', 'depositar', 'mpesa', 'm-pesa', 'emola', 'e-mola', 'mkesh', 'pagamento', 'saldo', 'carteira', 'dinheiro', 'recarga', 'carregar creditos', 'adicionar creditos', 'identidade', 'documento'],
+        response: 'Consulte a Carteira para verificar se pode adicionar créditos de teste. A operação é gratuita quando disponível e pode exigir verificação de identidade. Esta versão não recebe documentos. Não envie o BI nem fotografias por chat ou email. Não há pagamentos móveis nem valor monetário.'
     },
     {
         keywords: ['levantamento', 'levantar', 'saque', 'sacar', 'receber'],
@@ -26,7 +26,7 @@ export const botFaqResponses = [
 ]
 
 export function getBotResponse(userMessage: string): string | null {
-    const msg = userMessage.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    const msg = userMessage.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\bbi\b/g, 'documento')
 
     // Procura por keywords
     for (const faq of botFaqResponses) {

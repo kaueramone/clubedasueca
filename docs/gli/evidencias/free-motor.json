@@ -1,0 +1,98 @@
+{
+  "measuredAt": "2026-12-29T17:09:20.820Z",
+  "server": {
+    "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "fsync": "on",
+    "synchronous_commit": "on"
+  },
+  "node": "v24.22.1",
+  "target": "isolated-local-postgresql",
+  "accounts": 140,
+  "tables": 25,
+  "playerCount": 100,
+  "seekers": 20,
+  "waiting": 20,
+  "connections": 6,
+  "observedSessions": 6,
+  "pagination": {
+    "beforeJoins": [
+      36,
+      9
+    ],
+    "afterJoins": [
+      20
+    ]
+  },
+  "unexpectedErrors": 0,
+  "totals": {
+    "finished": 25,
+    "waiting": 20,
+    "settlements": 25,
+    "receipts": 100,
+    "debits": 120,
+    "automatic": 25,
+    "complete_decks": 25,
+    "balance": "14000.00"
+  },
+  "mixedSeconds": 3.43,
+  "mixedCalls": 5779,
+  "mixedCallsPerSecond": 1686.6,
+  "waveMs": {
+    "n": 40,
+    "p50": 81.9,
+    "p95": 103.21,
+    "p99": 210.5,
+    "max": 210.5
+  },
+  "operationMs": {
+    "create": {
+      "n": 45,
+      "p50": 16.68,
+      "p95": 69.35,
+      "p99": 91.81,
+      "max": 91.81
+    },
+    "join": {
+      "n": 76,
+      "p50": 12.58,
+      "p95": 32.67,
+      "p99": 38.24,
+      "max": 38.24
+    },
+    "snapshot": {
+      "n": 4100,
+      "p50": 2.58,
+      "p95": 4.37,
+      "p99": 6.45,
+      "max": 24.58
+    },
+    "search": {
+      "n": 400,
+      "p50": 3.38,
+      "p95": 4.67,
+      "p99": 5.55,
+      "max": 8.36
+    },
+    "lobby": {
+      "n": 400,
+      "p50": 4.2,
+      "p95": 6.11,
+      "p99": 6.97,
+      "max": 8.74
+    },
+    "play": {
+      "n": 975,
+      "p50": 4.73,
+      "p95": 8.19,
+      "p99": 31.21,
+      "max": 75.52
+    },
+    "watchdog": {
+      "n": 4,
+      "p50": 13.21,
+      "p95": 22.81,
+      "p99": 22.81,
+      "max": 22.81
+    }
+  }
+}

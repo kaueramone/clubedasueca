@@ -1,4 +1,4 @@
-import { Home, Wallet, Gamepad2, User, Settings, HelpCircle, History, Gift, Users, MessageCircle } from "lucide-react";
+import { Home, Wallet, Gamepad2, History, Gift, Users, MessageCircle } from "lucide-react";
 
 export const navItems = [
     {

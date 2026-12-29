@@ -1,0 +1,34 @@
+{
+  "measuredAt": "2026-12-29T21:51:30.234Z",
+  "target": "local-supabase",
+  "mode": "after",
+  "observers": 1,
+  "markerAttempts": 1,
+  "openingEvents": [
+    {
+      "turn": 1,
+      "status": "playing",
+      "trumpPresent": true
+    }
+  ],
+  "distinctOpeningCommits": 1,
+  "gameEvents": 41,
+  "delivery": {
+    "matched": 40,
+    "missing": 0,
+    "duplicate": 0,
+    "opening": 1,
+    "returning": 0,
+    "unknown": 0
+  },
+  "debits": 4,
+  "receipts": 4,
+  "settlements": 1,
+  "moves": 40,
+  "privateHandsChecked": 4,
+  "replay": {
+    "actualRefreshes": 41,
+    "syntheticRepeatsSuppressed": 40,
+    "terminalRechecks": 1
+  }
+}

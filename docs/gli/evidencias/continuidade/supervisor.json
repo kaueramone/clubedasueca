@@ -1,0 +1,59 @@
+{
+  "measuredAt": "2026-12-29T22:17:08.103Z",
+  "target": "local-windows-wsl",
+  "elapsedMs": 46745,
+  "expectedIncidents": 1,
+  "probeTerminated": true,
+  "acknowledgedOnDisk": true,
+  "reopenedState": "ALARM",
+  "records": [
+    {
+      "sequence": 1,
+      "when": {
+        "utc": "2026-12-29T22:16:21.881Z",
+        "maputo": "2026-12-30T00:16:21.881+02:00"
+      },
+      "previous": "OK",
+      "state": "OK",
+      "reason": "VALID_PROBE",
+      "absMs": 0.006
+    },
+    {
+      "sequence": 2,
+      "when": {
+        "utc": "2026-12-29T22:16:51.883Z",
+        "maputo": "2026-12-30T00:16:51.883+02:00"
+      },
+      "previous": "OK",
+      "state": "ALARM",
+      "reason": "NO_PROBE",
+      "waitedMs": 30001
+    },
+    {
+      "sequence": 3,
+      "when": {
+        "utc": "2026-12-29T22:16:52.551Z",
+        "maputo": "2026-12-30T00:16:52.551+02:00"
+      },
+      "previous": "ALARM",
+      "state": "RECOVERING",
+      "reason": "VALID_PROBE",
+      "absMs": 0.002
+    },
+    {
+      "sequence": 4,
+      "when": {
+        "utc": "2026-12-29T22:17:08.097Z",
+        "maputo": "2026-12-30T00:17:08.097+02:00"
+      },
+      "previous": "RECOVERING",
+      "state": "OK",
+      "reason": "VALID_PROBE",
+      "absMs": 0.003
+    }
+  ],
+  "adjustedClock": false,
+  "externalDelivery": false,
+  "independentUTC": false,
+  "machineRestart": false
+}

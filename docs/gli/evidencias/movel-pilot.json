@@ -1,0 +1,502 @@
+{
+  "startedAt": "2026-12-29T17:55:43.782Z",
+  "endedAt": "2026-12-29T17:59:37.118Z",
+  "target": "local-supabase",
+  "seed": "sueca-free-25-v1",
+  "cycles": 1,
+  "requestedMinutes": 2.8333333333333335,
+  "actualLiveMs": 179377.43,
+  "totalMs": 233335.4,
+  "peakSockets": 140,
+  "openedSockets": 145,
+  "boards": 5,
+  "accounts": 140,
+  "waiting": 20,
+  "seekers": 20,
+  "communitySubscribers": 10,
+  "combined": {
+    "total": 5718,
+    "peakPerSecond": 65
+  },
+  "outgoingJoins": {
+    "total": 615,
+    "peakPerSecond": 19
+  },
+  "incoming": {
+    "total": 3975,
+    "peakPerSecond": 42
+  },
+  "postgresChanges": {
+    "total": 1597,
+    "peakPerSecond": 29
+  },
+  "refreshCalls": {
+    "total": 2,
+    "peakPerSecond": 1
+  },
+  "counts": {
+    "finished": 5,
+    "receipts": 20,
+    "auto": 0,
+    "chats": 55,
+    "cards": 200,
+    "decks": 5,
+    "unfinished": 0,
+    "total": "14000.00",
+    "debits": 20
+  },
+  "triage": {
+    "partners": 0,
+    "opponents": 0,
+    "rematch": 0,
+    "reviewed": 5,
+    "excluded": 0
+  },
+  "counter": {
+    "manual": 200,
+    "finished": 5,
+    "views": 820,
+    "heartbeat": 419,
+    "lobby": 428,
+    "search": 214,
+    "tableSent": 55,
+    "tableReceived": 215,
+    "missedChatRecovered": 5,
+    "privateSent": 18,
+    "privateReceived": 18,
+    "communitySent": 8,
+    "communityReceived": 80,
+    "refreshed": 2,
+    "gameEvents": 795,
+    "walletEvents": 70,
+    "repeatedMessageIds": 5,
+    "offlineSeats": 5,
+    "handRecovery": 5,
+    "unexpectedDisconnects": 0,
+    "duplicateEvents": 0
+  },
+  "network": {
+    "model": "scheduled added delay only, excluding server, timers and FIFO waits",
+    "tailProbabilityPerLeg": 0.01,
+    "profiles": {
+      "4G": {
+        "players": 112,
+        "tails": 85,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 1792,
+          "min": 55,
+          "p50": 79,
+          "p95": 103,
+          "p99": 154,
+          "max": 271
+        },
+        "httpDownMs": {
+          "n": 1792,
+          "min": 55,
+          "p50": 81,
+          "p95": 103,
+          "p99": 105,
+          "max": 266
+        },
+        "httpRttMs": {
+          "n": 1792,
+          "min": 112,
+          "p50": 160,
+          "p95": 198,
+          "p99": 294,
+          "max": 368
+        },
+        "wsUpMs": {
+          "n": 1392,
+          "min": 55,
+          "p50": 81,
+          "p95": 103,
+          "p99": 105,
+          "max": 265
+        },
+        "wsDownMs": {
+          "n": 3175,
+          "min": 55,
+          "p50": 80,
+          "p95": 103,
+          "p99": 191,
+          "max": 270
+        }
+      },
+      "3G": {
+        "players": 28,
+        "tails": 17,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 443,
+          "min": 155,
+          "p50": 212,
+          "p95": 257,
+          "p99": 450,
+          "max": 596
+        },
+        "httpDownMs": {
+          "n": 443,
+          "min": 155,
+          "p50": 211,
+          "p95": 257,
+          "p99": 260,
+          "max": 519
+        },
+        "httpRttMs": {
+          "n": 443,
+          "min": 316,
+          "p50": 418,
+          "p95": 494,
+          "p99": 688,
+          "max": 849
+        },
+        "wsUpMs": {
+          "n": 351,
+          "min": 155,
+          "p50": 209,
+          "p95": 257,
+          "p99": 260,
+          "max": 548
+        },
+        "wsDownMs": {
+          "n": 800,
+          "min": 155,
+          "p50": 208,
+          "p95": 257,
+          "p99": 260,
+          "max": 480
+        }
+      }
+    }
+  },
+  "timings": {
+    "clockRtt": {
+      "n": 14,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "clockAbsoluteOffset": {
+      "n": 14,
+      "min": 0.5,
+      "p50": 1,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "process_create_game": {
+      "n": 25,
+      "min": 130.86,
+      "p50": 187.98,
+      "p95": 463.14,
+      "p99": 499.67,
+      "max": 499.67
+    },
+    "list_waiting_games": {
+      "n": 643,
+      "min": 122.85,
+      "p50": 187.16,
+      "p95": 468.18,
+      "p99": 512.52,
+      "max": 656.53
+    },
+    "dashboard_heartbeat": {
+      "n": 419,
+      "min": 123.96,
+      "p50": 186.91,
+      "p95": 466.74,
+      "p99": 528.26,
+      "max": 671.68
+    },
+    "process_join_game": {
+      "n": 15,
+      "min": 154.24,
+      "p50": 186.64,
+      "p95": 485.5,
+      "p99": 485.5,
+      "max": 485.5
+    },
+    "get_table_state": {
+      "n": 820,
+      "min": 123.42,
+      "p50": 186.57,
+      "p95": 478.94,
+      "p99": 513.99,
+      "max": 873.36
+    },
+    "sendPrivate": {
+      "n": 18,
+      "min": 165.88,
+      "p50": 195.53,
+      "p95": 714.42,
+      "p99": 714.42,
+      "max": 714.42
+    },
+    "privateChat": {
+      "n": 18,
+      "min": 202.39,
+      "p50": 308.8,
+      "p95": 714.87,
+      "p99": 714.87,
+      "max": 714.87
+    },
+    "process_play_card": {
+      "n": 200,
+      "min": 139,
+      "p50": 187.13,
+      "p95": 465.6,
+      "p99": 498.27,
+      "max": 681.39
+    },
+    "playToAllViews": {
+      "n": 195,
+      "min": 374.2,
+      "p50": 839.33,
+      "p95": 1040.74,
+      "p99": 1264.26,
+      "max": 1336.36
+    },
+    "ackToAllViews": {
+      "n": 195,
+      "min": 200.38,
+      "p50": 593.73,
+      "p95": 746.35,
+      "p99": 1039.78,
+      "max": 1090.83
+    },
+    "sendCommunity": {
+      "n": 8,
+      "min": 169.45,
+      "p50": 185.67,
+      "p95": 465.49,
+      "p99": 465.49,
+      "max": 465.49
+    },
+    "communityChat": {
+      "n": 8,
+      "min": 387.27,
+      "p50": 435.65,
+      "p95": 589.45,
+      "p99": 589.45,
+      "max": 589.45
+    },
+    "send_game_message": {
+      "n": 60,
+      "min": 132.53,
+      "p50": 185.83,
+      "p95": 479.62,
+      "p99": 671.73,
+      "max": 671.73
+    },
+    "tableChat": {
+      "n": 55,
+      "min": 262.39,
+      "p50": 388.19,
+      "p95": 590.12,
+      "p99": 671.78,
+      "max": 671.78
+    },
+    "refreshSession": {
+      "n": 2,
+      "min": 202.5,
+      "p50": 202.5,
+      "p95": 408.17,
+      "p99": 408.17,
+      "max": 408.17
+    },
+    "recoverTableChat": {
+      "n": 5,
+      "min": 130.91,
+      "p50": 218.73,
+      "p95": 373.63,
+      "p99": 373.63,
+      "max": 373.63
+    },
+    "reconnectToRestoredView": {
+      "n": 5,
+      "min": 906.04,
+      "p50": 1008.97,
+      "p95": 1754.06,
+      "p99": 1754.06,
+      "max": 1754.06
+    },
+    "offlineAndRecovery": {
+      "n": 5,
+      "min": 3908.42,
+      "p50": 5010.15,
+      "p95": 6261.73,
+      "p99": 6261.73,
+      "max": 6261.73
+    },
+    "process_cancel_game": {
+      "n": 20,
+      "min": 140.73,
+      "p50": 187.6,
+      "p95": 432.74,
+      "p99": 480.11,
+      "max": 480.11
+    }
+  },
+  "observations": [
+    {
+      "s": 0.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 0,
+      "finished": 0,
+      "moves": 0,
+      "chat": 0,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 15.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 9,
+      "chat": 4,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 30.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 28,
+      "chat": 10,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 45.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 47,
+      "chat": 17,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 60.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 137,
+      "playing": 5,
+      "finished": 0,
+      "moves": 66,
+      "chat": 29,
+      "recoveries": 2,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 75.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 86,
+      "chat": 36,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 90.02,
+      "rttMs": 1,
+      "offsetMs": 0.5,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 106,
+      "chat": 43,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 105.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 126,
+      "chat": 51,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 120.02,
+      "rttMs": 1,
+      "offsetMs": 0.5,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 145,
+      "chat": 57,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 135.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 164,
+      "chat": 65,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 150.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 184,
+      "chat": 72,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 165.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 0,
+      "finished": 5,
+      "moves": 200,
+      "chat": 79,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    }
+  ]
+}

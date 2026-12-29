@@ -3,8 +3,8 @@ import { useState } from "react";
 import { deposit } from "../actions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-export function DepositPageClient() {
-  const [amount, setAmount] = useState("100");
+export function DepositPageClient({ maximum }: { maximum: number }) {
+  const [amount, setAmount] = useState(String(Math.min(100, maximum)));
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -33,7 +33,7 @@ export function DepositPageClient() {
       <h1 className="text-2xl font-bold">Adicionar créditos de teste</h1>
       <p>
         Sem cobrança. Os créditos não têm valor monetário, não podem ser
-        levantados e serão repostos a zero no lançamento oficial.
+        levantados nem convertidos em dinheiro.
       </p>
       <form onSubmit={submit} className="space-y-4">
         <label htmlFor="amount" className="block">
@@ -43,7 +43,7 @@ export function DepositPageClient() {
           id="amount"
           type="number"
           min="50"
-          max="10000"
+          max={maximum}
           step="1"
           required
           value={amount}
@@ -51,8 +51,8 @@ export function DepositPageClient() {
           className="w-full rounded border border-border bg-background p-3"
         />
         <p className="text-sm text-muted-foreground">
-          Entre 50 e 10 000 por operação. Limite da carteira: 100 000 créditos
-          de teste.
+          {maximum === 50 ? 'Pode adicionar 50 créditos.' : `Pode adicionar entre 50 e ${maximum.toLocaleString("pt-MZ")} créditos.`}
+          {' '}O limite por operação é de 10 000 e o saldo não pode ultrapassar 100 000 nesta operação.
         </p>
         <button
           disabled={loading}

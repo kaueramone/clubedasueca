@@ -1,7 +1,7 @@
 import { getBlogPosts } from '@/features/cms/actions';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, User, Eye } from 'lucide-react';
+import { Calendar, Eye } from 'lucide-react';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -23,8 +23,8 @@ export default async function BlogIndexPage() {
         <div className="min-h-screen bg-gray-50 dark:bg-background font-sans">
             <header className="sticky top-0 z-50 w-full border-b border-border bg-white/95 dark:bg-background/95 backdrop-blur h-16 flex items-center justify-center">
                 <Link href="/" className="relative w-40 h-10">
-                    <Image src="/images/clubedasueca-fundoclaro-ext.png" alt="Clube da Sueca" fill className="object-contain dark:hidden" priority />
-                    <Image src="/images/clubedasueca-fundoescuro-ext.png" alt="Clube da Sueca" fill className="object-contain hidden dark:block" priority />
+                    <Image src="/images/clubedasueca-fundoclaro-ext.png" alt="Clube da Sueca" fill sizes="160px" className="object-contain dark:hidden" loading="eager" />
+                    <Image src="/images/clubedasueca-fundoescuro-ext.png" alt="Clube da Sueca" fill sizes="160px" className="object-contain hidden dark:block" loading="eager" />
                 </Link>
             </header>
 
@@ -50,7 +50,7 @@ export default async function BlogIndexPage() {
                                 <div className="flex flex-col md:flex-row">
                                     <div className="relative w-full md:w-3/5 aspect-video md:aspect-auto bg-gray-100 overflow-hidden border-r border-border">
                                         {heroPost.cover_image ? (
-                                            <img src={heroPost.cover_image} alt={heroPost.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                            <Image src={heroPost.cover_image} alt={heroPost.title} fill unoptimized loading="eager" className="object-cover group-hover:scale-105 transition-transform duration-700" />
                                         ) : (
                                             <div className="absolute inset-0 flex items-center justify-center opacity-10 bg-[radial-gradient(#10B981_1px,transparent_1px)] [background-size:16px_16px]">
                                                 <div className="text-primary font-serif font-bold text-6xl md:text-8xl rotate-12">CS</div>
@@ -74,16 +74,16 @@ export default async function BlogIndexPage() {
                                         <div className="flex items-center justify-between text-sm text-gray-500 mt-auto">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200">
-                                                    {(heroPost.author as any)?.avatar_url ? (
-                                                        <img src={(heroPost.author as any).avatar_url} alt="autor" className="w-full h-full object-cover" />
+                                                    {heroPost.author?.avatar_url ? (
+                                                        <Image src={heroPost.author.avatar_url} alt="" width={40} height={40} unoptimized className="w-full h-full object-cover" />
                                                     ) : (
                                                         <div className="w-full h-full bg-primary/20 flex items-center justify-center font-bold text-primary">
-                                                            {String((heroPost.author as any)?.username || 'C').charAt(0).toUpperCase()}
+                                                            {(heroPost.author?.username || 'C').charAt(0).toUpperCase()}
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <p className="font-medium text-gray-900 dark:text-gray-200">{(heroPost.author as any)?.username || 'Equipa CS'}</p>
+                                                    <p className="font-medium text-gray-900 dark:text-gray-200">{heroPost.author?.username || 'Equipa CS'}</p>
                                                     <time className="text-xs">{formatData(heroPost.created_at)}</time>
                                                 </div>
                                             </div>
@@ -103,7 +103,7 @@ export default async function BlogIndexPage() {
                                     <Link href={`/blog/${post.slug}`} key={post.id} className="group flex flex-col bg-white dark:bg-card rounded-3xl overflow-hidden shadow-sm border border-border hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                                         <div className="relative w-full h-48 bg-primary/5 overflow-hidden border-b border-border">
                                             {post.cover_image ? (
-                                                <img src={post.cover_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                                <Image src={post.cover_image} alt={post.title} fill unoptimized className="object-cover group-hover:scale-105 transition-transform duration-700" />
                                             ) : (
                                                 <div className="absolute inset-0 flex items-center justify-center opacity-10 bg-[radial-gradient(#10B981_1px,transparent_1px)] [background-size:16px_16px]">
                                                     <div className="text-primary font-serif font-bold text-6xl rotate-12">CS</div>
@@ -130,7 +130,7 @@ export default async function BlogIndexPage() {
 
                                             <div className="flex items-center justify-between text-xs text-gray-500 mt-auto pt-4 border-t border-border">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-medium text-gray-700 dark:text-gray-300">{(post.author as any)?.username || 'Equipa CS'}</span>
+                                                    <span className="font-medium text-gray-700 dark:text-gray-300">{post.author?.username || 'Equipa CS'}</span>
                                                 </div>
                                                 <time className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {formatData(post.created_at)}</time>
                                             </div>

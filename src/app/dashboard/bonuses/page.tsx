@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { getUserBonuses, getVipStatus, redeemPromoCode } from '@/features/bonuses/actions'
-import { Gift, Trophy, Star, Ticket } from 'lucide-react'
+import type { UserBonus, UserVip, VipLevel } from '@/features/bonuses/types'
+import { Gift, Ticket } from 'lucide-react'
 
 export default function UserBonusesPage() {
-    const [bonuses, setBonuses] = useState<any[]>([])
-    const [vip, setVip] = useState<any>(null)
-    const [levels, setLevels] = useState<any[]>([])
+    const [bonuses, setBonuses] = useState<UserBonus[]>([])
+    const [vip, setVip] = useState<UserVip | null>(null)
+    const [levels, setLevels] = useState<VipLevel[]>([])
     const [promoCode, setPromoCode] = useState('')
     const [message, setMessage] = useState('')
     const [loading, setLoading] = useState(true)
@@ -47,7 +48,7 @@ export default function UserBonusesPage() {
     }
 
     const currentLevel = vip?.level || levels[0]
-    const nextLevel = levels.find((l: any) => l.sort_order === (currentLevel?.sort_order || 0) + 1)
+    const nextLevel = levels.find(level => level.sort_order === (currentLevel?.sort_order || 0) + 1)
     const progressToNext = nextLevel
         ? Math.min(100, ((vip?.lifetime_points || 0) / nextLevel.min_points) * 100)
         : 100
@@ -140,10 +141,10 @@ export default function UserBonusesPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h4 className="font-semibold text-gray-900">
-                                            {(ub.bonus as any)?.name || 'Bónus'}
+                                            {ub.bonus?.name || 'Bónus'}
                                         </h4>
                                         <p className="text-sm text-gray-500">
-                                            Valor: <span className="font-bold text-green-600">MT{ub.amount}</span>
+                                            Valor: <span className="font-bold text-green-600">{ub.amount} créditos de teste</span>
                                         </p>
                                     </div>
                                     <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${ub.status === 'active' ? 'bg-green-100 text-green-700' :
@@ -159,7 +160,7 @@ export default function UserBonusesPage() {
                                 {ub.status === 'active' && ub.rollover_target > 0 && (
                                     <div className="mt-3">
                                         <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                            <span>Rollover: MT{ub.wagered?.toFixed(2)} / MT{ub.rollover_target?.toFixed(2)}</span>
+                                            <span>Progresso de {(ub.wagered ?? 0).toFixed(2)} / {ub.rollover_target.toFixed(2)} créditos</span>
                                             <span>{Math.min(100, (ub.wagered / ub.rollover_target * 100)).toFixed(0)}%</span>
                                         </div>
                                         <div className="h-2 rounded-full bg-gray-200 overflow-hidden">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import type { User as AuthUser } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { User, Camera, Save, Loader2, LogOut, Globe } from 'lucide-react'
 import Image from 'next/image'
@@ -9,11 +10,19 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 
+type Profile = {
+    username: string
+    full_name: string
+    birth_date: string
+    nationality: string
+    avatar_url: string | null
+}
+
 export default function ProfilePage() {
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
-    const [user, setUser] = useState<any>(null)
-    const [profile, setProfile] = useState<any>({
+    const [user, setUser] = useState<Pick<AuthUser, 'id' | 'email'> | null>(null)
+    const [profile, setProfile] = useState<Profile>({
         username: '',
         full_name: '',
         birth_date: '',
@@ -23,30 +32,36 @@ export default function ProfilePage() {
     const [avatarFile, setAvatarFile] = useState<File | null>(null)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-    const supabase = createClient()
+    const [supabase] = useState(createClient)
     const router = useRouter()
 
     useEffect(() => {
         const getProfile = async () => {
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
-                setUser(user)
-                const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+                const { data } = await supabase.from('profiles')
+                    .select('username,full_name,birth_date,nationality,avatar_url').eq('id', user.id).single()
                 if (data) {
+                    setUser({ id: user.id, email: user.email })
+                    const avatar = typeof data.avatar_url === 'string' ? data.avatar_url : null
                     setProfile({
-                        username: data.username || '',
-                        full_name: data.full_name || '',
-                        birth_date: data.birth_date || '',
-                        nationality: data.nationality || 'PT',
-                        avatar_url: data.avatar_url
+                        username: typeof data.username === 'string' ? data.username : '',
+                        full_name: typeof data.full_name === 'string' ? data.full_name : '',
+                        birth_date: typeof data.birth_date === 'string' ? data.birth_date : '',
+                        nationality: typeof data.nationality === 'string' && data.nationality ? data.nationality : 'PT',
+                        avatar_url: avatar,
                     })
-                    setPreviewUrl(data.avatar_url)
+                    setPreviewUrl(avatar)
                 }
             }
             setLoading(false)
         }
         getProfile()
     }, [supabase])
+
+    useEffect(() => {
+        if (avatarFile && previewUrl?.startsWith('blob:')) return () => URL.revokeObjectURL(previewUrl)
+    }, [avatarFile, previewUrl])
 
     const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return
@@ -65,14 +80,16 @@ export default function ProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (!user || saving) return
         setSaving(true)
 
         try {
             let avatarUrl = profile.avatar_url
 
-            if (avatarFile && user) {
-                const fileExt = avatarFile.name.split('.').pop()
-                const fileName = `${user.id}-${Math.random()}.${fileExt}`
+            if (avatarFile) {
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(avatarFile.type) || avatarFile.size > 2 * 1024 * 1024) throw new Error('Escolha uma imagem JPEG, PNG ou WebP até 2 MB.')
+                const fileExt = avatarFile.type === 'image/jpeg' ? 'jpg' : avatarFile.type === 'image/png' ? 'png' : 'webp'
+                const fileName = `${user.id}/${crypto.randomUUID()}.${fileExt}`
                 const filePath = `${fileName}`
 
                 const { error: uploadError } = await supabase.storage
@@ -89,27 +106,31 @@ export default function ProfilePage() {
             }
 
             const { error } = await supabase.from('profiles').update({
-                id: user.id,
                 username: profile.username,
                 full_name: profile.full_name,
-                birth_date: profile.birth_date || null,
                 nationality: profile.nationality,
                 avatar_url: avatarUrl,
                 updated_at: new Date().toISOString(),
-            })
+            }).eq('id', user.id).select('id').single()
 
             if (error) throw error
 
+            setProfile(current => ({ ...current, avatar_url: avatarUrl }))
+            setAvatarFile(null)
+            setPreviewUrl(avatarUrl)
             router.refresh()
             alert('Perfil atualizado com sucesso!')
-        } catch (error: any) {
-            alert('Não foi possível atualizar o perfil: ' + error.message)
+        } catch (error) {
+            const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+                ? error.message : 'Tente novamente.'
+            alert('Não foi possível atualizar o perfil: ' + message)
         } finally {
             setSaving(false)
         }
     }
 
     if (loading) return <div className="p-8 flex justify-center"><Loader2 className="animate-spin text-accent" /></div>
+    if (!user) return <p role="alert">Não foi possível consultar o perfil. Actualize a página e tente novamente.</p>
 
     return (
         <div className="max-w-2xl mx-auto space-y-8 pb-10 animate-in fade-in">
@@ -132,7 +153,7 @@ export default function ProfilePage() {
                         <div className="relative group cursor-pointer">
                             <div className="w-32 h-32 rounded-full overflow-hidden bg-muted border-4 border-border shadow-lg relative">
                                 {previewUrl ? (
-                                    <img src={previewUrl} alt="Avatar" className="w-full h-full object-cover" />
+                                    <Image src={previewUrl} alt="Avatar" fill unoptimized className="object-cover" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                                         <User className="w-12 h-12" />
@@ -141,7 +162,7 @@ export default function ProfilePage() {
                             </div>
                             <label className="absolute inset-0 flex items-center justify-center bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer">
                                 <Camera className="w-8 h-8" />
-                                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} className="hidden" onChange={handleAvatarChange} />
                             </label>
                         </div>
                         <p className="text-sm text-muted-foreground">Clique na foto para alterar</p>

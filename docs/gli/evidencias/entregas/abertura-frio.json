@@ -1,0 +1,25 @@
+{
+  "source": "Transcrição da saída do primeiro ensaio anterior à correcção, com espera fixa de 1 200 ms após SUBSCRIBED.",
+  "status": "FAIL",
+  "reason": "No opening callback before the first move",
+  "measuredAt": "2026-12-29T20:43:36.850Z",
+  "target": "local-supabase",
+  "mode": "before",
+  "observers": 1,
+  "openingEvents": [],
+  "distinctOpeningCommits": 0,
+  "gameEvents": 40,
+  "delivery": {
+    "matched": 40,
+    "missing": 0,
+    "duplicate": 0,
+    "opening": 0,
+    "returning": 0,
+    "unknown": 0
+  },
+  "debits": 4,
+  "receipts": 4,
+  "settlements": 1,
+  "moves": 40,
+  "privateHandsChecked": 4
+}

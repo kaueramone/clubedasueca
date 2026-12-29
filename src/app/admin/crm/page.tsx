@@ -1,38 +1,39 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { getCrmUsers, getAutomationRules, saveAutomationRule, getEmailLogs } from '@/features/crm/actions'
-import { Users, Mail, Play, Pause, Search, Target, DollarSign, Activity, FileText } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { getCrmUsers, getAutomationRules, getEmailLogs, type CrmUser, type AutomationRule, type EmailLog } from '@/features/crm/actions'
+import { Search } from 'lucide-react'
 import Link from 'next/link'
 
 export default function AdminCrmPage() {
     const [tab, setTab] = useState<'users' | 'automations' | 'logs'>('users')
-    const [users, setUsers] = useState<any[]>([])
-    const [rules, setRules] = useState<any[]>([])
-    const [logs, setLogs] = useState<any[]>([])
+    const [users, setUsers] = useState<CrmUser[]>([])
+    const [rules, setRules] = useState<AutomationRule[]>([])
+    const [logs, setLogs] = useState<EmailLog[]>([])
     const [loading, setLoading] = useState(true)
 
     const [segmentFilter, setSegmentFilter] = useState('all')
     const [searchTerm, setSearchTerm] = useState('')
 
 
-    const loadData = useCallback(async () => {
-        if (tab === 'users') {
-            const res = await getCrmUsers({ segment: segmentFilter, search: searchTerm })
-            if (res.users) setUsers(res.users)
-        } else if (tab === 'automations') {
-            const res = await getAutomationRules()
-            if (res.rules) setRules(res.rules)
-        } else if (tab === 'logs') {
-            const res = await getEmailLogs()
-            if (res.logs) setLogs(res.logs)
+    useEffect(() => {
+        let current = true
+        async function loadData() {
+            if (tab === 'users') {
+                const res = await getCrmUsers({ segment: segmentFilter, search: searchTerm })
+                if (current && res.users) setUsers(res.users)
+            } else if (tab === 'automations') {
+                const res = await getAutomationRules()
+                if (current && res.rules) setRules(res.rules)
+            } else {
+                const res = await getEmailLogs()
+                if (current && res.logs) setLogs(res.logs)
+            }
+            if (current) setLoading(false)
         }
-        setLoading(false)
+        void loadData()
+        return () => { current = false }
     }, [tab, segmentFilter, searchTerm])
-
-    // Fetch external server data; state updates occur after the awaited response.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    useEffect(() => { void loadData() }, [loadData])
 
     return (
         <div className="min-h-screen bg-background p-4 md:p-8">
@@ -104,8 +105,8 @@ export default function AdminCrmPage() {
                                         users.map(u => (
                                             <tr key={u.id} className="hover:bg-muted/30">
                                                 <td className="px-6 py-4">
-                                                    <div className="font-semibold text-foreground">{(u.profile as any)?.username}</div>
-                                                    <div className="text-xs text-muted-foreground">{(u.profile as any)?.email}</div>
+                                                    <div className="font-semibold text-foreground">{u.profile?.username}</div>
+                                                    <div className="text-xs text-muted-foreground">{u.profile?.email}</div>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${u.segment === 'vip' ? 'bg-yellow-500/10 text-yellow-500' :
@@ -179,10 +180,10 @@ export default function AdminCrmPage() {
                             <tbody className="divide-y divide-border bg-card">
                                 {logs.map(log => (
                                     <tr key={log.id}>
-                                        <td className="px-6 py-4 text-muted-foreground">{new Date(log.created_at).toLocaleString('pt-PT')}</td>
-                                        <td className="px-6 py-4 font-medium text-foreground">{(log.profile as any)?.email}</td>
+                                        <td className="px-6 py-4 text-muted-foreground">{log.created_at ? new Date(log.created_at).toLocaleString('pt-PT') : '—'}</td>
+                                        <td className="px-6 py-4 font-medium text-foreground">{log.profile?.email}</td>
                                         <td className="px-6 py-4 text-foreground/80">{log.subject}</td>
-                                        <td className="px-6 py-4 text-muted-foreground">{(log.rule as any)?.name || 'Manual'}</td>
+                                        <td className="px-6 py-4 text-muted-foreground">{log.rule?.name || 'Manual'}</td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${log.status === 'sent' ? 'bg-blue-500/10 text-blue-400' :
                                                 log.status === 'opened' ? 'bg-success/10 text-success' :

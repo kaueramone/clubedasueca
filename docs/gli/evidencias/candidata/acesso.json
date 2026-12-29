@@ -1,0 +1,52 @@
+{
+  "measuredAt": "2026-12-29T23:00:43.475Z",
+  "target": "disposable-local",
+  "primary": {
+    "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "syntheticAccounts": 12,
+    "platform": {
+      "pauseWaitedForAdmission": true,
+      "blockedDuringPause": 6,
+      "inviteSendingBlocked": true,
+      "pauseFirstBlockedBackends": 4,
+      "withdrawalFromTableAndCancellation": true,
+      "resumedInvitationAndProposal": true
+    },
+    "eligibility": {
+      "simultaneousSelfExclusionRejections": 3,
+      "shorterPauseAndReconfirmationPreserved": true,
+      "deniedCalls": {
+        "excluded": 6,
+        "oldTerms": 6,
+        "underage": 6,
+        "banned": 6
+      },
+      "termsVersion": "2026-10-11",
+      "eighteenthBirthdayAdmitted": true,
+      "cancellationWhileExcludedAndPaused": true
+    },
+    "ledger": {
+      "restored": 12,
+      "debits": 8,
+      "refunds": 8,
+      "deposits": 0,
+      "cancelled": 3,
+      "exclusions": 4,
+      "open": 0,
+      "unbalanced": 0
+    }
+  },
+  "identity": {
+    "engine": "PGlite",
+    "metadataOnly": true,
+    "upload": false,
+    "requiredForAdditionalCredits": true,
+    "existingCreditEntryWithoutDocument": true,
+    "missingRejected": true,
+    "invalidMetadataRejections": 4,
+    "platformPauseRejected": true,
+    "exclusionRejected": true,
+    "creditsPostedAfterResume": 50,
+    "deposits": 1
+  }
+}

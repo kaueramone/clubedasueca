@@ -1,4 +1,4 @@
-import { Card, Rank, Suit } from './types';
+import type { Rank, Suit } from './types';
 
 const SUITS: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
 const RANKS: Rank[] = ['2', '3', '4', '5', '6', 'Q', 'J', 'K', '7', 'A'];
@@ -18,9 +18,23 @@ export function generateDeck(): string[] {
 }
 
 export function shuffleDeck(deck: string[]): string[] {
+    // Local practice only. Use the same bounded draw as the online Fisher-Yates deal.
+    if (deck.length > 256) throw new RangeError('Baralho demasiado grande');
     const newDeck = [...deck];
+    const bytes = new Uint8Array(64);
+    let cursor = bytes.length;
     for (let i = newDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const bound = i + 1;
+        const limit = 256 - 256 % bound;
+        let sample: number;
+        do {
+            if (cursor === bytes.length) {
+                crypto.getRandomValues(bytes);
+                cursor = 0;
+            }
+            sample = bytes[cursor++];
+        } while (sample >= limit);
+        const j = sample % bound;
         [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
     }
     return newDeck;

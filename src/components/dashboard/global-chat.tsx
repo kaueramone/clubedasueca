@@ -1,22 +1,13 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useEffectEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getGlobalMessages, sendGlobalMessage } from '@/features/global-chat/actions'
 import { Send, Gamepad2, MessageSquare } from 'lucide-react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
-
-interface GlobalMessage {
-    id: string
-    content: string
-    created_at: string
-    user_id: string
-    username: string
-    avatar_url: string | null
-    game_count: number
-    optimistic?: boolean
-}
+import { mergeFeed, publicAuthorLookup, type CommunityMessage } from './community-feed'
+import { dashboardRecovery } from './dashboard-recovery'
 
 const BOT_USER_ID = process.env.NEXT_PUBLIC_BOT_USER_ID ?? '00000000-0000-0000-0000-000000000001'
 
@@ -29,139 +20,108 @@ export function GlobalChat({
     currentUsername: string
     currentAvatarUrl: string | null
 }) {
-    const [messages, setMessages] = useState<GlobalMessage[]>([])
+    const [messages, setMessages] = useState<CommunityMessage[]>([])
     const [newMessage, setNewMessage] = useState('')
     const [sending, setSending] = useState(false)
     const messagesContainerRef = useRef<HTMLDivElement>(null)
     const [supabase] = useState(createClient)
-    const pendingTempId = useRef<string | null>(null)
-    const initialLoadDone = useRef(false)
+    const [status, setStatus] = useState<'loading' | 'connected' | 'offline'>('loading')
+    const [sendError, setSendError] = useState(false)
 
-    const scrollToBottom = useCallback((smooth = true) => {
+    const knownAuthor = useEffectEvent((id: string) => {
+        if (id === currentUserId) return { username: currentUsername, avatar_url: currentAvatarUrl }
+        return messages.find(message => message.user_id === id)
+    })
+    const displayedIds = useEffectEvent(() => new Set(messages.map(message => message.id)))
+
+    useEffect(() => {
         const el = messagesContainerRef.current
-        if (!el) return
-        el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'instant' })
-    }, [])
+        if (el) el.scrollTop = el.scrollHeight
+    }, [messages])
 
     useEffect(() => {
-        getGlobalMessages().then(msgs => {
-            setMessages(msgs)
-            requestAnimationFrame(() => {
-                scrollToBottom(false)
-                initialLoadDone.current = true
-            })
+        let disposed = false
+        let generation = 0
+        let authenticated = false
+        let connected = false
+        const recovery = dashboardRecovery(async current => {
+            if (!authenticated) return
+            const start = generation
+            const displayed = displayedIds()
+            const recent = await getGlobalMessages()
+            if (!current() || start !== generation) return
+            // Replace old rows with the authorised history, retaining only
+            // inserts or send acknowledgements received during this read.
+            setMessages(prev => mergeFeed(recent, prev.filter(row => !displayed.has(row.id))))
+            setStatus(connected ? 'connected' : 'offline')
+        }, () => setStatus('offline'))
+        const lookup = publicAuthorLookup(async id => {
+            const { data } = await supabase.from('public_profiles').select('username, avatar_url').eq('id', id).maybeSingle()
+            return { username: data?.username || 'Jogador', avatar_url: data?.avatar_url || null }
         })
-    }, [scrollToBottom])
-
-    useEffect(() => {
-        if (!initialLoadDone.current) return
-        scrollToBottom(true)
-    }, [messages, scrollToBottom])
-
-    useEffect(() => {
-        let retryTimeout: ReturnType<typeof setTimeout>
-        let channelRef: ReturnType<typeof supabase.channel> | null = null
-
-        const subscribe = async () => {
-            const { data: { session } } = await supabase.auth.getSession()
-            if (!session) return
-
-            const channel = supabase
-                .channel('global-chat', {
-                    config: { broadcast: { self: false } },
-                })
-                .on(
-                    'postgres_changes',
-                    { event: 'INSERT', schema: 'public', table: 'global_messages' },
-                    async (payload) => {
-                        const incomingId = payload.new.id as string
-
-                        setMessages(prev => {
-                            if (prev.some(m => m.id === incomingId)) return prev
-                            return prev
-                        })
-
-                        const { data } = await supabase
-                            .from('global_messages')
-                            .select('id, content, created_at, user_id')
-                            .eq('id', incomingId)
-                            .single()
-
-                        if (data) {
-                            const { data: profile } = await supabase.from('public_profiles').select('username, avatar_url').eq('id', data.user_id).maybeSingle()
-                            const newMsg: GlobalMessage = {
-                                id: data.id,
-                                content: data.content,
-                                created_at: data.created_at,
-                                user_id: data.user_id,
-                                username: profile?.username || 'Jogador',
-                                avatar_url: profile?.avatar_url || null,
-                                game_count: 0,
-                            }
-                            setMessages(prev => {
-                                if (prev.some(m => m.id === newMsg.id)) return prev
-                                return [...prev, newMsg].slice(-10)
-                            })
-                        }
-                    }
-                )
-                .subscribe((status) => {
-                    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-                        retryTimeout = setTimeout(() => {
-                            supabase.removeChannel(channel)
-                            subscribe()
-                        }, 3000)
-                    }
-                })
-
-            channelRef = channel
-        }
-
-        subscribe()
-
+        const channel = supabase.channel('global-chat')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'global_messages' }, async ({ new: row }) => {
+                if (disposed) return
+                const current = generation
+                const { id, user_id, content, created_at } = row
+                if (typeof id !== 'string' || typeof user_id !== 'string' || typeof content !== 'string' ||
+                    typeof created_at !== 'string' || !Number.isFinite(Date.parse(created_at))) return
+                const author = knownAuthor(user_id) ?? await lookup(user_id).catch(() => null)
+                if (disposed || generation !== current) return
+                setMessages(prev => mergeFeed(prev, [{
+                    id, user_id, content, created_at, game_count: 0,
+                    username: author?.username || 'Jogador', avatar_url: author?.avatar_url || null,
+                }]))
+            })
+        void supabase.auth.getSession().then(({ data }) => {
+            if (disposed) return
+            if (!data.session) {
+                setStatus('offline')
+                return
+            }
+            authenticated = true
+            channel.subscribe(state => {
+                if (disposed) return
+                generation++
+                connected = state === 'SUBSCRIBED'
+                if (!connected) setStatus('offline')
+                recovery.status(state)
+            })
+            recovery.waitForJoin()
+        }).catch(() => {
+            if (!disposed) setStatus('offline')
+        })
         return () => {
-            clearTimeout(retryTimeout)
-            if (channelRef) supabase.removeChannel(channelRef)
+            disposed = true
+            recovery.close()
+            void supabase.removeChannel(channel)
         }
     }, [supabase, currentUserId])
 
-    const handleSend = useCallback(async (e: React.FormEvent) => {
+    async function handleSend(e: React.FormEvent) {
         e.preventDefault()
         const text = newMessage.trim()
-        if (!text || sending) return
+        if (!text || sending || status !== 'connected') return
 
         setSending(true)
-        setNewMessage('')
-
-        const tempId = `optimistic-${Date.now()}`
-        pendingTempId.current = tempId
-        const optimisticMsg: GlobalMessage = {
-            id: tempId,
-            content: text,
-            created_at: new Date().toISOString(),
-            user_id: currentUserId,
-            username: currentUsername,
-            avatar_url: currentAvatarUrl,
-            game_count: 0,
-            optimistic: true,
+        setSendError(false)
+        try {
+            const result = await sendGlobalMessage(text)
+            if (!result.success) {
+                setSendError(true)
+                return
+            }
+            setMessages(prev => mergeFeed(prev, [{
+                id: result.id, content: text, created_at: result.created_at, user_id: currentUserId,
+                username: currentUsername, avatar_url: currentAvatarUrl, game_count: 0,
+            }]))
+            setNewMessage('')
+        } catch {
+            setSendError(true)
+        } finally {
+            setSending(false)
         }
-        setMessages(prev => [...prev, optimisticMsg].slice(-10))
-
-        const result = await sendGlobalMessage(text)
-
-        if (result?.error) {
-            setMessages(prev => prev.filter(m => m.id !== tempId))
-        } else if (result?.success) {
-            setMessages(prev => prev.map(m =>
-                m.id === tempId
-                    ? { ...m, id: result.id, optimistic: false, created_at: result.created_at }
-                    : m
-            ))
-            pendingTempId.current = null
-        }
-
-        setSending(false)
-    }, [newMessage, sending, currentUserId, currentUsername, currentAvatarUrl])
+    }
 
     const formatTime = (ts: string) =>
         new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -172,10 +132,10 @@ export function GlobalChat({
         <div className="flex flex-col h-full bg-card rounded-2xl border border-border overflow-hidden shadow-sm">
             {/* Header */}
             <div className="flex items-center gap-2.5 px-4 py-3 border-b border-border bg-primary/5">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                <div className={cn('size-2 shrink-0 rounded-full', status === 'connected' ? 'bg-green-500' : 'bg-amber-400')} />
                 <MessageSquare className="w-4 h-4 text-accent" />
-                <h3 className="font-bold text-foreground text-sm">Chat da Comunidade</h3>
-                <span className="ml-auto text-[10px] text-muted-foreground font-medium">últimas 10 mensagens</span>
+                <h2 className="font-bold text-foreground text-sm">Chat da comunidade</h2>
+                <span role="status" className="ml-auto text-xs text-muted-foreground font-medium">{status === 'connected' ? 'Últimas 10' : status === 'loading' ? 'A ligar…' : 'Indisponível'}</span>
             </div>
 
             {/* Messages */}
@@ -183,8 +143,7 @@ export function GlobalChat({
                 {messages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center py-6">
                         <MessageSquare className="w-8 h-8 text-muted-foreground/30 mb-2" />
-                        <p className="text-sm text-muted-foreground">Sem mensagens ainda.</p>
-                        <p className="text-xs text-muted-foreground">Sê o primeiro a dizer olá!</p>
+                        <p className="text-sm text-muted-foreground">{status === 'loading' ? 'A carregar mensagens…' : status === 'offline' ? 'Actualize a página para voltar a tentar.' : 'Ainda não há mensagens.'}</p>
                     </div>
                 ) : (
                     messages.map((msg) => {
@@ -208,7 +167,7 @@ export function GlobalChat({
                                     )}
                                 </div>
 
-                                <div className={cn("flex flex-col gap-0.5 max-w-[75%]", isMe && "items-end")}>
+                                <div className={cn("flex flex-col gap-0.5 max-w-[75%] [overflow-wrap:anywhere]", isMe && "items-end")}>
                                     {/* Name + badges */}
                                     <div className={cn("flex items-center gap-1.5", isMe && "flex-row-reverse")}>
                                         <span className="text-[11px] font-bold text-foreground">
@@ -224,14 +183,13 @@ export function GlobalChat({
                                             </span>
                                         )}
                                         <span className="text-[9px] text-muted-foreground">
-                                            {msg.optimistic ? 'enviando…' : formatTime(msg.created_at)}
+                                            {formatTime(msg.created_at)}
                                         </span>
                                     </div>
 
                                     {/* Bubble */}
                                     <div className={cn(
                                         "px-3 py-1.5 rounded-2xl text-sm leading-snug shadow-sm",
-                                        msg.optimistic && "opacity-60",
                                         isMe
                                             ? "bg-primary text-primary-foreground rounded-tr-sm"
                                             : bot
@@ -249,18 +207,24 @@ export function GlobalChat({
 
             {/* Input */}
             <form onSubmit={handleSend} className="p-3 pr-4 border-t border-border bg-background">
+                <p className="mb-2 text-xs text-muted-foreground">Chat público com bot de IA. Evite dados pessoais.</p>
+                {sendError && <p role="alert" className="mb-2 text-xs">Não foi possível confirmar o envio. Verifique o chat antes de tentar novamente.</p>}
                 <div className="flex items-center gap-2">
                     <input
                         type="text"
+                        aria-label="Mensagem para a comunidade"
+                        readOnly={sending}
                         value={newMessage}
                         onChange={e => setNewMessage(e.target.value)}
-                        placeholder="Diz olá à comunidade..."
+                        placeholder="Escreva uma mensagem…"
                         maxLength={200}
                         className="flex-1 min-w-0 bg-muted border border-border text-foreground text-[16px] leading-tight rounded-full px-4 py-2 outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-muted-foreground"
                     />
                     <button
                         type="submit"
-                        disabled={!newMessage.trim() || sending}
+                        aria-label={sending ? 'A enviar mensagem' : 'Enviar mensagem'}
+                        aria-busy={sending}
+                        disabled={!newMessage.trim() || sending || status !== 'connected'}
                         className="w-9 h-9 flex-none flex items-center justify-center bg-accent text-accent-foreground rounded-full hover:bg-accent/90 disabled:opacity-40 transition-colors shadow-sm"
                     >
                         <Send className="w-3.5 h-3.5" />

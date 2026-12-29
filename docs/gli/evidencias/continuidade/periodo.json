@@ -1,0 +1,183 @@
+{
+  "status": "RECONCILED",
+  "unit": "demo credits",
+  "interval": "[from,to)",
+  "target": "temporary-native-postgresql",
+  "synthetic": true,
+  "snapshot": {
+    "atUtc": "2026-12-29T22:09:24.247796Z",
+    "isolation": "repeatable read",
+    "readOnly": true,
+    "postgresVersion": 170012,
+    "ledgerEntries": 17,
+    "unbalancedTables": 0,
+    "receiptDiscrepancies": 0
+  },
+  "periods": [
+    {
+      "fromInclusive": "2026-12-29T22:09:23.774113Z",
+      "toExclusive": "2026-12-29T22:09:24.166614Z",
+      "wallets": 4,
+      "activeWallets": 4,
+      "entries": 11,
+      "totals": {
+        "bonus": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "deposit": {
+          "count": 1,
+          "amount": "50.23"
+        },
+        "bet": {
+          "count": 6,
+          "amount": "-54.30"
+        },
+        "refund": {
+          "count": 2,
+          "amount": "14.26"
+        },
+        "win": {
+          "count": 2,
+          "amount": "32.04"
+        }
+      },
+      "opening": "400.00",
+      "net": "42.23",
+      "closing": "442.23",
+      "closingFromWallets": "442.23",
+      "walletsWithDifferences": 0,
+      "signedDifference": "0.00",
+      "absoluteDifference": "0.00",
+      "pendingAtStart": "0.00",
+      "pendingAtEnd": "0.00",
+      "tableFees": "8.00",
+      "settlements": 1,
+      "receipts": 4,
+      "receiptIssuances": 4
+    },
+    {
+      "fromInclusive": "2026-12-29T22:09:23.774113Z",
+      "toExclusive": "2026-12-29T22:09:24.137245Z",
+      "wallets": 4,
+      "activeWallets": 4,
+      "entries": 9,
+      "totals": {
+        "bonus": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "deposit": {
+          "count": 1,
+          "amount": "50.23"
+        },
+        "bet": {
+          "count": 6,
+          "amount": "-54.30"
+        },
+        "refund": {
+          "count": 2,
+          "amount": "14.26"
+        },
+        "win": {
+          "count": 0,
+          "amount": "0.00"
+        }
+      },
+      "opening": "400.00",
+      "net": "10.19",
+      "closing": "410.19",
+      "closingFromWallets": "410.19",
+      "walletsWithDifferences": 0,
+      "signedDifference": "0.00",
+      "absoluteDifference": "0.00",
+      "pendingAtStart": "0.00",
+      "pendingAtEnd": "40.04",
+      "tableFees": "0.00",
+      "settlements": 0,
+      "receipts": 0,
+      "receiptIssuances": 0
+    },
+    {
+      "fromInclusive": "2026-12-29T22:09:24.137245Z",
+      "toExclusive": "2026-12-29T22:09:24.166614Z",
+      "wallets": 4,
+      "activeWallets": 2,
+      "entries": 2,
+      "totals": {
+        "bonus": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "deposit": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "bet": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "refund": {
+          "count": 0,
+          "amount": "0.00"
+        },
+        "win": {
+          "count": 2,
+          "amount": "32.04"
+        }
+      },
+      "opening": "410.19",
+      "net": "32.04",
+      "closing": "442.23",
+      "closingFromWallets": "442.23",
+      "walletsWithDifferences": 0,
+      "signedDifference": "0.00",
+      "absoluteDifference": "0.00",
+      "pendingAtStart": "40.04",
+      "pendingAtEnd": "0.00",
+      "tableFees": "8.00",
+      "settlements": 1,
+      "receipts": 4,
+      "receiptIssuances": 4
+    }
+  ],
+  "periodOrder": [
+    "combined",
+    "beforeSettlement",
+    "fromSettlement"
+  ],
+  "checks": {
+    "invalidPeriodsRejected": 7,
+    "adjacentTotalsMatch": true,
+    "bonusOpening": {
+      "count": 4,
+      "amount": "400.00"
+    },
+    "emptyWindowEntries": 0,
+    "nextMicrosecond": {
+      "count": 1,
+      "amount": "80.09"
+    },
+    "firstSettlementMicrosecond": {
+      "linkedReceipts": 4,
+      "issued": 0
+    },
+    "concurrentCommit": {
+      "entriesInSnapshot": 16,
+      "entriesOnNextRead": 17,
+      "closedPeriodUnchanged": true
+    },
+    "compensatedWalletError": {
+      "status": "DIVERGENT",
+      "affected": 2,
+      "signed": "0.00",
+      "absolute": "0.02"
+    },
+    "extraTableFee": {
+      "status": "DIVERGENT",
+      "unbalancedTables": 1,
+      "receiptDiscrepancies": 4
+    },
+    "restored": "RECONCILED"
+  }
+}

@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { assertBetaMode } from '@/lib/platform-mode'
 
 export async function cancelGame(gameId: string) {
     if (!gameId || gameId === 'undefined') {
@@ -12,7 +13,7 @@ export async function cancelGame(gameId: string) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: "Não autenticado" }
 
-    const { data, error } = await supabase.rpc('process_cancel_game', {
+    const { error } = await supabase.rpc('process_cancel_game', {
         p_game_id: gameId,
         p_user_id: user.id
     })
@@ -34,7 +35,7 @@ export async function leaveGame(gameId: string) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: "Não autenticado" }
 
-    const { data, error } = await supabase.rpc('process_leave_game', {
+    const { error } = await supabase.rpc('process_leave_game', {
         p_game_id: gameId,
         p_user_id: user.id
     })
@@ -48,15 +49,22 @@ export async function leaveGame(gameId: string) {
     redirect('/dashboard/play')
 }
 
-export async function playCard(gameId: string, card: string) {
+export async function playCard(gameId: string, card: string, expectedTurn: string) {
+    // Supabase supplies UTC or offset ISO timestamps with up to six fractional
+    // digits. Converting to JS Date would silently drop PostgreSQL microseconds.
+    if (typeof expectedTurn !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(expectedTurn)) {
+        return { error: 'Actualiza a mesa antes de confirmar a jogada.' }
+    }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
     const { data, error } = await supabase.rpc('process_play_card', {
-        p_game_id: gameId, p_card: card, p_acting_user_id: user.id,
+        p_game_id: gameId, p_card: card, p_acting_user_id: user.id, p_expected_turn: expectedTurn,
     })
     if (error || data?.error) return { error: error?.message || data.error }
-    revalidatePath('/dashboard/play/' + gameId)
+    // The dynamic table already refreshes its authorized snapshot after each
+    // play. Invalidating the path also rerendered the full dashboard per card.
     return { success: true }
 }
 
@@ -82,10 +90,11 @@ export async function getFriendsForInvite() {
         .select('user1_id, user2_id')
         .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
         .eq('status', 'accepted')
+        .overrideTypes<{ user1_id: string; user2_id: string }[], { merge: false }>()
 
     if (!friendships || friendships.length === 0) return []
 
-    const friendIds = friendships.map((f: any) =>
+    const friendIds = friendships.map(f =>
         f.user1_id === user.id ? f.user2_id : f.user1_id
     )
 
@@ -93,10 +102,11 @@ export async function getFriendsForInvite() {
         .from('public_profiles')
         .select('id, username, avatar_url')
         .in('id', friendIds)
+        .overrideTypes<{ id: string; username: string | null; avatar_url: string | null }[], { merge: false }>()
 
     if (!profiles) return []
 
-    return profiles.map((p: any) => ({
+    return profiles.map(p => ({
         id: p.id,
         username: p.username || 'Jogador',
         avatar_url: p.avatar_url || null,
@@ -107,31 +117,12 @@ export async function sendTableInvite(gameId: string, toUserId: string, team?: '
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
+    try { assertBetaMode() } catch { return { error: 'Novas participações temporariamente indisponíveis.' } }
 
-    // Check game is still open
-    const { data: game } = await supabase
-        .from('games')
-        .select('status, host_id')
-        .eq('id', gameId)
-        .single()
-
-    if (!game || game.status !== 'waiting') return { error: 'Mesa já não está disponível' }
-    if (game.host_id !== user.id) return { error: 'Apenas o anfitrião pode convidar' }
-
-    // Delete any existing invite to guarantee a fresh INSERT (so realtime fires)
-    await supabase.from('table_invites').delete()
-        .eq('game_id', gameId).eq('to_user_id', toUserId)
-
-    const { error } = await supabase.from('table_invites').insert({
-        game_id: gameId,
-        from_user_id: user.id,
-        to_user_id: toUserId,
-        team: team || null,
-        status: 'pending',
-        expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+    const { data, error } = await supabase.rpc('send_table_invite', {
+        p_game_id: gameId, p_to_user_id: toUserId, p_team: team ?? null,
     })
-
-    if (error) return { error: error.message }
+    if (error || !data?.id) return { error: 'Não foi possível convidar. Confirma a amizade e a disponibilidade da mesa.' }
     return { success: true }
 }
 
@@ -139,60 +130,23 @@ export async function respondTableInvite(inviteId: string, accept: boolean) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
-
-    const { data: invite } = await supabase
-        .from('table_invites')
-        .select('game_id, to_user_id, team, games(stake)')
-        .eq('id', inviteId)
-        .single()
-
-    if (!invite || invite.to_user_id !== user.id) return { error: 'Convite inválido' }
-
+    if (typeof accept !== 'boolean') return { error: 'Resposta inválida.' }
     if (accept) {
-        const stake = (invite.games as any)?.stake || 0
-        if (stake > 0) {
-            const { data: wallet } = await supabase
-                .from('wallets')
-                .select('balance')
-                .eq('user_id', user.id)
-                .single()
-
-            if (!wallet || wallet.balance < stake) {
-                return {
-                    error: 'Saldo insuficiente',
-                    required: stake,
-                    balance: wallet?.balance || 0,
-                }
-            }
-        }
-
-        // Actually join the game with the correct team from the invite
-        const { data: joinData, error: joinError } = await supabase.rpc('process_join_game', {
-            p_user_id: user.id,
-            p_game_id: invite.game_id,
-            p_preferred_team: invite.team || null,
-        })
-
-        if (joinError) {
-            return { error: joinError.message || 'Erro ao entrar na mesa.' }
-        }
-
-        // NÃO distribuir aqui. O process_join_game (migração 099) já distribui
-        // as cartas DENTRO da mesma transação quando entra o 4º jogador
-        // (devolve game_started + dealt). Chamar dealCardsForGame aqui
-        // re-embaralhava as mãos com um baralho diferente, fora de transação —
-        // o jogador via a mão mudar e, se falhasse a meio dos 4 UPDATEs,
-        // ficavam mãos de baralhos distintos (cartas duplicadas) na mesma mesa.
-        // Ver src/app/dashboard/play/actions.ts, que já tinha esta nota.
+        try { assertBetaMode() } catch { return { error: 'Novas participações temporariamente indisponíveis.' } }
     }
 
-    await supabase
-        .from('table_invites')
-        .update({ status: accept ? 'accepted' : 'declined' })
-        .eq('id', inviteId)
-
-    if (accept) {
-        return { success: true, gameId: invite.game_id }
+    // Only the database decides the deadline, eligibility, team and entry.
+    // The existing join transaction also deals the cards for the fourth seat.
+    const { data, error } = await supabase.rpc('respond_table_invite', {
+        p_invite_id: inviteId, p_accept: accept,
+    })
+    if (error?.code === '42501') return { error: 'Confirma o convite e a tua elegibilidade para participar.' }
+    if (error) return { error: 'Resposta não confirmada. Verifica a ligação e a disponibilidade da mesa.' }
+    if (data?.state === 'insufficient') {
+        return { error: 'Saldo insuficiente', required: Number(data.required), balance: Number(data.balance) }
     }
-    return { success: true }
+    if (data?.state === 'expired') return { error: 'O prazo terminou ou a mesa fechou.' }
+    if (accept && data?.state === 'accepted' && data.game_id) return { success: true, gameId: String(data.game_id) }
+    if (!accept && data?.state === 'declined') return { success: true }
+    return { error: 'Este convite já não está disponível.' }
 }

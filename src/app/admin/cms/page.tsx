@@ -1,47 +1,50 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { getAllBlogPosts, saveBlogPost } from '@/features/cms/actions'
-import { Rss, Save, Trash2, Plus, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { getAllBlogPosts, saveBlogPost, type CmsPost } from '@/features/cms/actions'
+import { Rss, Save, Plus, Search } from 'lucide-react'
 import Link from 'next/link'
 
 export default function AdminCmsPage() {
     const [tab, setTab] = useState<'blog' | 'seo'>('blog')
-    const [posts, setPosts] = useState<any[]>([])
-    const [loading, setLoading] = useState(true)
+    const [posts, setPosts] = useState<CmsPost[] | null>(null)
+    const [revision, setRevision] = useState(0)
     const [message, setMessage] = useState('')
+    const [editingPost, setEditingPost] = useState<Partial<CmsPost> | null>(null)
 
-    const [editingPost, setEditingPost] = useState<any>(null)
-
-
-    const loadData = useCallback(async () => {
-        if (tab === 'blog') {
-            const res = await getAllBlogPosts()
-            if (res.posts) setPosts(res.posts)
-        }
-        setLoading(false)
-    }, [tab])
-
-    // Fetch external server data; state updates occur after the awaited response.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    useEffect(() => { void loadData() }, [loadData])
-
-
+    useEffect(() => {
+        if (tab !== 'blog') return
+        let current = true
+        void getAllBlogPosts().then(res => {
+            if (!current) return
+            if (res.error) setMessage(res.error)
+            setPosts(res.posts ?? [])
+        }).catch(() => {
+            if (!current) return
+            setMessage('Não foi possível carregar os artigos.')
+            setPosts([])
+        })
+        return () => { current = false }
+    }, [tab, revision])
 
     async function handleSavePost(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
         const formData = new FormData(e.currentTarget)
+        const text = (name: string) => {
+            const value = formData.get(name)
+            return typeof value === 'string' ? value : ''
+        }
         const data = {
-            title: formData.get('title'),
-            slug: formData.get('slug'),
-            excerpt: formData.get('excerpt'),
-            cover_image: formData.get('cover_image') || null,
-            content: formData.get('content'),
+            title: text('title'),
+            slug: text('slug'),
+            excerpt: text('excerpt'),
+            cover_image: text('cover_image') || null,
+            content: text('content'),
             is_published: formData.get('is_published') === 'true' || formData.get('is_published') === 'on'
         }
         const res = await saveBlogPost(editingPost?.id || null, data)
         if (res.error) setMessage(`❌ ${res.error}`)
-        else { setMessage('✅ Post guardado!'); setEditingPost(null); loadData() }
+        else { setMessage('✅ Post guardado!'); setEditingPost(null); setRevision(value => value + 1) }
     }
 
     function handleTitleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -53,7 +56,7 @@ export default function AdminCmsPage() {
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/(^-|-$)+/g, "");
 
-            const slugInput = document.querySelector('input[name="slug"]') as HTMLInputElement;
+            const slugInput = e.currentTarget.form?.querySelector<HTMLInputElement>('input[name="slug"]');
             if (slugInput) {
                 slugInput.value = slug;
             }
@@ -114,15 +117,15 @@ export default function AdminCmsPage() {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground/80 mb-1">Resumo Opcional (Excerpt)</label>
-                                        <textarea name="excerpt" defaultValue={editingPost.excerpt} rows={2} placeholder="Breve resumo sobre o artigo..." className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 placeholder:text-muted-foreground" />
+                                        <textarea name="excerpt" defaultValue={editingPost.excerpt ?? ''} rows={2} placeholder="Breve resumo sobre o artigo..." className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 placeholder:text-muted-foreground" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-foreground/80 mb-1">Imagem Principal (URL)</label>
-                                        <input name="cover_image" defaultValue={editingPost.cover_image} type="url" placeholder="https://exemplo.com/imagem.png" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 placeholder:text-muted-foreground" />
+                                        <input name="cover_image" defaultValue={editingPost.cover_image ?? ''} type="url" placeholder="https://exemplo.com/imagem.png" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 placeholder:text-muted-foreground" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-foreground/80 mb-1">Conteúdo (Markdown)</label>
-                                        <textarea name="content" required defaultValue={editingPost.content} rows={15} placeholder="Escreva o conteúdo completo aqui (Suporta Markdown)..." className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 font-mono text-sm placeholder:text-muted-foreground" />
+                                        <label htmlFor="post-content" className="block text-sm font-medium text-foreground/80 mb-1">Conteúdo em texto simples</label>
+                                        <textarea id="post-content" name="content" required defaultValue={editingPost.content} rows={15} placeholder="Escreva o artigo. As quebras de linha são mantidas." className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 font-mono text-sm placeholder:text-muted-foreground" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <input type="checkbox" name="is_published" id="post_published" defaultChecked={editingPost.is_published} className="rounded border-border" />
@@ -139,7 +142,8 @@ export default function AdminCmsPage() {
                         ) : (
                             <div className="rounded-2xl bg-card shadow-sm border border-border overflow-hidden">
                                 <div className="divide-y">
-                                    {posts.map(post => (
+                                    {posts === null && <p role="status" className="p-8 text-center">A carregar artigos…</p>}
+                                    {posts?.map(post => (
                                         <div key={post.id} className="p-4 hover:bg-muted/30 transition-colors flex justify-between items-center">
                                             <div>
                                                 <h3 className="font-bold text-foreground">{post.title}</h3>
@@ -157,7 +161,7 @@ export default function AdminCmsPage() {
                                             </div>
                                         </div>
                                     ))}
-                                    {posts.length === 0 && <div className="p-8 text-center text-muted-foreground">Nenhum post criado.</div>}
+                                    {posts?.length === 0 && !message && <div className="p-8 text-center text-muted-foreground">Nenhum post criado.</div>}
                                 </div>
                             </div>
                         )}
@@ -168,29 +172,7 @@ export default function AdminCmsPage() {
                 {tab === 'seo' && (
                     <div className="rounded-2xl bg-card p-6 shadow-sm border border-border">
                         <h2 className="text-lg font-bold text-foreground mb-4">SEO Global (Homepage & Meta)</h2>
-                        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); setMessage('✅ Configurações de SEO atualizadas!'); }}>
-                            <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Título do Site (Meta Title)</label>
-                                <input name="seo_title" defaultValue="Clube da Sueca - O Jogo de Cartas Tradicional" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Descrição (Meta Description)</label>
-                                <textarea name="seo_description" rows={3} defaultValue="Joga sueca online com amigos e bots. O melhor clube de sueca com apostas e torneios." className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Palavras-chave (Keywords)</label>
-                                <input name="seo_keywords" defaultValue="sueca, online, cartas, jogo, multiplayer, apostas" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-foreground/80 mb-1">Imagem Partilha Social (Open Graph URLs)</label>
-                                <input name="seo_image" defaultValue="https://apostanasueca.pt/images/og-image.jpg" className="w-full rounded-lg border border-border bg-background text-foreground px-3 py-2" />
-                            </div>
-                            <div className="flex justify-end gap-2 mt-4">
-                                <button type="submit" className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-white hover:bg-primary/90">
-                                    <Save className="h-4 w-4" /> Guardar SEO
-                                </button>
-                            </div>
-                        </form>
+                        <p role="status" className="text-sm text-muted-foreground">A edição das definições globais de SEO está indisponível. Esta página permite apenas gerir os artigos do blog.</p>
                     </div>
                 )}
             </div>

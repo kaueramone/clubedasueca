@@ -2,17 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { getTransactions } from "../actions";
-import {
-  DollarSign,
-  ArrowUpRight,
-  ArrowDownRight,
-  Activity,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+type AdminTransaction = {
+  id: string;
+  created_at: string | null;
+  type: string;
+  amount: number;
+  description: string | null;
+  wallet: { user: { username: string | null } | null } | null;
+};
+
 export default function AdminTransactions() {
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -88,7 +92,7 @@ export default function AdminTransactions() {
                     className="hover:bg-muted/30 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      {new Date(tx.created_at).toLocaleString("pt-PT")}
+                      {tx.created_at ? new Date(tx.created_at).toLocaleString("pt-PT") : "—"}
                     </td>
                     <td className="px-6 py-4 font-semibold text-foreground">
                       {tx.wallet?.user?.username || "Sistema"}

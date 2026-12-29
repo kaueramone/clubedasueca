@@ -1,0 +1,171 @@
+{
+  "measuredAt": "2026-12-29T22:17:37.861Z",
+  "target": "isolated-local-postgresql",
+  "postgres": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "elapsedMs": 1687,
+  "auth": "synthetic claims, real SQL roles and RLS",
+  "testSha256": "1ed5a9c66638a5d65ef4f06151ae2c593977a18fea3ab09973d1e3cb76ac29b0",
+  "adapterSha256": "f5c361d2db50576a696a1036f98d8ac622a9888a084cb0ffd94e566cf46d37e1",
+  "inputSha256": {
+    "supabase/migrations/20261229221500_support_reassignment.sql": "1d763d32d6b9c57c8776346c45e42f59fa405dc5a76972cf4f0e3d6788b25d82",
+    "src/features/chat/actions.ts": "cc27dc87a886ab40afe91ee0ff6924ee89a31e504e25daae6f34993a24303fa6",
+    "src/app/admin/actions.ts": "fe9d913814c631fd1fea7a43852bea30d4a3822f9093ed844944b0a39031a36b",
+    "src/lib/admin-mfa.ts": "3db9e11f622e4918fbc9614df4d1748284d297834bf44ba37a6759f661458dcc"
+  },
+  "game": "d80e3f37-1640-4f0f-8c49-20b8b1f456cd",
+  "ticket": "fc81fd7c-c784-4c54-93e3-157b8eed9b85",
+  "completed": 5,
+  "plays": 200,
+  "receipts": 20,
+  "gameAndLedgerUnchanged": true,
+  "complaint": "Suspeita de conluio entre os lugares 1 e 3 na terceira vaza. Parecem jogar sempre juntos.",
+  "structuredLink": true,
+  "otherPlayerHidden": true,
+  "outsiderBlocked": true,
+  "legacySubjectUnverified": true,
+  "permissions": {
+    "missingAalDenied": true,
+    "aal1Denied": true,
+    "metadataDenied": true,
+    "invalidClaimsDenied": true,
+    "aal2AdminAllowed": true,
+    "revokedSessionDenied": true,
+    "ordinaryAal2Denied": true
+  },
+  "syntheticSessions": [
+    {
+      "actor": "supervisor",
+      "aal": "aal2",
+      "id": "62c19952-68e0-4a2a-91dc-9b24abe0d36b"
+    },
+    {
+      "actor": "reviewer",
+      "aal": "aal2",
+      "id": "3b74a84b-fac6-4645-aec5-6daf09856cb4"
+    },
+    {
+      "actor": "successor",
+      "aal": "aal2",
+      "id": "ef4c728e-83ec-445d-a95f-3624a99d98ed"
+    },
+    {
+      "actor": "player-1",
+      "aal": "aal1",
+      "id": "6160ff45-6201-4bdd-97fc-856fe6768aa6"
+    }
+  ],
+  "access": [
+    {
+      "action": "promote_admin",
+      "at": "2026-12-29T22:17:36.273Z",
+      "actor": "supervisor",
+      "target": "reviewer",
+      "source": "authenticated",
+      "new_role": "admin",
+      "new_status": false,
+      "previous_role": "user",
+      "previous_status": false
+    },
+    {
+      "action": "ban_user",
+      "at": "2026-12-29T22:17:37.634Z",
+      "actor": "supervisor",
+      "target": "reviewer",
+      "source": "authenticated",
+      "new_role": "admin",
+      "new_status": true,
+      "previous_role": "admin",
+      "previous_status": false
+    },
+    {
+      "action": "unban_user",
+      "at": "2026-12-29T22:17:37.803Z",
+      "actor": "supervisor",
+      "target": "reviewer",
+      "source": "authenticated",
+      "new_role": "admin",
+      "new_status": false,
+      "previous_role": "admin",
+      "previous_status": true
+    },
+    {
+      "action": "change_role",
+      "at": "2026-12-29T22:17:37.813Z",
+      "actor": "supervisor",
+      "target": "reviewer",
+      "source": "authenticated",
+      "new_role": "user",
+      "new_status": false,
+      "previous_role": "admin",
+      "previous_status": false
+    }
+  ],
+  "triage": {
+    "partners": 2,
+    "opponents": 4,
+    "rematch": 1,
+    "reviewed": 5
+  },
+  "decision": "Revimos as cinco partidas deste grupo. A repetição da dupla, por si só, não demonstra conluio. Mantemos o resultado. Pode pedir nova revisão.",
+  "finalReply": "Na revisão não encontrámos outro indício além da repetição do grupo. A decisão mantém-se.",
+  "resolvedAt": "2026-12-29T22:17:37.763Z",
+  "historyRows": 8,
+  "historyPreserved": true,
+  "replyVisible": true,
+  "activeAssigneeProtected": true,
+  "failedAuditRolledBack": true,
+  "competingClaimBlocked": true,
+  "transfers": [
+    {
+      "at": "2026-12-29T22:17:37.672Z",
+      "from": "reviewer",
+      "to": "successor",
+      "reason": "blocked",
+      "aal": "aal2",
+      "linkedCase": true
+    },
+    {
+      "at": "2026-12-29T22:17:37.833Z",
+      "from": "reviewer",
+      "to": "supervisor",
+      "reason": "role_revoked",
+      "aal": "aal2",
+      "linkedCase": false
+    }
+  ],
+  "caseEvents": [
+    {
+      "at": "2026-12-29T22:17:37.469Z",
+      "action": "support_game_linked",
+      "actor": "player-1"
+    },
+    {
+      "at": "2026-12-29T22:17:37.587Z",
+      "action": "support_status",
+      "actor": "reviewer",
+      "previous": "waiting_agent",
+      "current": "active"
+    },
+    {
+      "at": "2026-12-29T22:17:37.614Z",
+      "action": "support_status",
+      "actor": "reviewer",
+      "previous": "active",
+      "current": "resolved"
+    },
+    {
+      "at": "2026-12-29T22:17:37.672Z",
+      "action": "support_reassigned",
+      "actor": "successor",
+      "previous": "waiting_agent",
+      "current": "active"
+    },
+    {
+      "at": "2026-12-29T22:17:37.762Z",
+      "action": "support_status",
+      "actor": "successor",
+      "previous": "active",
+      "current": "resolved"
+    }
+  ]
+}

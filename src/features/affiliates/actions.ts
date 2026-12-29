@@ -1,8 +1,10 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
+import type { Affiliate, AffiliateCommission, AffiliateLink, AffiliateReferral } from './types'
 
 // ============================================
 // AFFILIATE USER ACTIONS
@@ -52,12 +54,13 @@ export async function getAffiliateStatus() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
-    const { data: affiliate } = await supabase
+    const { data: affiliate, error } = await supabase
         .from('affiliates')
         .select('*')
         .eq('user_id', user.id)
-        .single()
+        .maybeSingle<Affiliate>()
 
+    if (error) return { error: 'Não foi possível consultar a candidatura.' }
     if (!affiliate) return { affiliate: null }
 
     // Get links
@@ -66,6 +69,7 @@ export async function getAffiliateStatus() {
         .select('*')
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
+        .overrideTypes<AffiliateLink[], { merge: false }>()
 
     // Get referrals
     const { data: referrals } = await supabase
@@ -75,10 +79,12 @@ export async function getAffiliateStatus() {
         `)
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
+        .overrideTypes<AffiliateReferral[], { merge: false }>()
 
     const referralIds = [...new Set((referrals || []).map(referral => referral.referred_user_id))]
     const { data: referredProfiles } = referralIds.length
         ? await supabase.from('public_profiles').select('id, username').in('id', referralIds)
+            .overrideTypes<{ id: string; username: string | null }[], { merge: false }>()
         : { data: [] }
 
     // Get commissions
@@ -88,6 +94,7 @@ export async function getAffiliateStatus() {
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
         .limit(50)
+        .overrideTypes<AffiliateCommission[], { merge: false }>()
 
     // Summary
     const pendingCommissions = (commissions || [])
@@ -178,7 +185,8 @@ export async function registerReferral(userId: string, refCode: string) {
  * Track click num link de afiliado
  */
 export async function trackAffiliateClick(code: string) {
-    const supabase = await createClient()
+    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(code)) return
+    const supabase = createServiceClient()
 
     const { error } = await supabase.rpc('track_affiliate_click', {
         p_code: code,

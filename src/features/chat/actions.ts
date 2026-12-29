@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { revalidatePath } from "next/cache";
 import { getBotResponse } from "./bot-responses";
 import { supportStatuses, type SupportStatus } from "./status";
+import { hasAdminMfa, requireAdminMfa } from '@/lib/admin-mfa';
 
 async function context(admin = false) {
   const supabase = await createClient();
@@ -18,7 +19,9 @@ async function context(admin = false) {
     .single();
   if (!profile || profile.is_banned || (admin && profile.role !== "admin"))
     throw new Error("Sem permissão");
-  return { supabase, user, isAdmin: profile.role === "admin" };
+  if (admin) await requireAdminMfa(supabase);
+  const isAdmin = profile.role === "admin" && await hasAdminMfa(supabase);
+  return { supabase, user, isAdmin };
 }
 
 export async function getUserConversations() {
@@ -48,6 +51,7 @@ export async function getUserConversations() {
 export async function startConversation(
   subject: string,
   initialMessage: string,
+  gameId?: string | null,
 ) {
   const { supabase } = await context();
   if (
@@ -60,14 +64,16 @@ export async function startConversation(
       error:
         "Indique um assunto (até 150 caracteres) e uma mensagem (até 4000).",
     };
-  const { data: conversationId, error } = await supabase.rpc(
-    "create_support_ticket",
-    { p_subject: subject.trim(), p_message: initialMessage.trim() },
-  );
+  const fields = { p_subject: subject.trim(), p_message: initialMessage.trim() };
+  const { data: conversationId, error } = gameId == null
+    ? await supabase.rpc("create_support_ticket", fields)
+    : await supabase.rpc("create_game_support_ticket", { ...fields, p_game_id: gameId });
+  if (gameId != null && error?.code === "42501")
+    return { error: "Não foi possível confirmar a sua participação nessa mesa. Confirme a referência ou abra um pedido geral." };
   if (error || !conversationId)
     return { error: "Não foi possível registar o pedido. Tente novamente." };
   // The ticket is already durably queued. FAQ completion is awaited, never fire-and-forget.
-  const reply = getBotResponse(initialMessage);
+  const reply = gameId == null ? getBotResponse(initialMessage) : null;
   if (reply) {
     try {
       const { error: botError } = await createServiceClient()
@@ -106,7 +112,7 @@ export async function sendChatMessage(conversationId: string, message: string): 
   if (error) return { error: "Não foi possível enviar a mensagem." };
   revalidatePath("/dashboard/support");
   revalidatePath("/admin/chat");
-  return { success: true, status: isAdmin ? "active" : "waiting_agent" };
+  return { success: true, status: isAdmin && conv.user_id !== user.id ? "active" : "waiting_agent" };
 }
 
 export async function getChatMessages(conversationId: string) {
@@ -134,11 +140,12 @@ export async function getChatMessages(conversationId: string) {
 }
 
 export async function adminGetConversations(statusFilter?: string) {
-  await context(true);
-  let query = createServiceClient()
+  const { supabase } = await context(true);
+  // Keep the live queue subject to the same RLS and session checks as its messages.
+  let query = supabase
     .from("live_conversations")
     .select(
-      "*, user:profiles!user_id(username, email), agent:profiles!agent_id(username)",
+      "*, user:profiles!user_id(username, email), agent:profiles!agent_id(username, role, is_banned)",
     )
     .order("updated_at", { ascending: false })
     .limit(200);
@@ -161,6 +168,7 @@ export async function adminUpdateConversationStatus(conversationId: string, stat
     p_conversation_id: conversationId,
     p_status: status,
   });
+  if (error?.code === "P7102") return { error: "Responda à última mensagem do jogador antes de encerrar a denúncia." };
   if (error || !data) return { error: "Não foi possível alterar o estado. Verifique se o pedido está atribuído a outro agente." };
   revalidatePath("/admin/chat");
   revalidatePath("/dashboard/support");

@@ -38,7 +38,7 @@ export default async function HistoryPage({
     )
     .eq("user_id", user.id)
     .eq("games.status", "finished")
-    .order("created_at", { referencedTable: "games", ascending: false })
+    .order("games(created_at)", { ascending: false })
     .order("game_id")
     .range(from, from + 19);
   const totalPages = Math.max(
@@ -110,6 +110,9 @@ export default async function HistoryPage({
                     timeZone: "Africa/Maputo",
                   })}
                 </p>
+                <Link prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/dashboard/history/${game.id}`}>
+                  Rever as 10 vazas e o recibo
+                </Link>
               </article>
             );
           })

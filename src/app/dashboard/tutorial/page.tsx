@@ -28,7 +28,7 @@ const steps = [
         points: [
             '4 jogadores divididos em 2 equipas de 2.',
             'O teu parceiro senta-se sempre à tua frente.',
-            'O objetivo: somar 60+ pontos em cartas ganhas.',
+            'A tua equipa vence se somar pelo menos 61 pontos nas vazas ganhas.',
             'O jogo tem 10 vazas (rodadas) no total.',
         ],
     },
@@ -64,8 +64,8 @@ const steps = [
         points: [
             'Só o Ás (11), 7 (10), Rei (4), Valete (3) e Dama (2) valem.',
             'Total de pontos possíveis por jogo: 120.',
-            '60+ pontos = vitória da tua equipa.',
-            'Sem pontos? Ganha quem jogou a carta mais forte.',
+            'Com 61 ou mais pontos, a tua equipa vence. Com 60–60 há empate.',
+            'No empate, cada jogador recupera a entrada sem taxa.',
         ],
     },
 ]
@@ -365,12 +365,16 @@ function TutorialSimulation({ step }: { step: number }) {
                         ))}
                     </div>
                 </div>
-                <div className="flex gap-3">
-                    <div className="bg-emerald-500/20 border border-emerald-400/30 rounded-xl px-5 py-3 text-center">
-                        <p className="text-emerald-400 text-2xl font-black">60+</p>
+                <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-emerald-500/20 border border-emerald-400/30 rounded-xl px-2 py-3 text-center">
+                        <p className="text-emerald-400 text-2xl font-black">61+</p>
                         <p className="text-white/60 text-[10px] font-bold">= Vitória</p>
                     </div>
-                    <div className="bg-red-500/20 border border-red-400/30 rounded-xl px-5 py-3 text-center">
+                    <div className="bg-amber-500/20 border border-amber-400/30 rounded-xl px-2 py-3 text-center">
+                        <p className="text-amber-300 text-2xl font-black">60</p>
+                        <p className="text-white/80 text-[10px] font-bold">= Empate</p>
+                    </div>
+                    <div className="bg-red-500/20 border border-red-400/30 rounded-xl px-2 py-3 text-center">
                         <p className="text-red-400 text-2xl font-black">≤59</p>
                         <p className="text-white/60 text-[10px] font-bold">= Derrota</p>
                     </div>

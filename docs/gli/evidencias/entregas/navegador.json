@@ -1,0 +1,63 @@
+{
+  "measuredAt": "2026-12-29T21:54:23.175Z",
+  "target": "isolated-local-supabase",
+  "browser": "Chromium 147.0.7727.15",
+  "next": "16.5.3",
+  "setup": "Temporary Next production build. System fonts and in-memory local anonymous key. Synthetic sessions via SSR cookies.",
+  "contexts": 4,
+  "screens": [
+    {
+      "width": 360,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 430,
+      "height": 932
+    },
+    {
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "stakeTestCredits": 50,
+  "tableCount": 1,
+  "initialDistinctCards": 40,
+  "privateSnapshotsChecked": 184,
+  "networkEmulation": {
+    "method": "Chromium CDP",
+    "latencyMs": 140,
+    "downloadBytesPerSecond": 375000,
+    "uploadBytesPerSecond": 100000,
+    "touch": true,
+    "physicalDevice": false
+  },
+  "offlineRecovery": {
+    "afterMove": 3,
+    "elapsedMs": 416,
+    "unchangedHand": true
+  },
+  "timer": {
+    "samples": 40,
+    "initialServerMinusRunnerMs": 1,
+    "maxAbsoluteErrorSeconds": 1
+  },
+  "completedTricksCheckedPerScreen": 10,
+  "identicalOrderedReplayCardsPerScreen": 40,
+  "scoreTotal": 120,
+  "manualMoves": 40,
+  "receipts": 4,
+  "tableChat": {
+    "messages": 3,
+    "authors": 3,
+    "viewsBeforeOffline": 4,
+    "viewsDuringOffline": 3,
+    "recoveredViewsBeforeReply": 4,
+    "viewsAfterReply": 4,
+    "orderedWithoutDuplicates": true
+  },
+  "uncaughtPageErrors": 0
+}

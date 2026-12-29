@@ -6,6 +6,8 @@ import { useTurnstile } from './use-turnstile'
 import { signup } from '@/app/auth/actions'
 import { SubmitButton } from '@/components/submit-button'
 import { Eye, EyeOff } from 'lucide-react'
+import Link from 'next/link'
+import { REGISTRATION_TERMS_VERSION } from '@/lib/registration-consent'
 
 
 const initialState = {
@@ -120,6 +122,10 @@ export function RegisterForm() {
                 </div>
             )}
 
+            <label className="flex items-start gap-3 text-sm text-gray-700">
+                <input type="checkbox" name="acceptedTerms" value={REGISTRATION_TERMS_VERSION} required className="mt-1" />
+                <span>Declaro ter pelo menos 18 anos e aceito os <Link href="/p/termos" className="underline">Termos e Condições</Link> (11/10/2026). Li a <Link href="/p/privacidade" className="underline">Política de Privacidade</Link> e compreendo que os créditos são fictícios e não podem ser levantados.</span>
+            </label>
             <input type="hidden" name="cf-turnstile-response" value={token} />
             <div ref={turnstileRef} className="flex justify-center" />
             <p role="status" className="text-sm text-gray-600">{securityError || (token ? 'Verificação de segurança concluída.' : 'A verificar segurança…')}</p>

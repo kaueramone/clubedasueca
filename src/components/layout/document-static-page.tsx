@@ -1,6 +1,4 @@
 import { BetaNotice } from '@/components/beta-notice'
-import Image from 'next/image';
-import Link from 'next/link';
 import { GlobalHeader } from "@/components/layout/global-header";
 import { GlobalFooter } from "@/components/layout/global-footer";
 
@@ -11,7 +9,7 @@ export default function DocumentStaticPage({ title, lastUpdated, children }: { t
 
             <BetaNotice />
             <main className="container mx-auto px-4 py-20 max-w-3xl flex-1">
-                <article className="prose prose-stone dark:prose-invert max-w-none bg-white dark:bg-card p-10 md:p-16 rounded-3xl shadow-sm border border-border">
+                <article className="prose prose-stone dark:prose-invert max-w-none bg-white dark:bg-card p-5 sm:p-10 md:p-16 rounded-3xl shadow-sm border border-border break-words">
                     <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">{title}</h1>
                     <p className="text-sm text-muted-foreground uppercase tracking-widest font-semibold mb-12">Atualizado a {lastUpdated}</p>
 

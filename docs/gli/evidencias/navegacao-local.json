@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-29T17:24:49.033Z",
+  "target": "isolated-local-supabase",
+  "browser": "Chromium 147.0.7727.15",
+  "next": "16.5.3",
+  "setup": "Temporary Next production build. System fonts and in-memory local anonymous key. Synthetic sessions via SSR cookies.",
+  "contexts": 4,
+  "screens": [
+    {
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "stakeTestCredits": 50,
+  "tableCount": 1,
+  "initialDistinctCards": 40,
+  "privateSnapshotsChecked": 201,
+  "offlineRecovery": {
+    "afterMove": 1,
+    "elapsedMs": 121,
+    "unchangedHand": true
+  },
+  "timer": {
+    "samples": 40,
+    "initialServerMinusRunnerMs": 108892,
+    "maxAbsoluteErrorSeconds": 1
+  },
+  "completedTricksCheckedPerScreen": 10,
+  "identicalOrderedReplayCardsPerScreen": 40,
+  "scoreTotal": 120,
+  "manualMoves": 40,
+  "receipts": 4,
+  "uncaughtPageErrors": 0
+}
