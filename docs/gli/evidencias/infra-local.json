@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "target": "local-supabase",
+  "method": "cold physical volumes",
+  "startedAt": "2026-12-30T10:49:43.782Z",
+  "measuredAt": "2026-12-30T10:52:02.591Z",
+  "sourceStopped": true,
+  "distinctVolumes": true,
+  "ports": {
+    "source": [
+      56741,
+      56742
+    ],
+    "restored": [
+      56841,
+      56842
+    ]
+  },
+  "archive": {
+    "postgresBytes": 76298240,
+    "storageBytes": 81920,
+    "manifestSha256": "c49c482d6fb502bc937d2190b0d5c25fc3e4dcf334098c7f8f38354c543ac290",
+    "comparedBeforeBoot": true,
+    "truncatedStreamRejected": true
+  },
+  "elapsedMs": {
+    "copyAndRestoreMs": 51305,
+    "bootedMs": 120126,
+    "loginMs": 120369,
+    "storageMs": 120445,
+    "verifiedMs": 123657
+  },
+  "preflight": 27,
+  "syntheticAccounts": 3,
+  "freshLogins": 3,
+  "previousSessionsSignedOut": true,
+  "object": {
+    "bytes": 65536,
+    "sha256": "ad54d2f56461a2e4bede10c1e58c52a2783e75ad8e09d6917cc8d63fdafb84d0",
+    "identical": true,
+    "deniedReaders": 2
+  },
+  "restoredActiveEntry": 10,
+  "refundedAfterRecovery": true,
+  "ledger": {
+    "mismatches": 0,
+    "balance": 300,
+    "open": 0,
+    "transactions": 5
+  },
+  "readiness": {
+    "slotMs": 1520,
+    "pulses": 1,
+    "observed": [
+      1,
+      1,
+      1
+    ],
+    "confirmedMs": 1662
+  },
+  "chatDeliveries": [
+    1,
+    1,
+    0
+  ],
+  "walletDeliveries": [
+    1,
+    0,
+    0
+  ]
+}
