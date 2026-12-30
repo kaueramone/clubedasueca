@@ -118,6 +118,8 @@ async function main() {
     react: { useState: () => [decision, value => { decision = value; }], useRef: () => ({ current: null }), useEffect() {} },
     'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': { default: 'link' },
     'next/navigation': { usePathname: () => pathname },
+    'next/image': { default: 'img' }, './club/club-photo': { ClubPhoto: () => null },
+    './age-gate.module.css': { default: {} },
   }, { document: { set cookie(value) { cookie = value; } }, location: { protocol: 'https:' } });
   const tree = () => AgeGate({ initialDecision: '', children: 'protected content' });
   const find = (node, predicate) => {

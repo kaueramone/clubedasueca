@@ -33,7 +33,17 @@ export async function updateSession(request: NextRequest) {
         }
     )
 
-    await supabase.auth.getUser()
+    const { data: { user } } = await supabase.auth.getUser()
+    // Redirect before streaming any dashboard or administration markup.
+    if (!user && /^\/(?:admin|dashboard)(?:\/|$)/.test(request.nextUrl.pathname)) {
+        const login = request.nextUrl.clone()
+        login.pathname = '/login'
+        login.search = ''
+        const redirect = NextResponse.redirect(login)
+        redirect.headers.set('Cache-Control', 'private, no-store')
+        for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie)
+        return redirect
+    }
 
     return response
 }
