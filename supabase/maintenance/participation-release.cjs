@@ -21,7 +21,7 @@ async function compose() {
     },
   })
   assert.equal(sources.length, 17)
-  const checks = normalize(fs.readFileSync(path.join(__dirname, '../../docs/gli/preflight.sql'), 'utf8')).replace(/;$/, '')
+  const checks = normalize(fs.readFileSync(path.join(__dirname, '../../docs/gli/preflight-participation.sql'), 'utf8')).replace(/;$/, '')
   return `-- ${name} (after ${after}, including the October identity extension)
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '25s';

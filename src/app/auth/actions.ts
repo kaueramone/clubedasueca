@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { recoveryOrigin, passwordValidation, validRecoveryToken } from '@/features/auth/recovery'
+import { checkNewPassword } from '@/features/auth/pwned-passwords'
 import { acceptsRegistrationTerms, registrationReferralCode, REGISTRATION_TERMS_VERSION } from '@/lib/registration-consent'
 import { createClient } from '@/lib/supabase/server'
 
@@ -101,9 +102,10 @@ export async function signup(prevState: unknown, formData: FormData) {
         return { error: 'É necessário ter pelo menos 18 anos. Confirma a data de nascimento.' }
     }
 
-    if (password !== confirmPassword) {
-        return { error: 'As passwords não coincidem. Tente novamente.' }
-    }
+    const validation = passwordValidation(password, confirmPassword)
+    if (validation) return { error: validation }
+    const passwordError = await checkNewPassword(password)
+    if (passwordError) return { error: passwordError }
 
     // The session may not exist until the email is confirmed. Attribution also needs the participation declaration.
     const refCode = registrationReferralCode(formData.get('refCode'))
@@ -183,6 +185,9 @@ export async function updatePassword(formData: FormData) {
     if (userError || !user) return { error: 'A sessão de recuperação expirou. Solicite um novo link.' }
     const { data: profile } = await supabase.from('profiles').select('is_banned').eq('id', user.id).single()
     if (!profile || profile.is_banned) return { error: 'Conta indisponível. Contacte o apoio.' }
+
+    const passwordError = await checkNewPassword(password as string)
+    if (passwordError) return { error: passwordError }
 
     const { error } = await supabase.auth.updateUser({
         password: password as string,

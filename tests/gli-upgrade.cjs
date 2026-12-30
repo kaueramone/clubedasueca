@@ -80,15 +80,29 @@ function compare(before, current, clean) {
   }
   const lookup = new Map(current.details.routines.map(r => [r.signature, r]));
   const changed = [];
+  const isolated = new Map();
   for (const { sha256, ...legacy } of before.details.routines) {
     const { signature } = legacy;
     assert.equal(current.oids.get(signature), before.oids.get(signature), `routine replaced or lost: ${signature}`);
     const { sha256: newHash, ...now } = lookup.get(signature);
-    assert.deepEqual(now, legacy, `routine contract changed: ${signature}`);
+    if (signature.startsWith('public.') && legacy.definer && legacy.authenticated) {
+      assert.deepEqual(now, { ...legacy, definer:false }, signature);
+      isolated.set(signature.replace(/^public\./, 'dashboard_internal.'),legacy);
+    } else assert.deepEqual(now, legacy, `routine contract changed: ${signature}`);
     if (newHash !== sha256) changed.push(signature);
   }
   assert.deepEqual(current.details.relations, before.details.relations);
-  assert.deepEqual(current.details.policies, before.details.policies);
+  assert.equal(isolated.size,28);
+  const denied = current.details.policies.filter(p => p.schemaname==='private' &&
+    ['deny_browser_participation','deny_browser_offers'].includes(p.policyname));
+  assert.deepEqual(denied.map(p=>p.tablename),['participation_controls','table_offers']);
+  for (const p of denied) {
+    assert.equal(p.permissive,'RESTRICTIVE');
+    assert.equal(p.cmd,'ALL');
+    assert.equal(p.qual,'false');
+    assert.equal(p.with_check,'false');
+  }
+  assert.deepEqual(current.details.policies.filter(p=>!denied.includes(p)), [...before.details.policies]);
   const introduced = grant => grant.nspname === 'dashboard_internal' &&
     grant.grantee === 'service_role' && grant.privilege_type === 'USAGE' && !grant.is_grantable;
   assert.equal(current.details.grants.filter(introduced).length,1);
@@ -96,9 +110,17 @@ function compare(before, current, clean) {
   const added = current.details.routines.filter(f => !before.oids.has(f.signature));
   for (const f of added) {
     assert.equal(f.anon, false, f.signature);
+    if (isolated.has(f.signature)) {
+      const previous = isolated.get(f.signature);
+      for (const attr of ['definer','authenticated','service','owner','arguments','result'])
+        assert.deepEqual(f[attr],previous[attr],f.signature);
+      isolated.delete(f.signature);
+      continue;
+    }
     assert.equal(f.authenticated, f.signature.endsWith('.create_game_support_ticket(uuid, text, text)'), f.signature);
     assert.equal(f.service, f.signature === 'dashboard_internal.expire_table_offers()', f.signature);
   }
+  assert.equal(isolated.size,0,'missing internal function');
   return {
     cleanMatch: true, sha256: digest(current.details),
     compared: Object.fromEntries(Object.entries(current.details).map(([k,v]) => [k,v.length])),

@@ -83,6 +83,7 @@ async function installCurrentMigrations(exec, { identity = false, through, after
     '20261229222000_serialize_beta_pause',
     '20261229222200_support_resolution',
     '20261229231000_waiting_pause',
+    '20261230102254_isolate_authenticated_routines',
   ];
   const boundary = name => {
     const index = names.indexOf(name);

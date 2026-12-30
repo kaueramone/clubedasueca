@@ -8,6 +8,7 @@ function load(file) {
   const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const box={exports:{},URL,URLSearchParams,Response,process:{env:{NEXT_PUBLIC_BASE_URL:'https://clubedasueca.co.mz',NODE_ENV:'production'}},require(name){
     if(name==='@/features/auth/recovery')return model;
+    if(name==='@/features/auth/pwned-passwords')return {checkNewPassword:async()=>null};
     if(name==='@/lib/registration-consent')return load('src/lib/registration-consent.ts');
     if(name==='@/lib/supabase/server')return {createClient:async()=>client};
     if(name==='next/server')return {NextResponse:{redirect:url=>new Response(null,{status:307,headers:{location:String(url)}})}};
