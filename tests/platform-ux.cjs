@@ -261,7 +261,39 @@ async function checkResume() {
     assert.deepEqual(pending(), [])
 }
 
+async function checkPrivateRedirects() {
+    const { NextRequest, NextResponse } = require('next/server')
+    let user = null
+    const { updateSession } = load('src/lib/supabase/middleware.ts', {
+        'next/server': { NextResponse },
+        '@supabase/ssr': {
+            createServerClient: (_url, _key, { cookies }) => ({
+                auth: { getUser: async () => {
+                    cookies.setAll([{ name: 'test-session', value: '', options: { maxAge: 0, path: '/' } }])
+                    return { data: { user } }
+                } },
+            }),
+        },
+    })
+    const origin = 'https://clubedasueca.co.mz'
+    const request = url => updateSession(new NextRequest(origin+url))
+    for (const route of ['/dashboard', '/admin', '/admin/audit', '/dashboard/history?ref=discard']) {
+        const res = await request(route)
+        assert.equal(res.status, 307)
+        assert.equal(res.headers.get('Location'), origin+'/login')
+        assert.match(res.headers.get('Cache-Control'), /no-store/)
+        assert.match(res.headers.get('Set-Cookie'), /Max-Age=0/i)
+    }
+    for (const route of ['/demo', '/login', '/administrator', '/dashboard-help']) {
+        assert.equal((await request(route)).status, 200)
+    }
+    user = { id: 'local-fixture' }
+    assert.equal((await request('/dashboard')).status, 200)
+    assert.equal((await request('/admin')).status, 200) // The admin layout checks role and MFA.
+}
+
 async function main() {
+    await checkPrivateRedirects()
     await checkResume()
     const registered = load('src/lib/registration-consent.ts')
     const policy = load('src/lib/operational-policy.ts')
@@ -326,8 +358,11 @@ async function main() {
 
     const landing = load('src/app/page.tsx', {
         ...shared, '@/lib/institutional': load('src/lib/institutional.ts'), '@/lib/registration-consent': registered,
-        '@/components/beta-notice': load('src/components/beta-notice.tsx'),
-        '@/components/layout/global-header': load('src/components/layout/global-header.tsx', { 'next/image': { default: () => null } }),
+        'next/image': { default: () => null },
+        './clube.module.css': { default: {} },
+        '@/components/club/club-photo': { ClubPhoto: () => null },
+        '@/components/club/trick-lesson': { TrickLesson: () => null },
+        '@/features/game/components/card-art': { CardArt: () => null },
         '@/components/layout/global-footer': { GlobalFooter: () => null },
     }).default
     const request = params => landing({ searchParams: Promise.resolve(params) })
@@ -337,6 +372,8 @@ async function main() {
     supabase.auth.getUser = async () => ({ data: { user: null } })
     const lp = renderToStaticMarkup(await request({}))
     assert.match(lp, /href="\/demo".*Jogar sem conta.*href="\/register"/)
+    assert.match(lp, /Maputo.*Lisboa/)
+    assert.match(lp, /href="#clube"/)
     assert.match(lp, /licença ainda não foi concedida/)
     assert.match(lp, /18 anos/)
     assert.match(lp, /href="\/p\/jogo-responsavel"/)

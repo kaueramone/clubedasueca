@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Sueca · Ensaio em telemóvel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#162f2b;font:16px/1.53 system-ui,sans-serif}
+main,header>div,footer>div{max-width:970px;margin:auto;padding:0 24px}header{color:#fff;background:#073f35;padding:28px 0 42px}
+.brand,.row,.actions,summary{display:flex;align-items:center;gap:12px}.brand,.row,summary{justify-content:space-between}
+.brand{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#f8df98}.brand span:last-child{padding:4px 11px;background:#ffffff14;border-radius:20px;letter-spacing:.03em}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.12;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,3.55rem);margin:26px 0 10px}h2{font-size:1.75rem;margin:0 0 14px}
+p{margin:0 0 12px}header p{max-width:600px;color:#e3efea}header svg{flex:none}
+main{padding-bottom:32px}.panel,details{border:1px solid #d5dfd6;background:white;border-radius:16px;box-shadow:0 2px 6px #19352805}
+.panel{padding:23px;margin:20px 0}.first{margin-top:-22px}.section{display:flex;align-items:center;gap:12px;margin:30px 0 14px}.section h2{margin:0}
+small,.sub{color:#526962;font-size:.89rem}.sub{margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+label{display:block;font-weight:600;font-size:.9rem;min-width:0}input,select,button{font:inherit;font-size:1rem;color:inherit;min-height:46px;border-radius:9px}
+input:not([type=checkbox]),select{background:#fafbf8;width:100%;margin-top:5px;border:1px solid #9aafa5;padding:9px;min-width:0}
+input[type=checkbox]{width:20px;height:20px;min-height:auto;accent-color:#076550;margin:2px 0;flex:none}.check{display:flex;gap:10px;margin:14px 0 0;align-items:flex-start;font-weight:500}
+button,summary{cursor:pointer}button{background:#fff;font-weight:650;font-size:.93rem;border:1px solid #9cb1a7;padding:9px 16px}
+button.primary{background:#085746;color:white;border-color:#085746}button:hover{box-shadow:0 0 0 2px #65b298}
+:focus-visible{outline:3px solid #c78819;outline-offset:3px}[aria-invalid=true]{border-color:#ad4025!important}
+details{margin:10px 0;overflow:hidden}summary{padding:17px 20px;list-style:none;font-weight:650;line-height:1.3}
+summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:1.35rem;font-weight:400}details[open] summary::after{content:'−'}
+.num{font-size:.83rem;color:#467165;font-variant-numeric:tabular-nums}.caseTitle{flex:1}
+.tag{font-size:.76rem;line-height:1.2;padding:6px 9px;border-radius:20px;background:#eff1ec;color:#4b6158}
+.ok{background:#d8f1e4;color:#07563e}.bad{background:#fde4db;color:#953417}.wait{background:#fff0c8;color:#785400}
+.inner{padding:4px 20px 20px}.expect{background:#edf5ee;border-left:3px solid #39846c;padding:11px 15px;border-radius:0 8px 8px 0}
+.actions{flex-wrap:wrap;align-items:stretch}.aside{border-top:1px solid #e1e6dd;padding-top:16px;margin-top:18px}
+.progress{margin:14px 0 10px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.progress span{height:7px;border-radius:6px;background:#dfe6de}
+.progress .ok{background:#16855b}.progress .bad{background:#c9471f}.progress .wait{background:#daa437}
+.alert{color:#8f3019;font-size:.87rem;font-weight:600}.alert:empty{display:none}#message{font-size:.9rem;margin-top:10px}
+footer{background:#fff;border-top:1px solid #ccdad0;position:sticky;bottom:0;padding:13px 0;box-shadow:0 -4px 22px #1935280a}
+footer .row{flex-wrap:wrap}footer small{display:block}footer strong{font-size:.95rem}footer progress{width:100%}
+[hidden]{display:none!important}.span{grid-column:1/-1}
+@media(max-width:640px){main,header>div,footer>div{padding-left:14px;padding-right:14px}header{padding-top:18px}.grid{grid-template-columns:minmax(0,1fr);gap:12px}
+header svg{display:none}.panel{padding:16px}summary{padding:14px 12px;gap:8px;font-size:.94rem}.inner{padding:3px 14px 14px}.tag{font-size:.71rem}
+.brand{font-size:.66rem}.actions{gap:7px}.actions button{flex:1;padding:8px}.row{align-items:flex-start}footer .row{align-items:center;gap:6px}footer{padding:10px 0}
+footer small{font-size:.8rem}footer button{padding:9px 12px}.section{flex-wrap:wrap}h2{font-size:1.5rem}}
+@media(max-height:460px){footer{position:static}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><span>♣ &nbsp;Clube da Sueca</span><span>Ficha offline · MZ</span></div>
+<div class="row"><div><h1>Ensaio em telemóvel</h1>
+<p>Observe uma partida em Moçambique e registe oito verificações por dispositivo. A ficha começa vazia e não envia dados.</p></div>
+<svg viewBox="0 0 158 130" width="154" aria-hidden="true"><g transform="rotate(-16 70 95)"><rect x="28" y="12" width="75" height="106" rx="8" fill="#dbba70"/><rect x="34" y="18" width="63" height="94" rx="5" fill="#216556"/><path d="M66 31L88 65 66 99 44 65Z" stroke="#dbba70" stroke-width="2" fill="none"/></g><g transform="rotate(10 100 70)"><rect x="62" y="9" width="75" height="106" rx="8" fill="#fffdf3"/><text x="69" y="31" font-family="Georgia" font-size="21" fill="#a43d2d">A</text><path d="M99 48C82 26 58 56 99 81C140 56 116 26 99 48Z" fill="#b64534"/></g></svg>
+</div></div></header>
+<main>
+<section class="panel first">
+<div class="row"><strong id="summary">Por preencher</strong><span id="count">0 / 8</span></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<p class="sub" id="help"></p>
+<div class="aside actions"><button id="open" type="button">Importar JSON</button><button type="button" id="review">Verificar ficha</button><button type="button" id="clear">Nova ficha</button></div>
+<input type="file" id="file" hidden accept=".json,application/json">
+<div id="message" role="status" tabindex="-1"></div>
+</section>
+<section class="panel">
+<h2>Preparar a sessão</h2>
+<p>Use uma sala de homologação isolada, com cinco contas fictícias. J1 usa o telemóvel em teste, J2 a J4 completam a mesa e J5 fica de fora. Registe a prova noutro ecrã para não interromper o jogo.</p>
+<p class="sub">Só mude para dados móveis com acesso privado autorizado e tráfego já incluído. Caso contrário, mantenha o Wi-Fi e assinale o impedimento. Pare se vir dados alheios ou débitos inesperados.</p>
+<div id="meta" class="grid"></div>
+<label class="check"><input type="checkbox" id="physical">Confirmo que observei este dispositivo físico em Moçambique, em ambiente isolado e apenas com dados e créditos fictícios.</label>
+<p id="setupError" class="alert" role="status"></p>
+</section>
+<div class="section"><h2>Durante a partida</h2></div>
+<p class="sub">Abra cada etapa. A confirmação exige observação directa. Cronometre em segundos, arredondando por excesso. Se faltar uma medida, guarde um rascunho.</p>
+<div id="cases"></div>
+<section class="panel">
+<h2>Rever e guardar</h2>
+<p id="reviewText"></p>
+<label class="check"><input type="checkbox" id="checked">Uma segunda pessoa conferiu as observações desta ficha.</label>
+<p class="sub aside">A ficha não guarda nomes, contactos, mensagens, cartas ou identificadores de conta. Exporte o JSON antes de fechar. A verificação avalia a coerência do preenchimento. Não certifica o jogo nem confirma a presença física.</p>
+<div class="aside">
+<button id="compare" type="button">Comparar duas fichas JSON</button>
+<input id="pair" type="file" hidden multiple accept=".json,application/json">
+<p class="sub" id="pairReport" role="status">Seleccione os dois ficheiros em conjunto, um de Android e outro de iPhone. A ficha actual permanece aberta.</p>
+</div>
+</section>
+</main>
+<footer><div class="row"><div aria-live="polite"><strong id="stage">Rascunho</strong><small id="footCount"></small></div><button id="save" type="button" class="primary">Guardar JSON</button></div></footer>
+<script id="regras">
+'use strict'
+const Kit = (() => {
+  const cases = [
+    ['mesa','Mesa e privacidade da mão',
+      'J1 cria uma mesa de 50 créditos. J2 e J3 entram. Antes do quarto lugar, J1 desliga o Wi-Fi e os dados durante 5 segundos. J4 entra nesse intervalo. J1 repõe o Wi-Fi. Rode o ecrã antes de jogar.',
+      'A mesa abre uma vez. Cada participante comunica apenas a contagem inicial de dez cartas. J1 vê só a sua mão, o trunfo antes da primeira jogada e um único débito. As cartas e botões cabem nas duas orientações.',
+      [['abertura','Da reposição da rede à mesa utilizável (s)',0,600]]],
+    ['hora','Prazo do turno',
+      'J1 e J2 observam o mesmo turno. Compare os segundos restantes ao mesmo sinal, no início e perto do fim. Não mude a hora dos dispositivos. Num turno de J1, seleccione uma carta sem a confirmar.',
+      'O prazo de 30 segundos avança sem saltar para o início. Uma selecção isolada não envia a carta. Anote a maior diferença absoluta entre os dois contadores. Esta comparação não valida UTC.',
+      [['diferenca','Maior diferença observada (s)',0,30]]],
+    ['troca','Wi-Fi e rede móvel',
+      'Só com acesso autorizado nas duas redes. Logo após jogar, J1 troca o Wi-Fi pelos dados móveis. J2 joga uma carta. Quando a vista recuperar, J1 volta ao Wi-Fi. Meça de cada mudança até à vista actualizada.',
+      'As duas transições preservam a conta, o lugar e a mão correcta. A jogada aparece uma vez. Não há novo débito nem reinício do turno.',
+      [['movel','Até recuperar na rede móvel (s)',0,600],['wifi','Até recuperar no Wi-Fi (s)',0,600]]],
+    ['pausa','Ecrã bloqueado e retoma',
+      'No início de um turno de J1, seleccione uma carta uma única vez. Desligue ambas as redes e bloqueie o ecrã por pelo menos 35 segundos. J2 acompanha o turno. Desbloqueie, volte a ligar e aguarde a actualização.',
+      'No turno que expirou ocorre exactamente uma jogada automática. A selecção antiga desaparece e não se repete no turno seguinte. J1 regressa à mesma mesa.',
+      [['corte','Duração da interrupção (s)',35,600],['automaticas','Jogadas automáticas nesse turno',1,1],['retoma','Até recuperar a mão (s)',0,600]]],
+    ['chat','Mensagens da mesa',
+      'J2 envia M1 na mesa. J1 fica sem rede durante 5 segundos e J2 envia M2. Após o regresso de J1, J2 envia M3. Compare a ordem no histórico e volte a abrir a conversa.',
+      'Os três marcadores aparecem uma vez cada, pela ordem de envio. Cronometre desde a reposição da rede até J1 ver M2.',
+      [['mensagens','Ocorrências de M1, M2 e M3 no total',3,3],['entrega','Até aparecer M2 (s)',0,600]]],
+    ['privado','Conversa privada e acesso',
+      'J1 envia P1 a J2 na conversa privada. J3 e J5 consultam as respectivas conversas. J5 confirma, no próprio painel, que não tem o histórico privado da mesa nem o saldo dos jogadores.',
+      'Só J1 e J2 vêem P1. A mensagem não chega à mesa ou à comunidade. J5 não vê mãos, recibos ou movimentos alheios. Se houver exposição, pare e assinale um desvio.',
+      [['indevidas','Exposições indevidas',0,0]]],
+    ['fim','Resultado após corte',
+      'Na última vaza, J1 desliga a rede antes da última carta. Se J1 já jogou, os restantes terminam. Se ainda não jogou, aguardam a jogada automática do servidor. J1 repõe a rede após o resultado.',
+      'O resultado reaparece nas quatro vistas. O histórico tem dez vazas, quarenta jogadas e 120 pontos entre as equipas. A classificação coincide nas quatro vistas.',
+      [['resultado','Até aparecer o resultado (s)',0,600],['vazas','Vazas na repetição',10,10],['pontos','Soma dos pontos das equipas',120,120]]],
+    ['saldo','Recibos e reconciliação',
+      'J1 a J4 verificam os próprios recibos e movimentos, incluindo após recarregar a página. O observador soma apenas os saldos iniciais, finais e a taxa da mesa. Não copie referências ou recibos.',
+      'Cada conta tem um recibo e um débito. A soma dos saldos finais mais a taxa é igual à dos saldos iniciais. Nenhum jogador ficou com a mesa aberta.',
+      [['recibos','Recibos distintos',4,4],['diferenca','Diferença absoluta em centésimos de crédito',0,0]]]
+  ]
+  const fields = [
+    ['plataforma','Dispositivo e navegador',['Android · Chrome','iPhone · Safari']],
+    ['rede','Rede disponível',['Só Wi-Fi','3G','4G','5G','Móvel sem indicação de geração']],
+    ['sistema','Versão principal do sistema','number',1,99],
+    ['navegador','Versão principal do navegador','number',1,999],
+    ['inicio','Início em Maputo (UTC+2)','datetime-local'],
+    ['fim','Fim em Maputo (UTC+2)','datetime-local'],
+    ['versao','Versão Git · 40 caracteres hexadecimais','text']
+  ]
+  const states = ['Por ensaiar','Conforme','Desvio','Impedido']
+  const reasons = ['Rede indisponível','Custo ou acesso por confirmar','Sessão indisponível',
+    'Falta de equipamento','Tempo ou relógio','Estado da mesa','Mensagem em falta ou repetida',
+    'Exposição de dados','Saldo ou recibo','Apresentação','Resultado incoerente','Ensaio interrompido']
+  const format = 'sueca-mz-1'
+  const exact = (obj,keys)=>obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k))
+  const numeric = (v,min,max)=>Number.isInteger(v) && v>=min && v<=max
+  function validField(v,type,min,max) {
+    if (v===null) return true
+    if (Array.isArray(type)) return type.includes(v)
+    if (type==='number') return numeric(v,min,max)
+    if (typeof v!=='string') return false
+    if (type==='text') return /^[a-f0-9]{40}$/.test(v) && /[a-f]/.test(v)
+    if (!/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(v)) return false
+    const d = new Date(v+':00Z')
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0,16)===v
+  }
+  function evaluate(data) {
+    function valid(ok) { if (!ok) throw new Error('Ficha inválida. Confira o formato, os campos permitidos e os intervalos.') }
+    valid(exact(data,['formato','sessao','fisico','revisto','casos']) && data.formato===format)
+    valid(typeof data.fisico==='boolean' && typeof data.revisto==='boolean')
+    const s = data.sessao
+    valid(exact(s,fields.map(f=>f[0])) && exact(data.casos,cases.map(c=>c[0])))
+    const missing = [], errors = {}, status = {}
+    for (const [k,label,type,min,max] of fields) {
+      valid(validField(s[k],type,min,max))
+      if (s[k]===null) missing.push(label)
+    }
+    if (s.inicio && s.fim && s.fim<=s.inicio) errors.fimHora='O fim tem de ser posterior ao início.'
+    if (!data.fisico) missing.push('confirmação do dispositivo físico')
+    if (!data.revisto) missing.push('segunda revisão')
+    let observed=0, failed=0, blocked=0
+    for (const [k,title,,,measures] of cases) {
+      const row = data.casos[k]
+      valid(exact(row,['estado','motivo','medidas']) && states.includes(row.estado))
+      valid(exact(row.medidas,measures.map(m=>m[0])))
+      valid(row.motivo===null || reasons.includes(row.motivo))
+      const [pending,ok,bad,stop] = states.map(x=>x===row.estado)
+      if (bad) failed++
+      if (stop) blocked++
+      if (bad || stop) {
+        if (!row.motivo) missing.push(title+' · motivo')
+      } else valid(row.motivo===null)
+      if (pending) missing.push(title)
+      if (k==='troca' && s.rede==='Só Wi-Fi' && (ok || bad)) errors[k]='Sem rede móvel, marque Impedido ou Por ensaiar.'
+      for (const [m,label,min,max] of measures) {
+        const value = row.medidas[m]
+        valid(value===null || numeric(value,0,999999))
+        if (ok && value===null) missing.push(title+' · '+label)
+        if (ok && value!==null && !numeric(value,min,max))
+          errors[k]=label+' · '+(min===max?'esperado '+min:'intervalo para este roteiro de '+min+' a '+max)+'. Reveja a observação.'
+      }
+      const filled = measures.every(([m])=>row.medidas[m]!==null)
+      status[k] = bad || errors[k] ? 'bad' : stop || ok && !filled ? 'wait' : ok ? 'ok' : ''
+      if (bad && row.motivo || status[k]==='ok') observed++
+    }
+    const incomplete = missing.length>0 || Object.keys(errors).length>0
+    const label = failed?'Desvio registado':Object.keys(errors).length?'Rever valores':
+      blocked?'Cobertura parcial':incomplete?'Rascunho':'Ficha completa'
+    return {observed,failed,blocked,missing,errors,status,label,
+      complete:!incomplete && !blocked && !failed && observed===cases.length}
+  }
+  function parse(text) {
+    if (typeof text!=='string' || text.length>16384) throw new Error('Formato inválido.')
+    const data = JSON.parse(text)
+    evaluate(data)
+    return data
+  }
+  function compare(a,b) {
+    const first=evaluate(a), second=evaluate(b)
+    if (!a.sessao.plataforma || !b.sessao.plataforma || a.sessao.plataforma===b.sessao.plataforma)
+      return {ok:false,label:'Falta uma das plataformas.'}
+    if (!a.sessao.versao || a.sessao.versao!==b.sessao.versao)
+      return {ok:false,label:'Versões em falta ou diferentes.'}
+    return {ok:first.complete && second.complete,
+      label:'Mesma versão. '+a.sessao.plataforma+' · '+first.label+' / '+b.sessao.plataforma+' · '+second.label+'.'}
+  }
+  return {cases,fields,states,reasons,format,evaluate,parse,compare}
+})()
+</script>
+<script>
+'use strict'
+const get = id=>document.getElementById(id)
+const add = (tag,parent,text,cls) => {
+  const el=document.createElement(tag)
+  if (text) el.textContent=text
+  if (cls) el.className=cls
+  parent.append(el)
+  return el
+}
+const controls=[]
+function field(parent,id,title,type,min,max) {
+  const label=add('label',parent,title)
+  const select=Array.isArray(type)
+  const input=add(select?'select':'input',label)
+  if (select) {
+    if (type!==Kit.states) input.add(new Option('Escolher…',''))
+    type.forEach(value=>input.add(new Option(value,value)))
+  } else {
+    input.type=type
+    if (type==='number') {
+      input.min=min
+      input.max=max
+      input.inputMode='numeric'
+      input.step=1
+    }
+    if (type==='text') {
+      label.className='span'
+      input.autocapitalize='none'
+      input.spellcheck=false
+      input.maxLength=40
+      input.pattern='[a-fA-F0-9]{40}'
+    }
+  }
+  input.autocomplete='off'
+  input.id=id
+  controls.push(input)
+  return input
+}
+for (const f of Kit.fields) field(get('meta'),...f)
+for (const [i,[k,title,how,expected,measures]] of Kit.cases.entries()) {
+  const box=add('details',get('cases'))
+  box.id='box-'+k
+  box.open=i===0
+  const head=add('summary',box)
+  add('span',head,'0'+(i+1),'num')
+  add('span',head,title,'caseTitle')
+  add('span',head,Kit.states[0],'tag').id='tag-'+k
+  add('span',get('progress')).id='bar-'+k
+  const inner=add('div',box,null,'inner')
+  add('p',inner,how)
+  add('p',inner,expected,'expect')
+  const grid=add('div',inner,null,'grid')
+  field(grid,k+'-estado','Observação',Kit.states)
+  field(grid,k+'-motivo','Motivo',Kit.reasons)
+  for (const [m,label] of measures) field(grid,k+'-'+m,label,'number',0,999999)
+  add('p',inner,null,'alert').id='error-'+k
+}
+function value(id) {
+  const el=get(id)
+  if (el.validity.badInput) throw new Error('Verifique os valores numéricos.')
+  if (!el.value) return null
+  return el.type==='number'?Number(el.value):el.value
+}
+function collect() {
+  const sessao={}, casos={}
+  for (const [k] of Kit.fields) sessao[k]=value(k)
+  if (sessao.versao) sessao.versao=sessao.versao.toLowerCase()
+  for (const [k,,,,measures] of Kit.cases) {
+    const medidas={}
+    for (const [m] of measures) medidas[m]=value(k+'-'+m)
+    casos[k]={estado:value(k+'-estado'),motivo:value(k+'-motivo'),medidas}
+  }
+  return {formato:Kit.format,sessao,fisico:get('physical').checked,revisto:get('checked').checked,casos}
+}
+function display(data) {
+  for (const [k] of Kit.fields) get(k).value=data.sessao[k]??''
+  get('physical').checked=data.fisico
+  get('checked').checked=data.revisto
+  for (const [k,,,,measures] of Kit.cases) {
+    const row=data.casos[k]
+    get(k+'-estado').value=row.estado
+    get(k+'-motivo').value=row.motivo??''
+    for (const [m] of measures) get(k+'-'+m).value=row.medidas[m]??''
+  }
+}
+function refresh() {
+  for (const [k] of Kit.cases) {
+    const sel=get(k+'-motivo')
+    sel.parentElement.hidden=Kit.states.indexOf(value(k+'-estado'))<2
+    if (sel.parentElement.hidden) sel.value=''
+  }
+  let data,r
+  try {
+    data=collect()
+    r=Kit.evaluate(data)
+  } catch {
+    get('stage').textContent=get('summary').textContent='Corrigir dados'
+    get('setupError').textContent='Confira a versão Git de 40 caracteres, as datas e os números inteiros.'
+    get('count').textContent='—'
+    get('footCount').textContent='Valor inválido'
+    get('help').textContent=get('reviewText').textContent='Corrija os campos antes de guardar.'
+    return null
+  }
+  get('setupError').textContent=r.errors.fimHora||''
+  for (const [k] of Kit.cases) {
+    const tag=get('tag-'+k)
+    tag.className='tag '+r.status[k]
+    tag.textContent=r.errors[k]?'Rever':r.status[k]==='wait' && data.casos[k].estado===Kit.states[1]?'Falta medir':data.casos[k].estado
+    get('bar-'+k).className=r.status[k]
+    get('error-'+k).textContent=r.errors[k]||''
+  }
+  get('count').textContent=r.observed+' / '+Kit.cases.length
+  get('summary').textContent=get('stage').textContent=r.label
+  get('footCount').textContent=r.observed+' de 8 observações'
+  get('help').textContent=r.failed+' com desvio · '+r.blocked+' impedidas · '+r.missing.length+' campos em falta'
+  get('reviewText').textContent=r.complete?'Ficha preenchida e revista. Guarde uma cópia local.':
+    r.failed?'Preserve os desvios no JSON e interrompa se houver exposição ou diferença de saldo.':
+    r.blocked?'A cobertura ficou parcial. Guarde as observações e repita apenas em condições autorizadas.':
+    'Reveja os campos em falta e exporte o JSON, mesmo quando a sessão estiver incompleta.'
+  return {data,r}
+}
+let dirty=false
+const notice = text=>{
+  get('message').textContent=text
+  get('message').focus()
+}
+const initial=collect()
+for (const el of [...controls,get('physical'),get('checked')]) {
+  el.addEventListener('input',()=>{
+    if (el.id!=='checked') get('checked').checked=false
+    dirty=true
+    get('message').textContent=''
+    refresh()
+  })
+}
+get('review').onclick=()=>{
+  const current=refresh()
+  if (!current) return notice('Corrija os campos inválidos antes de continuar.')
+  const {r}=current
+  const notes=[...Object.values(r.errors),...r.missing]
+  notice(r.label+' · '+(notes.length?'Rever '+notes.slice(0,5).join(' · ')+(notes.length>5?'…':''):get('help').textContent))
+}
+function replace(data) {
+  if (dirty && !window.confirm('Substituir as alterações desta ficha? Guarde o JSON antes de continuar.')) return false
+  display(data)
+  dirty=false
+  refresh()
+  return true
+}
+get('open').onclick=()=>get('file').click()
+get('file').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if (!file) return
+  try {
+    if (file.size>16384) throw new Error()
+    const data=Kit.parse(await file.text())
+    if (replace(data)) notice('Ficha importada. Reveja as observações antes de continuar.')
+  } catch {notice('Importação recusada. Use um JSON desta ficha com até 16 KiB, sem campos adicionais.')}
+}
+get('clear').onclick=()=>{if (replace(initial)) notice('Nova ficha em branco.')}
+get('compare').onclick=()=>get('pair').click()
+get('pair').onchange=async e=>{
+  const files=Array.from(e.target.files)
+  e.target.value=''
+  const area=get('pairReport')
+  if (files.length!==2) {
+    area.textContent='Seleccione exactamente dois ficheiros JSON.'
+    return
+  }
+  try {
+    if (files.some(file=>file.size>16384)) throw new Error()
+    const pair=await Promise.all(files.map(async file=>Kit.parse(await file.text())))
+    const result=Kit.compare(...pair)
+    area.textContent=(result.ok?'Par completo. ':'Rever o par. ')+result.label
+  } catch {area.textContent='Ficha inválida. A comparação exige dois JSON desta versão do formulário.'}
+}
+get('save').onclick=()=>{
+  const current=refresh()
+  if (!current) return notice('Não foi possível guardar. Confira os campos inválidos.')
+  const {data,r}=current
+  const file=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})
+  const url=URL.createObjectURL(file)
+  const a=add('a',document.body)
+  a.href=url
+  a.download='sueca-'+(data.sessao.plataforma?.split(' ')[0]||'dispositivo')+'-'+
+    (data.sessao.inicio?.replace(/[-:]/g,'')||'sem-data')+'-'+(r.complete?'revista':'parcial')+'.json'
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+  dirty=false
+  notice('Exportação pedida. Confirme que guardou o ficheiro localmente antes de fechar.')
+}
+window.addEventListener('beforeunload',event=>{
+  if (dirty) {event.preventDefault();event.returnValue=''}
+})
+refresh()
+</script>
+</body>
+</html>

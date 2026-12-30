@@ -1,0 +1,57 @@
+.shade, .dialog::backdrop {
+    background-color: #071d17;
+    background-image: radial-gradient(ellipse at 50% 40%,#23674973,transparent 71%),
+        repeating-linear-gradient(45deg, transparent 0 25px,#e6c36908 25px 26px),
+        repeating-linear-gradient(-45deg, transparent 0 25px,#e6c36908 25px 26px);
+}
+.shade { position: fixed; inset: 0; z-index: 100; }
+.dialog {
+    position: fixed; inset: 0; margin: auto;
+    width: min(1050px,94%); max-height: 94dvh;
+    overflow-y: auto; overscroll-behavior: contain; padding: 0;
+    border-radius: 22px; background: #10392e; color: #fff7e6;
+    border: 1px solid #fcd78336; box-shadow: 0 28px 80px #020e0c66;
+}
+.frame { display: grid; grid-template-columns: 1fr 1.08fr; }
+.photo { position: relative; overflow:hidden; background: #133529 url('/images/clube-tecido.svg') center repeat-x; grid-column:2; grid-row:1; }
+.photo::after { content:''; position:absolute; bottom:0; left:0; top:0; width:15px; background: url('/images/clube-tecido.svg') center/auto 18px repeat; }
+.photo img { object-position: 55% 40% !important; }
+.copy { padding: clamp(32px, 4vw, 64px); align-self: center; }
+.copy > img { width: 154px; }
+.country { display:flex; gap:12px; align-items:center; color:#f3c470; font-size:11px; font-weight:700; letter-spacing:.19em; text-transform: uppercase; margin:38px 0 14px; }
+.country span { display:grid; place-items:center; width:34px; height:34px; border:1.5px solid currentColor; border-radius:50%; font-size:13px; letter-spacing:-.03em; }
+.copy h1 { font: 700 clamp(38px, 3.5vw, 52px)/1.07 var(--font-playfair, Georgia),serif; text-wrap:balance; letter-spacing:-.03em; }
+.copy p { margin: 18px 0 0; color:#d5e4dc; line-height:1.65; font-size:15px; }
+.choices { display: grid; gap: 10px; margin: 28px 0 18px; }
+.choices button { cursor:pointer; padding:12px 8px; min-height:50px; border-radius:10px; font-weight:650; font-size:15px; border:1px solid #e8ebd559; }
+.choices button:first-child { color:#102c23; background:#f6c563; border-color:#f6c563; }
+.choices button:hover { background:#ffffff15; }
+.choices button:first-child:hover { background:#ffdb91; }
+.copy :is(button,a):focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.copy nav { display:flex; align-items:center; flex-wrap:wrap; gap:4px 22px; font-size:13px; color:#d7e5df; }
+.copy nav a { padding-block:9px; text-decoration:underline; text-underline-offset:4px; }
+.copy .blocked { margin-bottom:16px; color:#fff5da; }
+@media(max-width:780px) {
+    .dialog { width:min(445px,94%); border-radius:18px; }
+    .frame { grid-template-columns: 1fr; }
+    .photo { grid-column:1; height:clamp(142px,28dvh,230px); }
+    .photo:empty { height:14px; }
+    .photo::after { top:auto; width:100%; height:12px; background-size:auto 12px; }
+    .photo img { object-position: 55% 26% !important; }
+    .copy { padding:22px clamp(19px,6vw,32px) 14px; position:relative; }
+    .copy > img { width:125px; }
+    .country { position:absolute; top:24px; right:6vw; margin:0; font-size:9px; gap:7px; letter-spacing:.11em; }
+    .country span { font-size:11px; width:29px; height:29px; }
+    .copy h1 { margin-top:20px; font-size:clamp(31px,8.4vw,38px); }
+    .copy p { margin-top:10px; font-size:14px; line-height:1.5; }
+    .choices { margin:19px 0 12px; gap:8px; }
+    .choices button { min-height:46px; padding:10px 6px; font-size:14px; }
+    .copy nav { gap:3px 17px; font-size:12px; }
+}
+@media(max-height:500px) { .photo { display:none; } .frame { display:block; } .country { margin-block:12px; } .copy { padding-block:18px; } }
+@media(prefers-reduced-motion:no-preference) {
+    .dialog { animation: welcome .5s ease-out both; }
+    .choices button { transition:transform .18s ease,background .2s; }
+    .choices button:active { transform:scale(.975); }
+}
+@keyframes welcome { from { opacity:.5; transform:translateY(12px); } to { opacity:1; transform:none; } }

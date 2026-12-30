@@ -1,21 +1,25 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowRight, ChevronDown, CirclePlay, ShieldCheck } from 'lucide-react'
-import { BetaNotice } from '@/components/beta-notice'
-import { GlobalHeader } from '@/components/layout/global-header'
+import { ArrowRight, ArrowDown, ChevronDown, CirclePlay, ShieldCheck } from 'lucide-react'
 import { GlobalFooter } from '@/components/layout/global-footer'
-import { SuecaHand } from '@/components/sueca-hand'
+import { ClubPhoto } from '@/components/club/club-photo'
+import { TrickLesson } from '@/components/club/trick-lesson'
+import { CardArt } from '@/features/game/components/card-art'
 import { createClient } from '@/lib/supabase/server'
 import { institutional } from '@/lib/institutional'
 import { operationalPolicy } from '@/lib/operational-policy'
 import { registrationReferralCode } from '@/lib/registration-consent'
+import styles from './clube.module.css'
 
 const questions = [
-    ['Preciso de uma conta para experimentar?', 'Pode jogar uma partida de demonstração com três jogadores automáticos, sem registo. Basta abrir o jogo no navegador do telemóvel ou do computador, com ligação à internet.'],
-    ['Como entro numa mesa com outras pessoas?', 'Crie uma conta, confirme que reside e participa em Moçambique e aceite os termos na página de participação responsável. Consulte o saldo na Carteira e escolha uma mesa com entrada compatível. A adição de créditos de teste depende da elegibilidade da conta e pode exigir verificação de identidade.'],
-    ['Há pagamentos ou prémios em dinheiro?', 'Não. Os créditos de teste são gratuitos, não têm valor monetário e não podem ser levantados. A operação com dinheiro real depende de licença e da contratação de um prestador de pagamentos.'],
-    ['Como se calcula a taxa simulada?', 'Nas mesas online, quatro entradas de 100 créditos formam um total de 400. A taxa simulada de 20% deixa 320 para a equipa vencedora, ou 160 por jogador. Num empate, cada jogador recebe a sua entrada de volta e a taxa é zero.'],
-    ['Posso fazer uma pausa?', 'Sim. Na conta, em Participação responsável, pode bloquear a participação online por 1, 7, 30, 90 ou 365 dias. Não pode encurtar esse período. Continua a ter acesso à conta e ao apoio.'],
+    ['Posso experimentar sem criar conta?', 'Sim. Escolhe “Jogar sem conta” para fazer dupla com um jogador automático contra dois adversários automáticos. Podes treinar no telemóvel ou no computador. Não gastas créditos.'],
+    ['Como convido alguém para uma mesa?', 'Depois de criar conta e confirmar a participação em Moçambique, adiciona a pessoa aos teus amigos. Cria uma mesa e envia o convite. Podes também procurar uma mesa aberta ou receber uma proposta de mesa.'],
+    ['Posso participar a partir de Portugal?', 'O clube partilha a tradição da Sueca com Portugal, mas as mesas online desta demonstração destinam-se a maiores de 18 anos que residam e joguem em Moçambique.'],
+    ['Há pagamentos ou prémios em dinheiro?', 'Não. Os créditos de teste são gratuitos, não têm valor monetário e não podem ser levantados. A adição de créditos pode exigir verificação de identidade. Esta versão não recebe documentos. Não envies fotos do BI pelo chat ou por email.'],
+    ['Como se calcula a taxa simulada?', 'Quatro entradas de 100 créditos formam um total de 400. A taxa simulada de 20% deixa 320 para a dupla vencedora, ou 160 por jogador. Num empate, cada jogador recupera a entrada e a taxa é zero.'],
+    ['O que acontece se a rede falhar?', 'Volta ao painel e abre a partida em curso. O relógio continua a contar. Se os 30 segundos terminarem, o servidor joga por ti uma carta permitida com o menor valor em pontos.'],
+    ['Como faço uma pausa?', 'Na conta, abre Participação responsável e escolhe 1, 7, 30, 90 ou 365 dias. Não podes encurtar o prazo. Continuas a poder consultar a conta e contactar o apoio.'],
 ]
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ code?: string; error?: string; ref?: string | string[] }> }) {
@@ -31,105 +35,127 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     const signupHref = refCode ? `/register?ref=${refCode}` : '/register'
 
     return (
-        <div className="min-h-screen bg-background font-sans [--font-serif:var(--font-playfair)]">
-            <GlobalHeader signupHref={signupHref} />
-            <BetaNotice />
+        <div className={styles.page}>
+            <header className={styles.mast}>
+                <div className={styles.wrap}>
+                    <Link href="/" className={styles.logo}><Image unoptimized src="/images/clubedasueca-fundoescuro-ext.png" width={156} height={56} alt="Clube da Sueca" /></Link>
+                    <nav aria-label="Nesta página">
+                        <a href="#como-jogar">Como jogar</a><a href="#clube">O clube</a><a href="#duvidas">Perguntas frequentes</a>
+                    </nav>
+                    <div className={styles.account}>
+                        <Link href="/login">Entrar</Link>
+                        {demoCreditsEnabled && <Link className={styles.join} href={signupHref}>Criar conta</Link>}
+                    </div>
+                </div>
+            </header>
             <main>
-                <section aria-labelledby="welcome-title" className="overflow-hidden border-b border-border bg-[#0b211b] text-[#fff9e9]">
-                    <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-[1.15fr_1fr] lg:py-20">
-                        <div>
-                            <p className="flex items-center gap-3 text-xs font-semibold tracking-[.18em] text-[#eaca73] uppercase">
-                                <span className="h-px w-8 bg-current" /> Moçambique · 18+
-                            </p>
-                            <h1 id="welcome-title" className="mt-5 font-serif text-[clamp(2.35rem,5.3vw,4rem)] leading-[1.12] font-bold tracking-tight text-balance">
-                                Sueca online <br /><span className="text-[#eaca73]">em boa companhia</span>
-                            </h1>
-                            <p className="mt-5 max-w-lg text-base leading-relaxed text-pretty text-[#d3e2dc] sm:text-lg">
-                                Quatro jogadores, duas duplas e 40 cartas. Experimente uma partida grátis com bots, sem criar conta.
-                            </p>
-                            <div className="mt-7 flex flex-wrap gap-3">
-                                <Link href="/demo" className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 font-bold text-accent-foreground hover:bg-[#eaca73] focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
-                                    <CirclePlay aria-hidden size={21} /> Jogar sem conta
-                                </Link>
-                                {demoCreditsEnabled && (
-                                    <Link href={signupHref} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl border border-white/40 px-5 font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
-                                        Criar conta grátis <ArrowRight aria-hidden size={18} />
-                                    </Link>
-                                )}
+                <section aria-labelledby="welcome-title" className={styles.hero}>
+                    <div className={styles.scene}><ClubPhoto /></div>
+                    <div className={styles.wrap}>
+                        <div className={styles.intro}>
+                            <p className={styles.kicker}><span aria-hidden>♦</span> Sueca online em Moçambique</p>
+                            <h1 id="welcome-title">A Sueca que<br /><em>nos junta.</em></h1>
+                            <p className={styles.lead}>Da varanda em Maputo à esplanada em Lisboa, há sempre tempo para mais uma vaza.</p>
+                            <div className={styles.actions}>
+                                <Link href="/demo" className={styles.gold}><CirclePlay size={21} aria-hidden /> Jogar sem conta</Link>
+                                {demoCreditsEnabled && <Link href={signupHref} className={styles.outline}>Criar conta grátis <ArrowRight size={17} aria-hidden /></Link>}
                             </div>
-                            <p className="mt-4 max-w-md text-sm leading-6 text-[#b8cec5]">
-                                {demoCreditsEnabled ? 'Com uma conta, pode jogar em dupla nas mesas online com créditos fictícios.' : 'As operações com créditos de teste estão temporariamente suspensas.'}
-                            </p>
+                            <p className={styles.training}>Treina com três jogadores automáticos, sem registo.</p>
+                            {!demoCreditsEnabled && <p>As operações com créditos de teste estão temporariamente suspensas.</p>}
                         </div>
-                        <div className="relative mx-auto w-full max-w-[19rem] md:max-w-none">
-                            <div aria-hidden className="absolute inset-0 rounded-full bg-[#287956]/50 blur-3xl" />
-                            <SuecaHand className="relative w-full" />
+                        <a className={styles.hand} href="#como-jogar" aria-label="Aprender a jogar Sueca">
+                            {['clubs-K', 'hearts-7', 'spades-A'].map(card =>
+                                <span key={card}><CardArt card={card} /></span>
+                            )}
+                        </a>
+                    </div>
+                </section>
+                <aside className={styles.beta} aria-label="Aviso de fase de demonstração">
+                    <div className={styles.wrap}>
+                        <b>18+</b>
+                        <p><strong>Demonstração gratuita.</strong> Créditos fictícios, sem dinheiro real nem levantamentos. Mesas online para maiores de 18 anos em Moçambique.</p>
+                    </div>
+                </aside>
+
+                <section id="como-jogar" aria-labelledby="rules-title" className={styles.lesson}>
+                    <div className={styles.wrap}>
+                        <div>
+                            <p className={styles.kicker}>À mesa</p>
+                            <h2 id="rules-title">Como se joga?</h2>
+                            <ol className={styles.rules}>
+                                <li><h3>Encontra a tua dupla</h3><p>São quatro jogadores. Quem está à tua frente joga contigo. Cada pessoa recebe dez cartas.</p></li>
+                                <li><h3>Segue o naipe</h3><p>Uma carta de cada jogador faz uma vaza. Segue o primeiro naipe se o tiveres. Se não tiveres, podes cortar com trunfo ou jogar outra carta.</p></li>
+                                <li><h3>Conta os pontos</h3><p>O ás vale 11 pontos e o sete, a manilha, vale 10. Das dez vazas, a dupla que somar mais de 60 pontos ganha. Aos 60–60, há empate.</p></li>
+                            </ol>
+                            <Link href="/p/regulamento" className={styles.more}>Ver o regulamento completo <ArrowRight size={17} aria-hidden /></Link>
+                        </div>
+                        <TrickLesson />
+                    </div>
+                </section>
+
+                <section id="clube" className={styles.story} aria-labelledby="club-title">
+                    <div className={styles.wrap}>
+                        <figure>
+                            <div className={styles.terrace}><ClubPhoto story /></div>
+                            <figcaption>Moçambique <span aria-hidden>♦</span> Portugal</figcaption>
+                        </figure>
+                        <div>
+                            <p className={styles.kicker}>O clube</p>
+                            <h2 id="club-title">Quem corta<br /> <em>o baralho?</em></h2>
+                            <p>Na varanda, já há café e uma taça de castanhas de caju. Falta a quarta pessoa. Mal chega, puxa uma cadeira e estende a mão para cortar o baralho.</p>
+                            <p>Entre a capulana de Moçambique e os azulejos de Portugal, há coisas que se entendem sem uma palavra. Como guardar um trunfo para salvar a vaza de quem joga contigo.</p>
+                            <p>É esse encontro que queremos trazer ao telemóvel. Podes convidar um amigo, conhecer outra dupla na sala e conversar no chat da mesa.</p>
+                            <a className={styles.more} href="#modos">Como entrar numa mesa <ArrowDown size={17} aria-hidden /></a>
+                        </div>
+                    </div>
+                </section>
+                <section id="modos" className={styles.modes} aria-labelledby="modes-title">
+                    <div className={styles.wrap}>
+                        <h2 id="modes-title">Onde queres jogar?</h2>
+                        <div>
+                            <h3>Partida de treino</h3>
+                            <p>Experimenta as cartas ao teu ritmo com três jogadores automáticos. Não precisas de conta nem de créditos.</p>
+                            <Link href="/demo" className={styles.more}>Começar o treino <ArrowRight size={17} aria-hidden /></Link>
+                        </div>
+                        <div>
+                            <h3>Mesa online</h3>
+                            <p>Cria a tua conta, confirma a participação e consulta o saldo na Carteira. Escolhe uma mesa, convida amigos ou aceita uma proposta.</p>
+                            {demoCreditsEnabled ? <Link href={signupHref} className={styles.more}>Criar conta grátis <ArrowRight size={17} aria-hidden /></Link> : <p>Mesas temporariamente indisponíveis.</p>}
                         </div>
                     </div>
                 </section>
 
-                <section aria-labelledby="rules-title" className="border-b border-border bg-card">
-                    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-                        <div className="flex flex-wrap items-baseline justify-between gap-3">
-                            <h2 id="rules-title" className="font-serif text-3xl font-bold">Como se joga?</h2>
-                            <Link href="/p/regulamento" className="flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
-                                Ver regulamento <ArrowRight size={16} aria-hidden />
-                            </Link>
+                <section id="duvidas" className={styles.faq} aria-labelledby="faq-title">
+                    <div className={styles.wrap}>
+                        <div>
+                            <p className={styles.kicker}>Antes de jogar</p>
+                            <h2 id="faq-title">Perguntas<br />frequentes</h2>
+                            <Link href="/p/contactos" className={styles.more}>Falar com o apoio <ArrowRight size={17} aria-hidden /></Link>
                         </div>
-                        <ol className="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-9">
-                            {[
-                                ['Jogue em dupla', 'O jogador à sua frente é o seu parceiro. Cada pessoa recebe dez cartas.'],
-                                ['Siga o naipe', 'Se tiver uma carta do naipe que abriu a vaza, tem de a jogar. O trunfo mais alto vence.'],
-                                ['Some os pontos', 'O Ás vale 11 pontos e o 7 vale 10. Das dez vazas, ganha a dupla que somar mais de 60 pontos.'],
-                            ].map(([title, detail], i) => (
-                                <li key={title} className="border-l border-accent/50 pl-4">
-                                    <h3 className="font-bold"><span className="mr-2 font-serif text-xl text-primary">0{i + 1}</span> {title}</h3>
-                                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
-                                </li>
+                        <div className={styles.answers}>
+                            {questions.map(([question, answer]) => (
+                                <details key={question} name="faq">
+                                    <summary>{question} <ChevronDown aria-hidden size={19} /></summary>
+                                    <p>{answer}</p>
+                                </details>
                             ))}
-                        </ol>
-                    </div>
-                </section>
-
-                <section aria-labelledby="faq-title" className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-16">
-                    <div>
-                        <h2 id="faq-title" className="font-serif text-3xl font-bold">Perguntas frequentes</h2>
-                        <p className="mt-4 text-muted-foreground">Tem outra dúvida? <Link href="/p/contactos" className="text-primary underline underline-offset-4">Contacte o apoio</Link></p>
-                    </div>
-                    <div className="divide-y divide-border border-y border-border">
-                        {questions.map(([question, answer]) => (
-                            <details key={question} className="group">
-                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold hover:text-primary focus-visible:outline-2">
-                                    {question} <ChevronDown aria-hidden className="size-5 shrink-0 text-primary group-open:rotate-180" />
-                                </summary>
-                                <p className="pb-5 leading-relaxed text-muted-foreground">{answer}</p>
-                            </details>
-                        ))}
-                    </div>
-                </section>
-
-                <section className="border-y border-border bg-card" aria-labelledby="trust-title">
-                    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-                        <h2 id="trust-title" className="flex items-center gap-3 font-serif text-2xl font-bold"><ShieldCheck aria-hidden className="shrink-0 text-primary" /> Segurança e infraestrutura</h2>
-                        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-                            A licença ainda não foi concedida. {institutional.applicant} é a entidade requerente e futura operadora. A plataforma foi desenvolvida por {institutional.developer}.
-                        </p>
-                        <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">A plataforma utiliza Supabase para autenticação e dados, prevê alojamento em Vercel e integra Resend para email quando configurado. As credenciais dos fornecedores não constituem certificação do Clube da Sueca.</p>
-                        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-primary underline underline-offset-4">
-                            <Link href="/p/seguranca">Medidas de segurança e fontes oficiais</Link>
-                            <Link href="/p/jogo-responsavel">Jogo responsável</Link>
-                            <Link href="/p/termos">Termos da demonstração</Link>
                         </div>
                     </div>
                 </section>
-                {demoCreditsEnabled && (
-                    <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
-                        <h2 className="font-serif text-3xl font-bold">Quer jogar com outras pessoas?</h2>
-                        <Link href={signupHref} className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-accent px-6 font-bold text-accent-foreground hover:bg-[#eaca73]">
-                            Criar conta grátis <ArrowRight aria-hidden size={18} />
-                        </Link>
-                    </section>
-                )}
+                <section className={styles.trust} aria-labelledby="trust-title">
+                    <div className={styles.wrap}>
+                        <ShieldCheck aria-hidden size={32} />
+                        <div>
+                            <h2 id="trust-title">Participação responsável</h2>
+                            <p>Joga por convívio. Podes definir uma pausa na tua conta e continuar a falar com o apoio. Esta demonstração só utiliza créditos fictícios. A licença ainda não foi concedida. {institutional.applicant} é a entidade requerente e futura operadora.</p>
+                            <nav aria-label="Informações sobre a demonstração">
+                                <Link href="/p/seguranca">Segurança e infraestrutura</Link>
+                                <Link href="/p/jogo-responsavel">Jogo responsável</Link>
+                                <Link href="/p/termos">Termos da demonstração</Link>
+                            </nav>
+                        </div>
+                    </div>
+                </section>
             </main>
             <GlobalFooter />
         </div>
