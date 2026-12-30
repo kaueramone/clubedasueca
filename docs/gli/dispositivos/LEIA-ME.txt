@@ -1,0 +1,27 @@
+CLUBE DA SUECA
+Ensaio em Android e iPhone · Ficha de campo
+
+1. Extrai o ZIP no computador de apoio e abre index.html no navegador.
+   A ficha funciona sem rede e não inicia partidas.
+2. Em «Antes de começar», assinala as condições reais de cada aparelho.
+   Este planeamento não conta como um teste efectuado.
+3. Usa um telemóvel de cada vez em Moçambique. Para a comparação, mantém a
+   mesma versão de teste em Android com Chrome e iPhone com Safari.
+4. Faz a partida apenas na sala privada de homologação depois de a equipa
+   técnica confirmar o acesso. O endereço 127.0.0.1 do computador não funciona
+   directamente no telefone. Não uses a plataforma pública ou contas pessoais.
+5. O telefone usa a primeira conta de teste. Três sessões completam a mesa
+   e uma quinta observa de fora. A pessoa que observa pode acompanhar no
+   computador. Pede a uma segunda pessoa que confira o registo.
+6. Só muda para dados móveis se estiverem incluídos sem custo extra e a sala
+   privada continuar acessível. Com Wi-Fi apenas, indica a etapa 03 como
+   «Impedido». Não desligues o equipamento de outro participante.
+7. Guarda o JSON de cada aparelho separadamente antes de fechar a página.
+   O botão de comparação verifica as duas fichas. Não registes palavras-passe,
+   códigos, nomes, mensagens privadas, documentos, fotografias ou identificadores.
+8. Se vires informação de outro jogador, pára e regista um desvio.
+   Não copies essa informação.
+
+Este pacote prepara observações de campo. A preparação por USB, quando usada,
+serve apenas para a página inicial. Não comprova uma partida multijogador,
+uma troca de rede ou a certificação GLI.

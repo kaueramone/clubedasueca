@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "target": "local-supabase",
+  "method": "cold physical volumes",
+  "startedAt": "2026-12-30T11:17:47.043Z",
+  "measuredAt": "2026-12-30T11:19:50.102Z",
+  "sourceStopped": true,
+  "distinctVolumes": true,
+  "ports": {
+    "source": [
+      56741,
+      56742
+    ],
+    "restored": [
+      56841,
+      56842
+    ]
+  },
+  "archive": {
+    "postgresBytes": 76523520,
+    "storageBytes": 81920,
+    "manifestSha256": "24663b2664d39b3a8a533cb1fa940910b9ce45d03afdbdc8fcbf94238ac9d3b9",
+    "comparedBeforeBoot": true,
+    "truncatedStreamRejected": true
+  },
+  "elapsedMs": {
+    "copyAndRestoreMs": 46418,
+    "bootedMs": 102310,
+    "loginMs": 102601,
+    "storageMs": 102694,
+    "verifiedMs": 107772
+  },
+  "preflight": 27,
+  "syntheticAccounts": 3,
+  "freshLogins": 3,
+  "previousSessionsSignedOut": true,
+  "object": {
+    "bytes": 65536,
+    "sha256": "79378876d3be20243021efcbf3ac8c838cc9b4a6dd1bf63ef55062286264588d",
+    "identical": true,
+    "deniedReaders": 2
+  },
+  "restoredActiveEntry": 10,
+  "refundedAfterRecovery": true,
+  "ledger": {
+    "mismatches": 0,
+    "balance": 300,
+    "open": 0,
+    "transactions": 5
+  },
+  "readiness": {
+    "slotMs": 2953,
+    "pulses": 1,
+    "observed": [
+      1,
+      1,
+      1
+    ],
+    "confirmedMs": 3092
+  },
+  "chatDeliveries": [
+    1,
+    1,
+    0
+  ],
+  "walletDeliveries": [
+    1,
+    0,
+    0
+  ],
+  "mfa": {
+    "type": "totp",
+    "sourceEnrolled": 1,
+    "destinationEnrolled": 0,
+    "sameVerifiedFactor": true,
+    "source": {
+      "passwordOnlyDenied": true,
+      "secondFactorAuthorized": true
+    },
+    "restored": {
+      "passwordOnlyDenied": true,
+      "secondFactorRequired": true,
+      "freshTimeStep": true,
+      "secondFactorAuthorized": true
+    },
+    "sessionsBeforeCopy": 0,
+    "sessionsBeforeLogin": 0,
+    "sessionsAfterLogout": 0
+  }
+}

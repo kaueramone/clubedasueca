@@ -2,6 +2,8 @@
 
 **30 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
 
+**[Serviços alojados e continuidade](operacao-alojada.md)** · Versão publicada reconstruída do GitHub, [contacto HTTPS e DNS](servico-publico.md), [comparação das bases](esquema.md), [reconciliação de carteiras](evidencias/reconciliacao-alojada.json) e [recuperação do segundo factor em ambiente local](restauro-mfa.md). Continuam em aberto o restauro alojado integral e as provas em telemóveis reais. A [ficha de campo](dispositivos/index.html#planning) inclui um planeador sem ligação à rede.
+
 **[Restauro local da infraestrutura](infraestrutura-restauro.md)** · A nova instância recuperou os dados, três contas e o ficheiro privado. Confirmámos 27 controlos do catálogo, as entregas em tempo real e a reconciliação dos saldos. A [reconstrução da aplicação](recuperacao-aplicacao.md) cobriu 17 pedidos HTTP. A recuperação integral do serviço alojado continua por demonstrar.
 
 **[Ensaio em Android e iPhone](dispositivos/README.md)** · [Ficha de observação offline](dispositivos/index.html) para registar oito etapas por aparelho e comparar duas sessões da mesma versão. Ainda faltam as observações físicas.

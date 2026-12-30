@@ -4,6 +4,8 @@
 
 ## Registo de dependências
 
+A [revisão dos serviços alojados](operacao-alojada.md) separa disponibilidade, reconstrução local e retoma integral. Operações deve validar o ponto de cópia autorizado, a custódia, o destino e os limites de perda e de tempo. Segurança e engenharia devem rever os três grupos com [desvios de catálogo](esquema.md) e a [proposta de auditoria](../../supabase/maintenance/owner-expiry-audit.sql) antes de qualquer alteração alojada. O teste [MFA local](restauro-mfa.md) e a [preparação dos aparelhos](dispositivos/README.md) não fecham a decisão de retoma.
+
 Actualização de 30 de dezembro de 2026. A [verificação da hora e dos privilégios](seguranca-e-hora.md), o [ensaio local de apoio](ensaio-automatizado.md) e a [recuperação local com registos de transacções](recuperacao-verificada.md) avançaram os grupos 5 e 6. O [restauro com volumes diferentes](infraestrutura-restauro.md) e a [reconstrução da aplicação a partir do Git](recuperacao-aplicacao.md) complementam essas provas. A confirmação formal e a validação do ambiente alojado permanecem com os respectivos responsáveis.
 
 | Grupo | Quem deve decidir ou validar | O que falta para fechar |

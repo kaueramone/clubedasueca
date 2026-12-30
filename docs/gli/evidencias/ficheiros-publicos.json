@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-30T11:12:40.309Z",
+  "target": "public storage, volatile local copy",
+  "objects": 8,
+  "byBucket": {
+    "avatars": 4,
+    "banners": 4
+  },
+  "bytes": 7365149,
+  "matchedSourceEtags": 8,
+  "matchedRestoredDigests": 8,
+  "truncatedRejected": true,
+  "totalMs": 3551,
+  "offlineRestoreMs": 42,
+  "retainedBytesOnDisk": 0,
+  "privateReads": 0,
+  "providerWrites": 0
+}

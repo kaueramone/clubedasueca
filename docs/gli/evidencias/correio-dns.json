@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "started": "2026-12-30T11:07:10.465Z",
+  "finished": "2026-12-30T11:07:10.906Z",
+  "source": "52c132771fa9f62eedad9b149c746694c6accfe16dc4f2424e0867483018c2de",
+  "queries": 10,
+  "rows": [
+    {
+      "domain": "clubedasueca.co.mz",
+      "label": "resend._domainkey",
+      "type": "TXT",
+      "kind": "DKIM",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.co.mz",
+      "label": "send",
+      "type": "MX",
+      "kind": "MX",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.co.mz",
+      "label": "send",
+      "type": "TXT",
+      "kind": "SPF",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.co.mz",
+      "label": "rsend",
+      "type": "CNAME",
+      "kind": "CNAME",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.co.mz",
+      "label": "_dmarc",
+      "type": "TXT",
+      "kind": "DMARC",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.pt",
+      "label": "resend._domainkey",
+      "type": "TXT",
+      "kind": "DKIM",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.pt",
+      "label": "send",
+      "type": "MX",
+      "kind": "MX",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.pt",
+      "label": "send",
+      "type": "TXT",
+      "kind": "SPF",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.pt",
+      "label": "rsend",
+      "type": "CNAME",
+      "kind": "CNAME",
+      "result": "match"
+    },
+    {
+      "domain": "clubedasueca.pt",
+      "label": "_dmarc",
+      "type": "TXT",
+      "kind": "DMARC",
+      "result": "match"
+    }
+  ]
+}

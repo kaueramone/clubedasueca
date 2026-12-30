@@ -1,0 +1,184 @@
+{
+  "scope": "production observations only, no failover",
+  "recordedAt": "2026-12-30 11:12:42.274197+00",
+  "vercel": {
+    "plan": "hobby",
+    "commit": "0cad016970ea9c5423b5b8c299915952474d5f30",
+    "ready": true,
+    "aliasMatches": true,
+    "previousCommit": "6e3f666a8779a47cbf812a8bc51d98b60ab1cdc9",
+    "previousReady": true,
+    "namesVerified": 9,
+    "requiredConfigNamesChecked": 16,
+    "missingCheckedNames": [],
+    "valuesTested": false,
+    "errorRecordsInSample": 2,
+    "errorCode": "refresh_token_not_found",
+    "rollbacksPerformed": 0
+  },
+  "supabase": {
+    "plan": "free",
+    "region": "eu-west-1",
+    "status": "ACTIVE_HEALTHY",
+    "securityWarnings": [
+      "auth_leaked_password_protection"
+    ],
+    "measured_at": "2026-12-30 11:10:29.559679+00",
+    "since_ts": "2026-12-30 11:00:00+00",
+    "until_ts": "2026-12-30 11:10:00+00",
+    "database_version": "17.6",
+    "tasks": [
+      {
+        "runs": 10,
+        "task": "expiry",
+        "minutes": 10,
+        "succeeded": 10,
+        "every_minute": true
+      },
+      {
+        "runs": 10,
+        "task": "owner",
+        "minutes": 10,
+        "succeeded": 10,
+        "every_minute": true
+      },
+      {
+        "runs": 10,
+        "task": "watchdog",
+        "minutes": 10,
+        "succeeded": 10,
+        "every_minute": true
+      }
+    ],
+    "http_aggregate": {
+      "ok": 10,
+      "total": 10,
+      "minutes": 10
+    },
+    "vault_references": 3,
+    "migration_count": 22,
+    "latest_migration": "20261230102254",
+    "open_tables": 0,
+    "buckets": 3,
+    "objects": 10,
+    "private_objects": 2,
+    "missing_metadata": 0,
+    "preflight": [
+      {
+        "control": "actividade",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "atribuição do pedido",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "baralho",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "convite",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "decisão de convite",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "denúncia por mesa",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "estado",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "expiração de propostas",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "hora efectiva das jogadas",
+        "state": "relógio de jogadas e avanço de turno presentes"
+      },
+      {
+        "control": "indicadores",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "integridade",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "jogada",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "jogada anterior",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "lista de convites",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "lobby",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "participacao",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "pausa",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "pausa durante a espera",
+        "state": "controlo de espera presente"
+      },
+      {
+        "control": "proposta",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "publicação de eventos",
+        "state": "chat_messages, game_messages, game_players, games, global_messages, profiles, table_invites, wallets"
+      },
+      {
+        "control": "recibos",
+        "state": "presente com RLS"
+      },
+      {
+        "control": "resposta antes do fecho",
+        "state": "controlo de fecho presente"
+      },
+      {
+        "control": "serialização de entradas",
+        "state": "bloqueio partilhado presente"
+      },
+      {
+        "control": "trilho administrativo",
+        "state": "trigger presente"
+      },
+      {
+        "control": "turnos",
+        "state": "presente e permissões básicas verificadas"
+      },
+      {
+        "control": "validação antes da distribuição",
+        "state": "validação do baralho presente"
+      },
+      {
+        "control": "variante de identidade",
+        "state": "confirmar integração documental"
+      }
+    ]
+  },
+  "mail": {
+    "verifiedDomains": [
+      "clubedasueca.co.mz",
+      "clubedasueca.pt"
+    ],
+    "messagesSent": 0
+  }
+}

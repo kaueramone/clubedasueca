@@ -4,6 +4,22 @@
 
 O objectivo é observar o jogo em duas sessões físicas, uma no Chrome em Android e outra no Safari em iPhone, com a mesma versão da aplicação. O [ensaio local por WebSockets](../websockets.md) serve de referência para os casos. Os tempos medidos na simulação não são limites de aprovação em redes reais. A [matriz GLI](../matriz.md) mantém em aberto a validação em equipamento físico.
 
+## Verificar o que é possível ensaiar
+
+Abra [Antes de começar](index.html#planning) na ficha. Confirme as cinco condições comuns. Para cada aparelho, seleccione apenas o acesso já autorizado e confirmado à mesma sala privada. A ficha calcula quantas das 16 observações podem ser planeadas. A contagem inicial é zero. As escolhas ficam apenas na página, fora do JSON, e podem ser apagadas em **Limpar preparação**. O planeador não detecta equipamentos, não consulta serviços nem inicia partidas.
+
+| Situação por aparelho | Etapas previstas | Como proceder |
+|---|---:|---|
+| Aparelho em falta, condições por confirmar, acesso apenas no computador ou sala pública | 0 de 8 | Manter a ficha em branco. Confirmar primeiro o equipamento e a sala privada. |
+| Wi-Fi privado confirmado, mas sem garantia de acesso privado ou de custo zero pela rede móvel | 7 de 8 | Manter os dados desligados. Na prova física, seleccionar **Só Wi-Fi** e assinalar a etapa 03 como **Impedido** com o motivo correspondente. |
+| Wi-Fi e rede móvel privados confirmados, com dados incluídos sem custo adicional | 8 de 8 | Planear a troca de rede apenas neste aparelho. A segunda plataforma pode ter condições diferentes. |
+
+O [servidor de teste](../../../tests/local-browser.cjs) e a [instalação local do Supabase](../../../tests/local-stack.sh) restringem as ligações ao próprio computador. No telemóvel, `127.0.0.1` aponta para o telemóvel. Estar na mesma rede Wi-Fi não dá acesso a esta instalação. O ensaio físico exige uma sala autorizada já acessível ao aparelho, incluindo a aplicação, as chamadas à API e os eventos em tempo real. Não mudar os limites de ligação dos testes para contornar esta restrição.
+
+Se a equipa tiver apenas um aparelho disponível, é possível ensaiá-lo primeiro e guardar a respectiva ficha. Para concluir o par, é preciso posteriormente observar a outra plataforma na mesma revisão. Não copiar as medições de uma sessão para a outra.
+
+Para observar a página inicial sem usar dados móveis, consultar a [preparação opcional por USB em Android](usb.md). A simulação não conta como observação de campo.
+
 ## Preparação sem custos adicionais
 
 1. Reservar dois telemóveis de teste e uma estação de observação. Fazer uma partida de cada vez, sem testes de volume. Usar material existente, uma rede privada de ensaio e uma instância isolada já autorizada, sem ligação a produção. Não abrir portas públicas, expor a base, desactivar controlos ou instalar aplicações pagas. Se houver apenas uma instância acessível por `127.0.0.1` no computador, o telefone não consegue alcançá-la nesse endereço. Registar o impedimento até existir acesso privado ao ambiente de teste.
@@ -20,7 +36,7 @@ A pessoa que observa usa um cronómetro local e preenche a ficha noutro ecrã. M
 |---|---|
 | 01 · Mesa | J1 cria uma mesa de 50 créditos. Cortar a ligação de J1 durante cinco segundos antes da entrada de J4. Ao voltar, verificar dez cartas iniciais por pessoa, um débito por jogador, trunfo, botões e leitura nas duas orientações. Cada pessoa confirma a sua contagem sem mostrar a mão. |
 | 02 · Prazo | Ao mesmo sinal, J1 e J2 dizem o tempo que falta no mesmo turno. Repetir perto do fim e registar a maior diferença absoluta. A selecção de uma carta sem confirmação não a deve jogar. Se o prazo reiniciar, assinalar desvio. |
-| 03 · Mudança de rede | Logo após jogar, J1 muda de Wi-Fi para dados móveis. J2 faz uma jogada. J1 regressa ao Wi-Fi depois de a ver. Medir ambas as retomas e verificar que há apenas uma jogada, sem nova entrada ou débito. |
+| 03 · Mudança de rede | Logo após jogar, J1 muda de Wi-Fi para dados móveis. O jogador seguinte faz uma jogada. J1 regressa ao Wi-Fi depois de a ver. Medir ambas as retomas e verificar que há apenas uma jogada, sem nova entrada ou débito. |
 | 04 · Suspensão | No início do turno de J1, seleccionar uma carta sem confirmar. Desligar o Wi-Fi e os dados, bloquear o ecrã durante pelo menos 35 segundos e voltar à mesa. J2 confirma uma só jogada automática nesse turno. Verificar que a selecção caducada desapareceu e não passou para outro turno. |
 | 05 · Chat | J2 envia apenas M1, M2 e M3 na mesa. J1 desliga-se durante cinco segundos após M1, perde M2 em directo e regressa antes de M3. Verificar ordem e contagem após reabrir a conversa. |
 | 06 · Privacidade | J1 envia P1 em privado a J2. J3 e J5 não devem ver o conteúdo. J5 não recebe mãos, movimentos ou recibos de terceiros. Não procurar dados reais. |
@@ -51,4 +67,4 @@ node tests/gli-devices.cjs --verificar "android.json" "ios.json"
 
 O verificador devolve código `0` para preenchimento completo no âmbito indicado, `1` para formato recusado ou erro de leitura e `2` para evidência incompleta, incoerente ou com desvio. Se houver apenas uma ficha, o resultado só se aplica à plataforma observada.
 
-Com Playwright e Chromium já instalados, pode também executar `node tests/gli-devices-browser.cjs`. O teste aceita os caminhos locais em `SUECA_PLAYWRIGHT` e `SUECA_CHROMIUM`. Valida a ficha em 320, 390, 844 e 1366 píxeis, sem comunicações externas. Estes testes verificam o formulário e os seus ficheiros. Nenhuma observação de um telemóvel físico é gerada.
+O primeiro comando também verifica 3 200 combinações de condições, acesso e custos sem detectar equipamentos. Com Playwright e Chromium já instalados, pode executar `node tests/gli-devices-browser.cjs`. O teste aceita os caminhos locais em `SUECA_PLAYWRIGHT` e `SUECA_CHROMIUM`. Valida a ficha em 320, 390, 844 e 1366 píxeis, sem comunicações externas. Confirma que as selecções da preparação não criam resultados nem alteram o JSON. Nenhuma observação de um telemóvel físico é gerada.

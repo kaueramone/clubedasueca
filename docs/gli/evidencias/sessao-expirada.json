@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "at": "2026-12-30T11:15:59.848Z",
+  "target": "local Next middleware, synthetic Auth 400",
+  "code": "refresh_token_not_found",
+  "exchanges": 6,
+  "external": 0,
+  "cases": [
+    {
+      "route": "/",
+      "split": false,
+      "status": 200,
+      "cleared": 1,
+      "noRetry": true
+    },
+    {
+      "route": "/",
+      "split": true,
+      "status": 200,
+      "cleared": 2,
+      "noRetry": true
+    },
+    {
+      "route": "/dashboard",
+      "split": false,
+      "status": 307,
+      "cleared": 1,
+      "noRetry": true
+    },
+    {
+      "route": "/dashboard",
+      "split": true,
+      "status": 307,
+      "cleared": 2,
+      "noRetry": true
+    },
+    {
+      "route": "/admin",
+      "split": false,
+      "status": 307,
+      "cleared": 1,
+      "noRetry": true
+    },
+    {
+      "route": "/admin",
+      "split": true,
+      "status": 307,
+      "cleared": 2,
+      "noRetry": true
+    }
+  ],
+  "sdkErrorLogs": 12
+}

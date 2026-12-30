@@ -1,0 +1,286 @@
+{
+  "target": "isolated-native-postgres",
+  "measuredAt": "2026-12-30T11:18:47.849Z",
+  "revision": "0cad016970ea9c5423b5b8c299915952474d5f30",
+  "inputTreeSha256": "eceb99b61ed5f94ef1d1e280c249bf675ab1416b78b86f57ddbdb25e1287e082",
+  "fixtureSha256": "8fc6ad5a24337206df3e58a31fe146c8c3e736ca12c70e402e032b362383ce6c",
+  "runnerSha256": "9a0d3821f72abfce84464966403b6f9097c55a90bae6fd8b2fffbca162d26acd",
+  "querySha256": "160d92b5a955ea983c5fec3e52ff2f97db1ac9fd1f2d5fecb104411d31bc81aa",
+  "groupedReleaseSha256": "f3ce2eb55fa3de766c3ff25a000a74277d5c875c28fe09337efbd2e7e7829044",
+  "through": "20261229231000_waiting_pause",
+  "applied": [
+    "20261230102254_isolate_authenticated_routines"
+  ],
+  "individualAndGroupedEqual": true,
+  "negativeMigrationOrderDetected": true,
+  "rollbackVerified": true,
+  "version": "17.12",
+  "report": [
+    {
+      "section": "auth_triggers",
+      "objects": 3,
+      "sha256": "e2dc31e35f86b2f8440715b2bd9289c7931793dea9db32c3aa6d18571a0915c8"
+    },
+    {
+      "section": "columns",
+      "objects": 376,
+      "sha256": "66b21a1ce8b1ab044714ae80828b9d26df334a7844a2753ac46253c55a7a038f"
+    },
+    {
+      "section": "constraints",
+      "objects": 160,
+      "sha256": "b98b962a60443cc9d6bd93298bc1923572af9275fd73de2db0e3e5b9b93d7f9b"
+    },
+    {
+      "section": "defaults",
+      "objects": 186,
+      "sha256": "7b996fa8b944840cf373a3f381cc5d79862382339c0aad9ff538efd5e45f1935"
+    },
+    {
+      "section": "enums",
+      "objects": 15,
+      "sha256": "5d8592b4c1b0ab6d6dee66199ce3afe0ccf54b0714ac994d217315ec4985be78"
+    },
+    {
+      "section": "indexes",
+      "objects": 126,
+      "sha256": "6f5c811d79ea83b953170ce6eac16548f4624eae512798f6fae0aaec7a3cf992"
+    },
+    {
+      "section": "policies",
+      "objects": 79,
+      "sha256": "ba823b8d7b799a0ac840f4c39c06fe3a4aef267658e100b91b329d59e7e3451b"
+    },
+    {
+      "section": "realtime",
+      "objects": 8,
+      "sha256": "c5c06d9378f3571c59c470a78e5473163dff492e6311db52d48f9441477ed68a"
+    },
+    {
+      "section": "relation_grants",
+      "objects": 147,
+      "sha256": "d4f3e781d4614d9bb85b9ac2e66a04e8f85ec4da1eaedd5bc9f839de8cbe3700"
+    },
+    {
+      "section": "relations",
+      "objects": 50,
+      "sha256": "ef23b624fed0cd64a77479bc607b12c6e8e4970dc5329d13c1fcff1b70c9df2b"
+    },
+    {
+      "section": "routine_bodies",
+      "objects": 124,
+      "sha256": "7c0d58c46367adb44b6a862ab20be1db6795cc0525da2bcf045c06719bf6444c"
+    },
+    {
+      "section": "routine_contracts",
+      "objects": 124,
+      "sha256": "efebbc7b42224d8e04be3f1f3bbd2655b6e06f0e1baac6b234da2f34f809c2ea"
+    },
+    {
+      "section": "routine_grants",
+      "objects": 124,
+      "sha256": "40d34ec5108aba25e41d22726cc1afca4dfe34097095dba2b6fe347a435a2b07"
+    },
+    {
+      "section": "storage_policies",
+      "objects": 8,
+      "sha256": "0ffac8cbb772962ffc21281f399e56e206cbbae053b4a17f4e2bf1463ac0a02c"
+    },
+    {
+      "section": "triggers",
+      "objects": 10,
+      "sha256": "6765cdb0e95be713b56ba3f45cc8207c60519715d5b37399b5005ca3a6eaeea1"
+    },
+    {
+      "section": "views",
+      "objects": 2,
+      "sha256": "ba85adb3b866c0a7cb731bcaa7c13725d8fb3a8a90a1b6ac3b82e35b71cd938c"
+    }
+  ],
+  "driftDetected": [
+    "columns",
+    "indexes",
+    "policies",
+    "realtime",
+    "relations",
+    "routine_grants",
+    "triggers"
+  ],
+  "diagnostics": {
+    "routine_grants": {
+      "examined": 124,
+      "differences": 34,
+      "definer": {
+        "localOnly": 0,
+        "observedOnly": 0
+      },
+      "anon": {
+        "localOnly": 0,
+        "observedOnly": 0
+      },
+      "authenticated": {
+        "localOnly": 0,
+        "observedOnly": 0
+      },
+      "service_role": {
+        "localOnly": 0,
+        "observedOnly": 34
+      }
+    },
+    "policies": {
+      "examined": 79,
+      "differences": 0
+    },
+    "routine_bodies": {
+      "examined": 124,
+      "differences": 5
+    },
+    "triggers": {
+      "examined": 10,
+      "differences": 1,
+      "webhookDisabledLocallyEnabledInExport": true
+    },
+    "relations": {
+      "examined": 50,
+      "differences": 0
+    },
+    "history": {
+      "recorded": 22,
+      "expectedMarkersAndOrder": true
+    }
+  },
+  "baselineCounts": {
+    "auth_triggers": 3,
+    "columns": 367,
+    "constraints": 157,
+    "defaults": 182,
+    "enums": 15,
+    "indexes": 123,
+    "policies": 74,
+    "realtime": 8,
+    "relation_grants": 144,
+    "relations": 49,
+    "routine_bodies": 120,
+    "routine_contracts": 120,
+    "routine_grants": 120,
+    "storage_policies": 8,
+    "triggers": 9,
+    "views": 2
+  },
+  "comparison": [
+    {
+      "section": "auth_triggers",
+      "local": 3,
+      "observed": 3,
+      "observedSha256": "e2dc31e35f86b2f8440715b2bd9289c7931793dea9db32c3aa6d18571a0915c8",
+      "equal": true
+    },
+    {
+      "section": "columns",
+      "local": 376,
+      "observed": 376,
+      "observedSha256": "66b21a1ce8b1ab044714ae80828b9d26df334a7844a2753ac46253c55a7a038f",
+      "equal": true
+    },
+    {
+      "section": "constraints",
+      "local": 160,
+      "observed": 160,
+      "observedSha256": "b98b962a60443cc9d6bd93298bc1923572af9275fd73de2db0e3e5b9b93d7f9b",
+      "equal": true
+    },
+    {
+      "section": "defaults",
+      "local": 186,
+      "observed": 186,
+      "observedSha256": "7b996fa8b944840cf373a3f381cc5d79862382339c0aad9ff538efd5e45f1935",
+      "equal": true
+    },
+    {
+      "section": "enums",
+      "local": 15,
+      "observed": 15,
+      "observedSha256": "5d8592b4c1b0ab6d6dee66199ce3afe0ccf54b0714ac994d217315ec4985be78",
+      "equal": true
+    },
+    {
+      "section": "indexes",
+      "local": 126,
+      "observed": 126,
+      "observedSha256": "6f5c811d79ea83b953170ce6eac16548f4624eae512798f6fae0aaec7a3cf992",
+      "equal": true
+    },
+    {
+      "section": "policies",
+      "local": 79,
+      "observed": 79,
+      "observedSha256": "ba823b8d7b799a0ac840f4c39c06fe3a4aef267658e100b91b329d59e7e3451b",
+      "equal": true
+    },
+    {
+      "section": "realtime",
+      "local": 8,
+      "observed": 8,
+      "observedSha256": "c5c06d9378f3571c59c470a78e5473163dff492e6311db52d48f9441477ed68a",
+      "equal": true
+    },
+    {
+      "section": "relation_grants",
+      "local": 147,
+      "observed": 147,
+      "observedSha256": "d4f3e781d4614d9bb85b9ac2e66a04e8f85ec4da1eaedd5bc9f839de8cbe3700",
+      "equal": true
+    },
+    {
+      "section": "relations",
+      "local": 50,
+      "observed": 50,
+      "observedSha256": "ef23b624fed0cd64a77479bc607b12c6e8e4970dc5329d13c1fcff1b70c9df2b",
+      "equal": true
+    },
+    {
+      "section": "routine_bodies",
+      "local": 124,
+      "observed": 124,
+      "observedSha256": "d20784fda75db3c3afd1c4cdf924896efb3e10dee080e4a66626b349546825ec",
+      "equal": false
+    },
+    {
+      "section": "routine_contracts",
+      "local": 124,
+      "observed": 124,
+      "observedSha256": "efebbc7b42224d8e04be3f1f3bbd2655b6e06f0e1baac6b234da2f34f809c2ea",
+      "equal": true
+    },
+    {
+      "section": "routine_grants",
+      "local": 124,
+      "observed": 124,
+      "observedSha256": "6aac1a002b4f0d402f8c42cddd849e6543d624f3ede747429cf838f5a9020ac4",
+      "equal": false
+    },
+    {
+      "section": "storage_policies",
+      "local": 8,
+      "observed": 8,
+      "observedSha256": "0ffac8cbb772962ffc21281f399e56e206cbbae053b4a17f4e2bf1463ac0a02c",
+      "equal": true
+    },
+    {
+      "section": "triggers",
+      "local": 10,
+      "observed": 10,
+      "observedSha256": "d2d90ca9a9cef8b2dea4db13aff31e9866b265344f82544519a835e9c9a42f15",
+      "equal": false
+    },
+    {
+      "section": "views",
+      "local": 2,
+      "observed": 2,
+      "observedSha256": "ba85adb3b866c0a7cb731bcaa7c13725d8fb3a8a90a1b6ac3b82e35b71cd938c",
+      "equal": true
+    }
+  ],
+  "matchingSections": 13,
+  "parity": false
+}

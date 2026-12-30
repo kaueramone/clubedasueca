@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-30T11:17:44.314Z",
+  "target": "local disposable PostgreSQL, synthetic accounts",
+  "productionChanged": false,
+  "before": {
+    "refunds": 2,
+    "restored": 2,
+    "unaffected": 1,
+    "expiryEvents": 1,
+    "stakeRecorded": false
+  },
+  "after": {
+    "refunds": 2,
+    "restored": 2,
+    "unaffected": 1,
+    "expiryEvents": 1,
+    "stakeRecorded": true
+  },
+  "rollbackVerified": true,
+  "idempotent": true,
+  "negativeChecks": 2
+}

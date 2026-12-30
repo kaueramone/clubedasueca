@@ -30,6 +30,11 @@ summary::-webkit-details-marker{display:none}summary::after{content:'+';font-siz
 .actions{flex-wrap:wrap;align-items:stretch}.aside{border-top:1px solid #e1e6dd;padding-top:16px;margin-top:18px}
 .progress{margin:14px 0 10px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.progress span{height:7px;border-radius:6px;background:#dfe6de}
 .progress .ok{background:#16855b}.progress .bad{background:#c9471f}.progress .wait{background:#daa437}
+#planning fieldset{margin:0;padding:13px;border:1px solid #d5dfd6;min-width:0;border-radius:12px}
+#planning legend{padding:0 6px;font-weight:650}#planning .check{margin-top:10px}
+#planning .grid{margin:18px 0 12px}#planning select{font-size:.92rem}
+#planning output{display:block;margin-top:12px;padding:12px;font-size:.88rem;border-radius:8px}
+#planAdvice{font-weight:550;margin:12px 0}.muted{color:#607267}
 .alert{color:#8f3019;font-size:.87rem;font-weight:600}.alert:empty{display:none}#message{font-size:.9rem;margin-top:10px}
 footer{background:#fff;border-top:1px solid #ccdad0;position:sticky;bottom:0;padding:13px 0;box-shadow:0 -4px 22px #1935280a}
 footer .row{flex-wrap:wrap}footer small{display:block}footer strong{font-size:.95rem}footer progress{width:100%}
@@ -57,6 +62,17 @@ footer small{font-size:.8rem}footer button{padding:9px 12px}.section{flex-wrap:w
 <input type="file" id="file" hidden accept=".json,application/json">
 <div id="message" role="status" tabindex="-1"></div>
 </section>
+<details id="planning">
+<summary><span class="caseTitle">Antes de começar</span><span class="tag wait" id="planCount">Por verificar</span></summary>
+<div class="inner">
+<p>Confirme o que já está disponível. O planeador não procura aparelhos, não testa ligações e não grava respostas na ficha.</p>
+<div id="conditions"></div>
+<div class="grid" id="phones"></div>
+<p id="planAdvice" role="status"></p>
+<p class="sub">A instalação local habitual só aceita ligações do próprio computador. O endereço 127.0.0.1 no telemóvel aponta para o próprio telemóvel. Não abra portas nem use a produção.</p>
+<div class="aside actions"><button type="button" id="resetPlan">Limpar preparação</button></div>
+</div>
+</details>
 <section class="panel">
 <h2>Preparar a sessão</h2>
 <p>Use uma sala de homologação isolada, com cinco contas fictícias. J1 usa o telemóvel em teste, J2 a J4 completam a mesa e J5 fica de fora. Registe a prova noutro ecrã para não interromper o jogo.</p>
@@ -94,7 +110,7 @@ const Kit = (() => {
       'O prazo de 30 segundos avança sem saltar para o início. Uma selecção isolada não envia a carta. Anote a maior diferença absoluta entre os dois contadores. Esta comparação não valida UTC.',
       [['diferenca','Maior diferença observada (s)',0,30]]],
     ['troca','Wi-Fi e rede móvel',
-      'Só com acesso autorizado nas duas redes. Logo após jogar, J1 troca o Wi-Fi pelos dados móveis. J2 joga uma carta. Quando a vista recuperar, J1 volta ao Wi-Fi. Meça de cada mudança até à vista actualizada.',
+      'Só com acesso autorizado nas duas redes. Logo após jogar, J1 troca o Wi-Fi pelos dados móveis. O jogador seguinte joga uma carta. Quando a vista recuperar, J1 volta ao Wi-Fi. Meça de cada mudança até à vista actualizada.',
       'As duas transições preservam a conta, o lugar e a mão correcta. A jogada aparece uma vez. Não há novo débito nem reinício do turno.',
       [['movel','Até recuperar na rede móvel (s)',0,600],['wifi','Até recuperar no Wi-Fi (s)',0,600]]],
     ['pausa','Ecrã bloqueado e retoma',
@@ -135,6 +151,51 @@ const Kit = (() => {
   const exact = (obj,keys)=>obj && typeof obj==='object' && !Array.isArray(obj) &&
     Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k))
   const numeric = (v,min,max)=>Number.isInteger(v) && v>=min && v<=max
+  const conditions = [
+    ['local','Os aparelhos em prova estão fisicamente em Moçambique, com a hora automática.'],
+    ['sala','A sala de homologação é privada, está autorizada e isolada da produção.'],
+    ['versao','Confirmei a mesma versão do jogo para os aparelhos em prova.'],
+    ['contas','Há cinco sessões fictícias separadas. Quatro podem entrar com 50 créditos de teste cada.'],
+    ['observacao','Há outra pessoa para observar e rever, com cronómetro e ecrã de apoio.']
+  ]
+  const phones = [['android','Android · Chrome'],['ios','iPhone · Safari']]
+  const routes = {
+    nenhum:'Sem aparelho confirmado',
+    computador:'Só computador ou por confirmar',
+    publico:'Produção ou acesso público',
+    wifi:'Wi-Fi privado autorizado',
+    ambas:'Wi-Fi e rede móvel privados'
+  }
+  // Deliberately independent of the JSON evidence. A plan must never turn
+  // into a declaration that a case has been observed.
+  function plan(input) {
+    const keys=conditions.map(([k])=>k)
+    if (!exact(input,[...keys,...phones.map(([k])=>k)]) || keys.some(k=>typeof input[k]!=='boolean'))
+      throw new Error('Condições inválidas.')
+    const missing=keys.filter(k=>!input[k])
+    const result={total:0,missing}
+    for (const [platform] of phones) {
+      const phone=input[platform]
+      if (!exact(phone,['acesso','incluido']) || typeof phone.acesso!=='string' ||
+          !Object.hasOwn(routes,phone.acesso) || typeof phone.incluido!=='boolean')
+        throw new Error('Equipamento inválido.')
+      const {acesso,incluido}=phone
+      let note,allowed=[]
+      if (acesso==='publico') note='Pare. Não use a produção nem exponha a sala.'
+      else if (acesso==='nenhum') note='Falta o aparelho físico com o navegador indicado.'
+      else if (acesso==='computador') note='Falta confirmar acesso privado ao jogo, à API e ao chat em tempo real.'
+      else if (missing.length) note='Confirme as condições comuns antes de abrir a mesa.'
+      else {
+        const mobile=acesso==='ambas' && incluido
+        allowed=cases.map(([k])=>k).filter(k=>k!=='troca' || mobile)
+        note=mobile?'Pode planear as oito etapas, incluindo a troca de rede.':
+          'Use apenas Wi-Fi. Deixe os dados desligados e marque a etapa 03 como Impedido.'
+      }
+      result[platform]={allowed,note}
+      result.total+=allowed.length
+    }
+    return result
+  }
   function validField(v,type,min,max) {
     if (v===null) return true
     if (Array.isArray(type)) return type.includes(v)
@@ -205,7 +266,7 @@ const Kit = (() => {
     return {ok:first.complete && second.complete,
       label:'Mesma versão. '+a.sessao.plataforma+' · '+first.label+' / '+b.sessao.plataforma+' · '+second.label+'.'}
   }
-  return {cases,fields,states,reasons,format,evaluate,parse,compare}
+  return {cases,fields,states,reasons,format,evaluate,parse,compare,conditions,phones,routes,plan}
 })()
 </script>
 <script>
@@ -219,6 +280,60 @@ const add = (tag,parent,text,cls) => {
   return el
 }
 const controls=[]
+function planningCheck(parent,id,text) {
+  const label=add('label',parent,null,'check')
+  const box=add('input',label)
+  box.type='checkbox'
+  box.id='plan-'+id
+  box.autocomplete='off'
+  label.append(text)
+}
+for (const [k,title] of Kit.conditions) planningCheck(get('conditions'),k,title)
+for (const [k,title] of Kit.phones) {
+  const group=add('fieldset',get('phones'))
+  add('legend',group,title)
+  const label=add('label',group,'Acesso à sala')
+  const select=add('select',label)
+  select.id='route-'+k
+  select.autocomplete='off'
+  for (const [route,name] of Object.entries(Kit.routes)) select.add(new Option(name,route))
+  planningCheck(group,k,'Dados incluídos sem custo extra, sem roaming nem compra automática.')
+  add('output',group).id='result-'+k
+}
+function updatePlan(reset=false) {
+  const input={}
+  for (const [k] of Kit.conditions) {
+    const el=get('plan-'+k)
+    if (reset) el.checked=false
+    input[k]=el.checked
+  }
+  for (const [k] of Kit.phones) {
+    const route=get('route-'+k)
+    if (reset) route.selectedIndex=0
+    const cost=get('plan-'+k)
+    cost.disabled=route.value!=='ambas'
+    if (cost.disabled) cost.checked=false
+    cost.parentElement.classList.toggle('muted',cost.disabled)
+    input[k]={acesso:route.value,incluido:cost.checked}
+  }
+  const result=Kit.plan(input)
+  for (const [k] of Kit.phones) {
+    const el=get('result-'+k)
+    const count=result[k].allowed.length
+    el.textContent=count+' de 8 · '+result[k].note
+    el.className=count===8?'ok':input[k].acesso==='publico'?'bad':'wait'
+  }
+  get('planCount').textContent=result.total+' de 16 previstas'
+  get('planCount').className='tag '+(result.total===16?'ok':'wait')
+  get('planAdvice').textContent=result.missing.length?
+    'Condições comuns por confirmar · '+result.missing.length:
+    result.total?'Use uma ficha por aparelho e por sessão. Só assinale o que observar.':
+    'Sem acesso privado confirmado. Pode explorar a ficha offline sem iniciar uma partida.'
+}
+get('planning').addEventListener('change',()=>updatePlan())
+get('resetPlan').onclick=()=>updatePlan(true)
+if (location.hash==='#planning') get('planning').open=true
+updatePlan(true)
 function field(parent,id,title,type,min,max) {
   const label=add('label',parent,title)
   const select=Array.isArray(type)

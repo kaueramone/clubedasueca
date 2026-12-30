@@ -40,6 +40,7 @@ function sample(platform=0) {
 }
 
 function test() {
+  const plans=testPreparation()
   const fresh=()=>kit.parse(JSON.stringify(sample()))
   const ok=[fresh(),sample(1)]
   assert.equal(kit.cases.length,8)
@@ -89,7 +90,43 @@ function test() {
     assert.equal(inspect([kit.parse(JSON.stringify(data))]).completude,false)
   }
   console.log('PASS · Regras sintéticas de duas plataformas, oito etapas, '+(invalid.length+3)+
-    ' fichas inválidas e '+partial.length+' fichas incompletas ou com desvio. Sem ensaio físico.')
+    ' fichas inválidas, '+partial.length+' fichas incompletas ou com desvio e '+
+    plans+' planos de preparação. Sem ensaio físico.')
+}
+function testPreparation() {
+  const options=[]
+  for (const acesso of Object.keys(kit.routes))
+    for (const incluido of [true,false]) options.push({acesso,incluido})
+  const steps=kit.cases.map(([k])=>k)
+  let count=0
+  for (let mask=0;mask<2**kit.conditions.length;mask++) {
+    const shared=Object.fromEntries(kit.conditions.map(([k],i)=>[k,!!(mask & 2**i)]))
+    const missing=Object.values(shared).filter(v=>!v).length
+    for (const android of options) for (const ios of options) {
+      const input={...shared,android,ios}
+      const result=kit.plan(input)
+      assert.equal(result.missing.length,missing)
+      let total=0
+      for (const key of ['android','ios']) {
+        const {acesso,incluido}=input[key]
+        const permitted=!missing && (acesso==='wifi' || acesso==='ambas')
+        const mobile=permitted && acesso==='ambas' && incluido
+        const allowed=permitted?steps.filter(k=>k!=='troca' || mobile):[]
+        assert.deepEqual([...result[key].allowed],[...allowed])
+        total+=allowed.length
+      }
+      assert.equal(result.total,total)
+      count++
+    }
+  }
+  const shared=Object.fromEntries(kit.conditions.map(([k])=>[k,true]))
+  const ready={acesso:'ambas',incluido:true}
+  const data={...shared,ios:ready,android:ready}
+  for (const bad of [{...data,extra:'x'},{...data,contas:'true'},
+    {...data,android:{...ready,serial:'x'}},{...data,ios:{...ready,acesso:'constructor'}},
+    {...data,android:{...ready,incluido:1}}]) assert.throws(()=>kit.plan(bad))
+  assert.throws(()=>kit.parse(JSON.stringify({...sample(),preparacao:data})))
+  return count
 }
 function main() {
   const args=process.argv.slice(2)

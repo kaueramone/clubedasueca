@@ -13,6 +13,7 @@ const { options, connect, localRead } = require('./local-supabase.cjs')
 
 const source = 'http://127.0.0.1:56741', destination = 'http://127.0.0.1:56841'
 const bucket = 'gli-restore-local'
+const mfa = process.argv[2]==='--mfa' ? require('./gli-infra-mfa.cjs') : null
 let step = 'preflight'
 function check(ok) { if (!ok) throw Error('local check') }
 async function data(request) {
@@ -96,6 +97,8 @@ async function originFixture(ctx) {
   }
   const clients = await Promise.all(people.map(person=>login(ctx,person)))
   for (const c of clients) await data(c.rpc('confirm_demo_eligibility',{p_country:'MZ',p_accept_terms:true}))
+  step='source-totp'
+  const verifyFactor=mfa && await mfa.prepare(ctx,clients[2],people[2])
   step='private-bucket'
   await data(admin.storage.createBucket(bucket,{public:false,allowedMimeTypes:['application/octet-stream'],fileSizeLimit:131072}))
   // Fixture only, confined to this bucket. Do not change any policy of the application.
@@ -118,7 +121,8 @@ async function originFixture(ctx) {
     (select sum(balance)::int from public.wallets) balance from pg_control_system()`
   check(original.balance===290 && original.transactions===4)
   for (const c of clients) check(!(await c.auth.signOut()).error)
-  return {people,object,bytes,game:game.game_id,message:message.id,original}
+  if(mfa) { step='source-sessions'; await mfa.signedOut(sql) }
+  return {people,object,bytes,game:game.game_id,message:message.id,original,verifyFactor}
 }
 async function verifyDatabase(sql,state) {
   const [copy] = await sql`select system_identifier::text as cluster_id,
@@ -223,7 +227,7 @@ async function main() {
     shell('clean')
     return {cleaned:true,target:'restored-local-stack'}
   }
-  check(process.argv.length===2)
+  check(process.argv.length===2 || (mfa && process.argv.length===3))
   for (const port of [56841,56842]) await unused(port)
   const ctx=connect()
   let state
@@ -242,6 +246,7 @@ async function main() {
   try {
     step='restored-database'
     await verifyDatabase(restore.sql,state)
+    if(mfa) { step='restored-sessions'; await mfa.signedOut(restore.sql) }
     step='fresh-password-logins'
     clients=await Promise.all(state.people.map(person=>login(restore,person)))
     const loginMs=elapsed(start)
@@ -250,8 +255,20 @@ async function main() {
     const storageMs=elapsed(start)
     step='restored-private-reads'
     const result=await realtime(restore,clients,state)
+    if (mfa) {
+      // Check ordinary access and event privacy before elevating this client.
+      step='restored-totp'
+      result.mfa=await state.verifyFactor(restore,clients[2])
+    }
     const verifiedMs=elapsed(start)
     for (const c of clients) check(!(await c.auth.signOut()).error)
+    if(mfa) {
+      step='closed-mfa-sessions'
+      await mfa.signedOut(restore.sql)
+      result.mfa.sessionsBeforeCopy=0
+      result.mfa.sessionsBeforeLogin=0
+      result.mfa.sessionsAfterLogout=0
+    }
     shell('verify')
     return {passed:true,target:'local-supabase',method:'cold physical volumes',startedAt,
       measuredAt:new Date().toISOString(),sourceStopped:true,distinctVolumes:true,
