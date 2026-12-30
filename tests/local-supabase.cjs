@@ -53,7 +53,7 @@ async function prepare({sql}) {
   console.log('PASS isolated Supabase schema and identity variant')
 }
 
-async function provision({sql,anonKey,serviceKey}) {
+async function provision({sql,anonKey,serviceKey},candidate=false) {
   const admin = createClient(url,serviceKey,options)
   const [baseline]=await sql`select count(*) as n from auth.users`
   assert(Number(baseline.n)===0,'Provisioning requires a clean fixture set')
@@ -63,7 +63,8 @@ async function provision({sql,anonKey,serviceKey}) {
     const password=randomBytes(30).toString('hex')
     const email='local-'+String(i+1).padStart(3,'0')+'@example.invalid'
     const {data:created,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,
-      user_metadata:{birth_date:'1990-01-01',full_name:'Demo'+String(i+1).padStart(3,'0')}})
+      user_metadata:{birth_date:'1990-01-01',full_name:candidate
+        ? 'Ensaio '+String.fromCharCode(65+Math.floor(i/26),65+i%26) : 'Demo'+String(i+1).padStart(3,'0')}})
     if(error) throw error
     // Password grant budget: 20 initial logins, then one per 2.1 s. This
     // leaves headroom under the 150 token grants/5 minutes per IP default.
@@ -75,7 +76,8 @@ async function provision({sql,anonKey,serviceKey}) {
       login=await client.auth.signInWithPassword({email,password})
     }
     if(login.error) throw login.error
-    const {user,access_token,refresh_token}=login.data.session
+    const {user,access_token,refresh_token}=candidate
+      ? await require('./gli-load-mfa.cjs').upgradeLogin(client,login.data.session) : login.data.session
     assert(user.id===created.user.id)
     const eligible=await client.rpc('confirm_demo_eligibility',{p_country:'MZ',p_accept_terms:true})
     if(eligible.error) throw eligible.error
@@ -92,6 +94,7 @@ async function main(mode) {
   try {
     if(mode==='prepare') return await prepare(ctx)
     if(mode==='provision') return await provision(ctx)
+    if(mode==='provision-candidate') return await provision(ctx,true)
     const info=JSON.parse(localRead('sessions.json'))
     assert(info.accounts.length===140)
     if(mode==='realtime' || mode==='full') {

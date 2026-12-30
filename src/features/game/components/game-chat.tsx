@@ -94,6 +94,9 @@ export const GameChat = memo(function GameChat({
 
     const renderInput = () => (
         <form onSubmit={onSendMessage} className="p-3 border-t border-white/10 bg-black/40" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+            <p className="mb-2 px-1 text-xs leading-4 text-gray-300">
+                Não reveles a tua mão nem combines jogadas. Se suspeitares de conluio, usa o apoio privado.
+            </p>
             <div className="relative flex items-center">
                 <input
                     type="text"

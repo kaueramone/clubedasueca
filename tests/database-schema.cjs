@@ -107,4 +107,15 @@ async function installCurrentMigrations(exec, { identity = false, through, after
   }
 }
 
-module.exports = { installGameSchema, installCurrentMigrations };
+// Baseline fixtures remain available for exact upgrade/rollback regression tests.
+const candidateNames = [
+  '20261230113500_player_limits',
+  '20261230113600_game_interruptions',
+  '20261230113700_fair_play_reports',
+  '20261230113800_identity_admission',
+  '20261230113900_expiry_audit',
+];
+async function installCandidateMigrations(exec) {
+  for (const name of candidateNames) await exec(migration(name));
+}
+module.exports = { installGameSchema, installCurrentMigrations, installCandidateMigrations, candidateNames };
