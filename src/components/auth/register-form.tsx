@@ -14,7 +14,7 @@ const initialState = {
     error: null as string | null,
 }
 
-export function RegisterForm() {
+export function RegisterForm({ refCode }: { refCode?: string }) {
     const { containerRef: turnstileRef, reset, token, error: securityError } = useTurnstile()
     const [state, formAction] = useActionState(async (previous: typeof initialState, formData: FormData) => {
         try { return await signup(previous, formData) } finally { reset() }
@@ -23,6 +23,7 @@ export function RegisterForm() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
     return (
         <form action={formAction} className="space-y-4">
+            {refCode && <input type="hidden" name="refCode" value={refCode} />}
             <div>
                 <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">Nome Completo</label>
                 <input

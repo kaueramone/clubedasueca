@@ -3,10 +3,12 @@ import Image from "next/image";
 
 export function GlobalHeader({
     isLoggedIn = false,
-    hideSignup = false
+    hideSignup = false,
+    signupHref = "/register"
 }: {
     isLoggedIn?: boolean;
     hideSignup?: boolean;
+    signupHref?: string;
 }) {
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -27,7 +29,7 @@ export function GlobalHeader({
                                 Entrar
                             </Link>
                             {!hideSignup && (
-                                <Link href="/register" className="hidden sm:inline-flex rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground focus-visible:outline focus-visible:outline-2">
+                                <Link href={signupHref} className="hidden sm:inline-flex rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground focus-visible:outline focus-visible:outline-2">
                                         Criar Conta
                                 </Link>
                             )}

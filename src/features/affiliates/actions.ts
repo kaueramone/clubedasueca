@@ -136,11 +136,11 @@ export async function createAffiliateLink(code: string) {
     }
 
     const cleanCode = code.toLowerCase().replace(/[^a-z0-9-_]/g, '')
-    if (cleanCode.length < 3) {
-        return { error: 'Código deve ter pelo menos 3 caracteres (letras, números, - e _)' }
+    if (cleanCode.length < 3 || cleanCode.length > 64) {
+        return { error: 'O código deve ter entre 3 e 64 caracteres (letras, números, - e _)' }
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://apostanasueca.pt'
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://clubedasueca.co.mz'
     const url = `${baseUrl}/?ref=${cleanCode}`
 
     const { data, error } = await supabase.from('affiliate_links').insert({

@@ -8,6 +8,7 @@ import { SuecaHand } from '@/components/sueca-hand'
 import { createClient } from '@/lib/supabase/server'
 import { institutional } from '@/lib/institutional'
 import { operationalPolicy } from '@/lib/operational-policy'
+import { registrationReferralCode } from '@/lib/registration-consent'
 
 const questions = [
     ['Preciso de uma conta para experimentar?', 'Pode jogar uma partida de demonstração com três jogadores automáticos, sem registo. Basta abrir o jogo no navegador do telemóvel ou do computador, com ligação à internet.'],
@@ -17,7 +18,7 @@ const questions = [
     ['Posso fazer uma pausa?', 'Sim. Na conta, em Participação responsável, pode bloquear a participação online por 1, 7, 30, 90 ou 365 dias. Não pode encurtar esse período. Continua a ter acesso à conta e ao apoio.'],
 ]
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ code?: string; error?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ code?: string; error?: string; ref?: string | string[] }> }) {
     const params = await searchParams
     // Supabase can fall back to Site URL for old/unlisted email redirects.
     if (params.code) redirect(`/auth/callback?${new URLSearchParams({ code: params.code })}`)
@@ -26,10 +27,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     const { data: { user } } = await supabase.auth.getUser()
     if (user) redirect('/dashboard')
     const { demoCreditsEnabled } = operationalPolicy(process.env.PLATFORM_MODE)
+    const refCode = registrationReferralCode(params.ref)
+    const signupHref = refCode ? `/register?ref=${refCode}` : '/register'
 
     return (
         <div className="min-h-screen bg-background font-sans [--font-serif:var(--font-playfair)]">
-            <GlobalHeader />
+            <GlobalHeader signupHref={signupHref} />
             <BetaNotice />
             <main>
                 <section aria-labelledby="welcome-title" className="overflow-hidden border-b border-border bg-[#0b211b] text-[#fff9e9]">
@@ -49,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                                     <CirclePlay aria-hidden size={21} /> Jogar sem conta
                                 </Link>
                                 {demoCreditsEnabled && (
-                                    <Link href="/register" className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl border border-white/40 px-5 font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
+                                    <Link href={signupHref} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl border border-white/40 px-5 font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto">
                                         Criar conta grátis <ArrowRight aria-hidden size={18} />
                                     </Link>
                                 )}
@@ -122,7 +125,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 {demoCreditsEnabled && (
                     <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
                         <h2 className="font-serif text-3xl font-bold">Quer jogar com outras pessoas?</h2>
-                        <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-accent px-6 font-bold text-accent-foreground hover:bg-[#eaca73]">
+                        <Link href={signupHref} className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-accent px-6 font-bold text-accent-foreground hover:bg-[#eaca73]">
                             Criar conta grátis <ArrowRight aria-hidden size={18} />
                         </Link>
                     </section>

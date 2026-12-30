@@ -101,9 +101,11 @@ export default function AffiliateDashboardPage() {
                 </h3>
                 <form onSubmit={handleCreateLink} className="flex gap-2">
                     <div className="flex items-center flex-1 rounded-xl border border-gray-300 overflow-hidden">
-                        <span className="bg-gray-100 px-3 py-2 text-sm text-gray-500">apostanasueca.pt/?ref=</span>
+                        <span className="bg-gray-100 px-3 py-2 text-sm text-gray-500">/?ref=</span>
                         <input
                             value={newLinkCode}
+                            aria-label="Código de afiliado"
+                            maxLength={64}
                             onChange={(e) => setNewLinkCode(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''))}
                             placeholder="meucodigo"
                             className="flex-1 px-3 py-2 text-sm focus:outline-none"

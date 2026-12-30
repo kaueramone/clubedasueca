@@ -6,7 +6,8 @@ async function main(){
     for(const state of ['PRODUCTION','production','paused','unexpected']) assert.equal(operationalPolicy(state).demoCreditsEnabled,false);
     assert.equal(operationalPolicy('beta').demoCreditsEnabled,true);
     const {isAllowedHost}=load('src/lib/allowed-host.ts');
-    for(const host of ['clubedasueca.co.mz','www.clubedasueca.co.mz','localhost:3000']) assert.ok(isAllowedHost(host));
+    for(const host of ['clubedasueca.co.mz','www.clubedasueca.co.mz','clubedasueca.vercel.app','localhost:3000']) assert.ok(isAllowedHost(host));
+    assert.equal(isAllowedHost('clubedasueca.vercel.app.example'),false);
     for(const host of ['clubedasueca.co.mz.evil.example','evilclubedasueca.pt','other.vercel.app','clubedasueca.pt@evil.example','clubedasueca.pt/path','localhost.evil.example']) assert.equal(isAllowedHost(host),false);
     assert.ok(isAllowedHost('preview-123.vercel.app',['preview-123.vercel.app']));
     const {disabledPaymentProvider}=load('src/features/payments/contract.ts');

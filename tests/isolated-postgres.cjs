@@ -30,7 +30,7 @@ async function availablePort() {
   return port;
 }
 
-async function withIsolatedPostgres(run, { max = 16, allowColdCopy = false, through } = {}) {
+async function withIsolatedPostgres(run, { max = 16, allowColdCopy = false, through, identity = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 80) throw new RangeError('max must be 1..80');
   const port = await availablePort();
   const user = 'postgres';
@@ -59,7 +59,7 @@ async function withIsolatedPostgres(run, { max = 16, allowColdCopy = false, thro
     try {
       const exec = source => setup.unsafe(source).simple();
       await installGameSchema(exec);
-      await installCurrentMigrations(exec, { through });
+      await installCurrentMigrations(exec, { through, identity });
     } finally {
       setup.release();
     }

@@ -4,12 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { recoveryOrigin, passwordValidation, validRecoveryToken } from '@/features/auth/recovery'
-import { acceptsRegistrationTerms, REGISTRATION_TERMS_VERSION } from '@/lib/registration-consent'
-
-
+import { acceptsRegistrationTerms, registrationReferralCode, REGISTRATION_TERMS_VERSION } from '@/lib/registration-consent'
 import { createClient } from '@/lib/supabase/server'
-
-import { registerReferral } from '@/features/affiliates/actions'
 
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY
@@ -109,6 +105,8 @@ export async function signup(prevState: unknown, formData: FormData) {
         return { error: 'As passwords não coincidem. Tente novamente.' }
     }
 
+    // The session may not exist until the email is confirmed. Attribution also needs the participation declaration.
+    const refCode = registrationReferralCode(formData.get('refCode'))
     const { error, data: signupData } = await supabase.auth.signUp({
         email,
         password,
@@ -118,6 +116,7 @@ export async function signup(prevState: unknown, formData: FormData) {
                 full_name: fullName,
                 birth_date: birthDate,
                 nationality: nationality,
+                ...(refCode && { registration_ref_code: refCode }),
                 registration_terms_version: REGISTRATION_TERMS_VERSION,
                 registration_terms_accepted_at: new Date().toISOString()
             },
@@ -129,11 +128,6 @@ export async function signup(prevState: unknown, formData: FormData) {
     }
 
     // Initial test credit is issued once by the database on email activation.
-    // Referral registration is awaited when a session exists; email confirmation may precede it.
-    const refCode = formData.get('refCode') as string
-    if (signupData.session && signupData.user && refCode) {
-        await registerReferral(signupData.user.id, refCode)
-    }
     if (!signupData.session) redirect('/login?message=Confirma o teu email para ativar a conta de teste')
 
     revalidatePath('/', 'layout')

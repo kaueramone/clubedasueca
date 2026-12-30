@@ -325,9 +325,9 @@ async function main() {
     assert.match(await home(), /Participação por verificar/)
 
     const landing = load('src/app/page.tsx', {
-        ...shared, '@/lib/institutional': load('src/lib/institutional.ts'),
+        ...shared, '@/lib/institutional': load('src/lib/institutional.ts'), '@/lib/registration-consent': registered,
         '@/components/beta-notice': load('src/components/beta-notice.tsx'),
-        '@/components/layout/global-header': { GlobalHeader: () => null },
+        '@/components/layout/global-header': load('src/components/layout/global-header.tsx', { 'next/image': { default: () => null } }),
         '@/components/layout/global-footer': { GlobalFooter: () => null },
     }).default
     const request = params => landing({ searchParams: Promise.resolve(params) })
@@ -340,6 +340,21 @@ async function main() {
     assert.match(lp, /licença ainda não foi concedida/)
     assert.match(lp, /18 anos/)
     assert.match(lp, /href="\/p\/jogo-responsavel"/)
+    const referred = renderToStaticMarkup(await request({ ref: 'Fi-X_1' }))
+    assert.equal(referred.match(/href="\/register\?ref=fi-x_1"/g)?.length, 3)
+    assert.doesNotMatch(renderToStaticMarkup(await request({ ref: ['one', 'two'] })), /register\?ref=/)
+    const registration = load('src/app/register/page.tsx', {
+        'next/image': { default: () => null }, '@/lib/registration-consent': registered,
+        '@/components/auth/register-form': load('src/components/auth/register-form.tsx', {
+            '@/lib/registration-consent': registered, '@/app/auth/actions': {},
+            './use-turnstile': { useTurnstile: () => ({ token: '' }) },
+            '@/components/submit-button': { SubmitButton: () => null },
+            react: { ...require('react'), useActionState: () => [{}, undefined] },
+        }),
+    }).default
+    const signup = async ref => renderToStaticMarkup(await registration({ searchParams: Promise.resolve({ ref }) }))
+    assert.match(await signup('Fi-X_1'), /name="refCode" value="fi-x_1"/)
+    assert.doesNotMatch(await signup('xyz&next=/admin'), /name="refCode"/)
 
     const admin = load('src/app/admin/page.tsx', { ...shared,
         './actions': { getAdminStats: async () => stats },
