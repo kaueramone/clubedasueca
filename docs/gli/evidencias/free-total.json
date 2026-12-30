@@ -1,0 +1,112 @@
+{
+  "authMs": 292130,
+  "measuredAt": "2026-12-29T17:31:52.374Z",
+  "target": "isolated-local-supabase",
+  "accounts": 140,
+  "tables": 25,
+  "waiting": 20,
+  "seekers": 20,
+  "peakSockets": 140,
+  "openedSockets": 141,
+  "subscriptions": 665,
+  "reconnectMs": 530.52,
+  "liveMs": 173444.6,
+  "profileEvents": 294,
+  "profileRetries": 0,
+  "tableEvents": 4000,
+  "verifiedViews": 4104,
+  "onlineMoves": 1000,
+  "onlineFinished": 25,
+  "walletEvents": 170,
+  "privateEvents": 0,
+  "channelJoins": {
+    "total": 665,
+    "peakPerSecond": 24
+  },
+  "postgresChanges": {
+    "total": 4464,
+    "peakPerSecond": 48
+  },
+  "incomingFramesIncludingControl": {
+    "total": 6596,
+    "peakPerSecond": 58
+  },
+  "combinedWebSocketMessagesIncludingControl": {
+    "total": 8063,
+    "peakPerSecond": 80
+  },
+  "initialCredits": "14000.00",
+  "finalCredits": "14000.00",
+  "httpMs": {
+    "dashboard_heartbeat": {
+      "n": 294,
+      "p50": 11.22,
+      "p95": 30.61,
+      "p99": 71.79,
+      "max": 72.45
+    },
+    "process_create_game": {
+      "n": 45,
+      "p50": 13.48,
+      "p95": 23.21,
+      "p99": 23.58,
+      "max": 23.58
+    },
+    "process_join_game": {
+      "n": 75,
+      "p50": 14.15,
+      "p95": 17.39,
+      "p99": 17.74,
+      "max": 17.74
+    },
+    "get_table_state": {
+      "n": 4104,
+      "p50": 12.75,
+      "p95": 20.96,
+      "p99": 31.23,
+      "max": 85.13
+    },
+    "list_waiting_games": {
+      "n": 820,
+      "p50": 7.38,
+      "p95": 11.52,
+      "p99": 14.05,
+      "max": 20.15
+    },
+    "process_play_card": {
+      "n": 1000,
+      "p50": 10.76,
+      "p95": 20.51,
+      "p99": 51.69,
+      "max": 535.04
+    }
+  },
+  "ackToAllNotificationsMs": {
+    "n": 1000,
+    "p50": 95.61,
+    "p95": 160.73,
+    "p99": 214.26,
+    "max": 603.72
+  },
+  "ackToFourViewsMs": {
+    "n": 1000,
+    "p50": 123.27,
+    "p95": 189.91,
+    "p99": 260.85,
+    "max": 668.59
+  },
+  "playToFourViewsMs": {
+    "n": 1000,
+    "p50": 135.97,
+    "p95": 205.03,
+    "p99": 345.76,
+    "max": 740.88
+  },
+  "cleanup": {
+    "automaticMoves": 0,
+    "cancelled": 20,
+    "finished": 25,
+    "moves": 1000,
+    "receipts": 100
+  }
+}

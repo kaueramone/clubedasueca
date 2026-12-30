@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
+import type { Bonus, BonusStatus, PromoCode, UserBonus, UserVip, VipLevel } from './types'
 
 // ============================================
 // USER-FACING ACTIONS
@@ -24,6 +25,7 @@ export async function getUserBonuses() {
         `)
         .eq('user_id', user.id)
         .order('activated_at', { ascending: false })
+        .overrideTypes<UserBonus[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { bonuses: data }
@@ -70,12 +72,13 @@ export async function getVipStatus() {
             level:vip_levels(*)
         `)
         .eq('user_id', user.id)
-        .single()
+        .single<UserVip>()
 
     const { data: levels } = await supabase
         .from('vip_levels')
         .select('*')
         .order('sort_order', { ascending: true })
+        .overrideTypes<VipLevel[], { merge: false }>()
 
     return { vip, levels }
 }
@@ -96,119 +99,24 @@ export async function getAvailableBonuses() {
     return { bonuses: data }
 }
 
-// ============================================
-// INTEGRATION HELPERS (chamados por outros modules)
-// ============================================
-
-/**
- * Aplicar bónus de boas-vindas no registo (chamado pelo signup)
- */
-export async function applyWelcomeBonus(userId: string) {
-    const supabase = await createClient()
-
-    // Find active welcome bonus
-    const { data: welcomeBonus } = await supabase
-        .from('bonuses')
-        .select('id')
-        .eq('type', 'welcome')
-        .eq('status', 'active')
-        .limit(1)
-        .single()
-
-    if (!welcomeBonus) return // No welcome bonus configured
-
-    const { error } = await supabase.rpc('apply_bonus', {
-        p_user_id: userId,
-        p_bonus_id: welcomeBonus.id,
-        p_deposit_amount: 0,
-    })
-
-    if (error) {
-        console.error('[WELCOME_BONUS]', error)
-    }
-}
-
-/**
- * Verificar e aplicar bónus de depósito (chamado após deposit)
- */
-export async function checkDepositBonuses(userId: string, depositAmount: number) {
-    const supabase = await createClient()
-
-    // Find matching deposit bonuses
-    const { data: bonuses } = await supabase
-        .from('bonuses')
-        .select('id, type, min_deposit')
-        .in('type', ['deposit_match', 'reload'])
-        .eq('status', 'active')
-        .or(`min_deposit.is.null,min_deposit.lte.${depositAmount}`)
-
-    if (!bonuses || bonuses.length === 0) return
-
-    for (const bonus of bonuses) {
-        const { error } = await supabase.rpc('apply_bonus', {
-            p_user_id: userId,
-            p_bonus_id: bonus.id,
-            p_deposit_amount: depositAmount,
-        })
-
-        if (error) {
-            // May fail if user already has it — that's ok
-            console.error('[DEPOSIT_BONUS]', error.message)
-        }
-    }
-}
-
-/**
- * Atualizar wagered e VIP points após uma aposta (chamado pelo playCard/game end)
- */
-export async function processWagerForBonuses(userId: string, wagerAmount: number) {
-    const supabase = await createClient()
-
-    // Update bonus rollover progress
-    await supabase.rpc('update_bonus_wagered', {
-        p_user_id: userId,
-        p_amount: wagerAmount,
-    })
-
-    // Add VIP points (1 point per 1MT wagered)
-    const points = Math.floor(wagerAmount)
-    if (points > 0) {
-        await supabase.rpc('add_vip_points', {
-            p_user_id: userId,
-            p_points: points,
-        })
-    }
-}
-
 /**
  * Verificar se utilizador tem free play ativo
  */
 export async function hasActiveFreePlay(userId: string): Promise<boolean> {
     const supabase = await createClient()
 
-    const { data } = await supabase
+    // Apply the relationship filter before limiting the result. A player may
+    // have several active bonuses and only one of them may grant free play.
+    const { data, error } = await supabase
         .from('user_bonuses')
-        .select('id')
+        .select('id, bonus:bonuses!inner(type)')
         .eq('user_id', userId)
         .eq('status', 'active')
+        .eq('bonus.type', 'free_play')
         .limit(1)
-        .single()
+        .maybeSingle()
 
-    // Also check if the linked bonus is of type free_play
-    if (!data) return false
-
-    const { data: userBonus } = await supabase
-        .from('user_bonuses')
-        .select(`
-            id,
-            bonus:bonuses(type)
-        `)
-        .eq('user_id', userId)
-        .eq('status', 'active')
-        .limit(1)
-        .single()
-
-    return (userBonus?.bonus as any)?.type === 'free_play'
+    return !error && Boolean(data)
 }
 
 // ============================================
@@ -248,7 +156,7 @@ export async function createBonus(formData: FormData) {
         action: 'create_bonus',
         entityType: 'bonus',
         entityId: data.id,
-        details: bonusData as any,
+        details: bonusData,
     })
 
     revalidatePath('/admin/bonuses')
@@ -258,14 +166,16 @@ export async function createBonus(formData: FormData) {
 /**
  * Atualizar bónus (admin)
  */
-export async function updateBonus(bonusId: string, updates: Record<string, any>) {
+export async function updateBonus(bonusId: string, updates: { status: BonusStatus }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
+    if (!['active', 'paused'].includes(updates?.status)) return { error: 'Estado de bónus inválido' }
+    const { status } = updates
     const { error } = await supabase
         .from('bonuses')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ status, updated_at: new Date().toISOString() })
         .eq('id', bonusId)
 
     if (error) return { error: error.message }
@@ -275,7 +185,7 @@ export async function updateBonus(bonusId: string, updates: Record<string, any>)
         action: 'update_bonus',
         entityType: 'bonus',
         entityId: bonusId,
-        details: updates,
+        details: { status },
     })
 
     revalidatePath('/admin/bonuses')
@@ -292,6 +202,7 @@ export async function getAllBonuses() {
         .from('bonuses')
         .select('*')
         .order('created_at', { ascending: false })
+        .overrideTypes<Bonus[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { bonuses: data }
@@ -346,6 +257,7 @@ export async function getAllPromoCodes() {
             bonus:bonuses(name, type)
         `)
         .order('created_at', { ascending: false })
+        .overrideTypes<PromoCode[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { promoCodes: data }
@@ -359,10 +271,9 @@ export async function adminApplyBonus(userId: string, bonusId: string) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
-    const { data, error } = await supabase.rpc('apply_bonus', {
+    const { data, error } = await supabase.rpc('admin_apply_bonus', {
         p_user_id: userId,
         p_bonus_id: bonusId,
-        p_deposit_amount: 0,
     })
 
     if (error) return { error: error.message }

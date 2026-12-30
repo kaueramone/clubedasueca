@@ -39,7 +39,7 @@ export interface UserBonus {
     expires_at?: string
     completed_at?: string
     // Joined
-    bonus?: Bonus
+    bonus?: Pick<Bonus, 'name' | 'type' | 'description'> | null
 }
 
 export interface VipLevel {
@@ -62,7 +62,7 @@ export interface UserVip {
     lifetime_points: number
     updated_at: string
     // Joined
-    level?: VipLevel
+    level?: VipLevel | null
 }
 
 export interface PromoCode {
@@ -76,5 +76,5 @@ export interface PromoCode {
     is_active: boolean
     created_at: string
     // Joined
-    bonus?: Bonus
+    bonus?: Pick<Bonus, 'name' | 'type'> | null
 }

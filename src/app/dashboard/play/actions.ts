@@ -3,8 +3,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { assertBetaMode } from '@/lib/platform-mode'
 
-export async function createGame(prevState: any, formData: FormData) {
+export async function createGame(prevState: { error: string | null }, formData: FormData) {
+    try { assertBetaMode() } catch { return { error: 'Novas mesas temporariamente indisponíveis.' } }
     const supabase = await createClient()
     const stake = parseFloat(formData.get('stake') as string)
 
@@ -39,6 +41,7 @@ export async function createGame(prevState: any, formData: FormData) {
 }
 
 export async function joinGame(gameId: string, formData?: FormData) {
+    try { assertBetaMode() } catch { return { error: 'Novas participações temporariamente indisponíveis.' } }
     if (!gameId || gameId === 'undefined') {
         return { error: 'ID da mesa inválido.' }
     }
@@ -49,7 +52,7 @@ export async function joinGame(gameId: string, formData?: FormData) {
     const preferredTeam = formData?.get('team') as string || null
 
     // Atomic join game via RPC
-    const { data, error } = await supabase.rpc('process_join_game', {
+    const { error } = await supabase.rpc('process_join_game', {
         p_user_id: user.id,
         p_game_id: gameId,
         p_preferred_team: preferredTeam

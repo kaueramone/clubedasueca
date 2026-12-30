@@ -1,0 +1,111 @@
+{
+  "measuredAt": "2026-12-29T17:53:26.132Z",
+  "target": "isolated-local-postgresql",
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "scope": "SQL RPCs, simulated HTTP delays and lost replies after commit, no real HTTP or WebSockets",
+  "elapsedMs": 26043,
+  "seed": 1206,
+  "lostRepliesAfterCommit": 6,
+  "chat": {
+    "sameKeyRetries": 2,
+    "sameKeyRows": 1,
+    "confirmedByParticipants": 4,
+    "changedTextSameKeyReturnsOriginal": true,
+    "sameTextWithFreshKeyRows": 2,
+    "duplicateAfterKeyLoss": true
+  },
+  "cards": {
+    "immediateRetry": "Não é a sua vez",
+    "winnerRetryOnNextLead": "Carta não está na sua mão",
+    "identicalRecoveredViews": 4,
+    "acceptedOfTwoConcurrentRequests": 1,
+    "afterSettlementRetry": "Jogo não está ativo"
+  },
+  "ledger": {
+    "status": "finished",
+    "points": 120,
+    "moves": 40,
+    "unique_cards": 40,
+    "unplayed": 0,
+    "settlements": 1,
+    "debits": 4,
+    "reconciled_receipts": 4,
+    "credits": "400.00"
+  },
+  "network": {
+    "model": "scheduled added delay only, excluding server, timers and FIFO waits",
+    "tailProbabilityPerLeg": 0.01,
+    "profiles": {
+      "4G": {
+        "players": 3,
+        "tails": 1,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 71,
+          "min": 55,
+          "p50": 76,
+          "p95": 102,
+          "p99": 105,
+          "max": 105
+        },
+        "httpDownMs": {
+          "n": 71,
+          "min": 55,
+          "p50": 82,
+          "p95": 102,
+          "p99": 189,
+          "max": 189
+        },
+        "httpRttMs": {
+          "n": 71,
+          "min": 120,
+          "p50": 159,
+          "p95": 187,
+          "p99": 286,
+          "max": 286
+        },
+        "wsUpMs": {
+          "n": 0
+        },
+        "wsDownMs": {
+          "n": 0
+        }
+      },
+      "3G": {
+        "players": 1,
+        "tails": 0,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 32,
+          "min": 155,
+          "p50": 214,
+          "p95": 251,
+          "p99": 253,
+          "max": 253
+        },
+        "httpDownMs": {
+          "n": 32,
+          "min": 157,
+          "p50": 209,
+          "p95": 260,
+          "p99": 260,
+          "max": 260
+        },
+        "httpRttMs": {
+          "n": 32,
+          "min": 330,
+          "p50": 414,
+          "p95": 485,
+          "p99": 493,
+          "max": 493
+        },
+        "wsUpMs": {
+          "n": 0
+        },
+        "wsDownMs": {
+          "n": 0
+        }
+      }
+    }
+  }
+}

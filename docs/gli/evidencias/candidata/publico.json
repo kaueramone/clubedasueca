@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-12-29T23:07:04.084Z",
+  "target": "local-next-public",
+  "environment": "temporary build, system fonts, anonymous placeholder, loopback only",
+  "browser": "147.0.7727.15",
+  "build": {
+    "files": 290,
+    "bytes": 6135646,
+    "sha256": "b3ca8ed5fa45519f5fa330e1c10e307bb8c392e7070e8dacc3d2792b62835257",
+    "scope": "temporary Next BUILD_ID, server, static"
+  },
+  "viewports": [
+    {
+      "width": 360,
+      "height": 800
+    },
+    {
+      "width": 1366,
+      "height": 768
+    }
+  ],
+  "paths": [
+    "/",
+    "/p/kyc",
+    "/p/deposito-saque",
+    "/p/regulamento",
+    "/p/termos",
+    "/p/jogo-responsavel"
+  ],
+  "checked": 12,
+  "errors": 0,
+  "blockedOutsideOrigin": 0
+}

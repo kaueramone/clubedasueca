@@ -4,26 +4,32 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "./nav-items";
 import { cn } from "@/lib/utils";
-import { ShieldAlert } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import Image from 'next/image'
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { BottomNav } from './bottom-nav'
 
-export function Sidebar({ userEmail, pendingCount = 0, userId, initialChatUnread = 0 }: {
-    userEmail?: string
-    pendingCount?: number
-    userId?: string
-    initialChatUnread?: number
+export function DashboardNavigation({ isAdmin, friendPending, userId, initialChatUnread }: {
+    isAdmin: boolean
+    friendPending: number
+    userId: string
+    initialChatUnread: number
 }) {
     const pathname = usePathname();
     const [chatUnread, setChatUnread] = useState(initialChatUnread)
 
-    useEffect(() => {
+    const [previousPath, setPreviousPath] = useState(pathname)
+    if (previousPath !== pathname) {
+        setPreviousPath(pathname)
         if (pathname === '/dashboard/chat') setChatUnread(0)
-    }, [pathname])
+    }
+
+    const onMessage = useEffectEvent(() => {
+        if (pathname !== '/dashboard/chat') setChatUnread(prev => prev + 1)
+    })
 
     useEffect(() => {
-        if (!userId) return
         const supabase = createClient()
         const channel = supabase
             .channel(`sidebar-chat-badge-${userId}`)
@@ -32,25 +38,20 @@ export function Sidebar({ userEmail, pendingCount = 0, userId, initialChatUnread
                 schema: 'public',
                 table: 'chat_messages',
                 filter: `receiver_id=eq.${userId}`,
-            }, () => {
-                if (pathname !== '/dashboard/chat') {
-                    setChatUnread(prev => prev + 1)
-                }
-            })
+            }, () => onMessage())
             .subscribe()
         return () => { supabase.removeChannel(channel) }
-    }, [userId, pathname])
+    }, [userId])
 
-    const friendPending = Math.max(0, pendingCount - initialChatUnread)
-
-    return (
-        <div className="hidden h-full w-64 flex-col border-r border-[#123F33] bg-[#0B1F1A] md:flex">
+    return <>
+        <BottomNav pathname={pathname} chatBadgeCount={chatUnread + friendPending} />
+        <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-[#123F33] bg-[#0B1F1A] md:flex">
             <div className="flex h-16 items-center justify-center px-6 border-b border-[#123F33] shrink-0">
                 <Link href="/dashboard" className="relative w-full h-8">
-                    <Image src="/images/clubedasueca-fundoescuro-ext.png" alt="Clube da Sueca" fill className="object-contain" priority />
+                    <Image src="/images/clubedasueca-fundoescuro-ext.png" alt="Clube da Sueca" fill sizes="208px" className="object-contain" />
                 </Link>
             </div>
-            <nav className="flex-1 space-y-1 px-3 py-4">
+            <nav aria-label="Painel do jogador" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
                     const badgeCount = item.name === "Chat" ? (chatUnread + friendPending) : 0
@@ -58,6 +59,7 @@ export function Sidebar({ userEmail, pendingCount = 0, userId, initialChatUnread
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={isActive ? 'page' : undefined}
                             className={cn(
                                 "group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                                 isActive
@@ -76,16 +78,17 @@ export function Sidebar({ userEmail, pendingCount = 0, userId, initialChatUnread
                     );
                 })}
 
-                {userEmail === 'kaueramone@live.com' && (
+                <Link href="/dashboard/responsible" className="block rounded-xl px-3 py-2.5 text-sm text-white hover:bg-white/10">Participação responsável</Link>
+                {isAdmin && (
                     <Link
                         href="/admin"
-                        className="group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all text-white/70 hover:bg-danger/20 hover:text-white mt-4 border border-dashed border-danger/40"
+                        className="mt-4 flex items-center rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white"
                     >
-                        <ShieldAlert className="mr-3 h-5 w-5 flex-shrink-0 text-danger" />
-                        Admin Access
+                        <ShieldCheck className="mr-3 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                        Administração
                     </Link>
                 )}
             </nav>
-        </div>
-    );
+        </aside>
+    </>
 }

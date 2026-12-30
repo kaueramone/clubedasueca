@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-12-29T22:09:48.703Z",
+  "target": "local-supabase",
+  "mode": "cold",
+  "observers": 1,
+  "markerAttempts": 0,
+  "openingEvents": [],
+  "distinctOpeningCommits": 0,
+  "gameEvents": 40,
+  "delivery": {
+    "matched": 40,
+    "missing": 0,
+    "duplicate": 0,
+    "opening": 0,
+    "returning": 0,
+    "unknown": 0
+  },
+  "debits": 4,
+  "receipts": 4,
+  "settlements": 1,
+  "moves": 40,
+  "privateHandsChecked": 4,
+  "replay": {
+    "actualRefreshes": 40,
+    "syntheticRepeatsSuppressed": 39,
+    "terminalRechecks": 1
+  },
+  "withoutMarker": true,
+  "openingByRead": true,
+  "reads": 2,
+  "readFailures": 0,
+  "fromJoinToReadyMs": 1020
+}

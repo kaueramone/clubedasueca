@@ -1,0 +1,104 @@
+{
+  "measuredAt": "2026-12-29T23:01:06.425Z",
+  "elapsedMs": 22852,
+  "target": "disposable-native-postgresql",
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "baseline": "20261229204000_single_game_start",
+  "applied": [
+    {
+      "name": "20261229220300_validate_deck",
+      "sha256": "b38ab8245fd6529d7ff811e334c21f39677a51189e7c41b9e0bcdc75ccf1c476"
+    },
+    {
+      "name": "20261229220500_offer_expiry",
+      "sha256": "7747e7effc8f3964de8fe5e9b414625d980ce6427a7806066ab1fa10c823c662"
+    },
+    {
+      "name": "20261229221500_support_reassignment",
+      "sha256": "1d763d32d6b9c57c8776346c45e42f59fa405dc5a76972cf4f0e3d6788b25d82"
+    },
+    {
+      "name": "20261229222000_serialize_beta_pause",
+      "sha256": "de3515869dd0552ffd0b1d3f31b853438773808b5dca1199ab84aeb3c496ec3f"
+    },
+    {
+      "name": "20261229222200_support_resolution",
+      "sha256": "0e582e8b0c11e6df3a6b0f3783e7501b4593fd4553b3485ff97b1a4fce8eba87"
+    },
+    {
+      "name": "20261229231000_waiting_pause",
+      "sha256": "b5ef6e27cbc7a4b4055a93888a0537e376dcb901be57f8901409e3b84102e55c"
+    }
+  ],
+  "parity": {
+    "cleanMatch": true,
+    "sha256": "a6e63fe653ed0e4f73670e82699dd95c7119416a86ce612171f15f91222c7a73",
+    "compared": {
+      "routines": 97,
+      "namespaces": 3,
+      "grants": 12,
+      "relations": 47,
+      "columns": 346,
+      "constraints": 141,
+      "triggers": 9,
+      "indexes": 121,
+      "policies": 70
+    },
+    "legacyRoutineIdentitiesAndContracts": 91,
+    "addedSchemaUsage": "dashboard_internal for service_role",
+    "changedDefinitions": [
+      "dashboard_internal.random_table(uuid, boolean)",
+      "private.require_beta()",
+      "public.append_support_message(uuid, text)",
+      "public.deal_cards_for_game(uuid)",
+      "public.process_expired_turns(timestamp with time zone, timestamp with time zone, uuid)",
+      "public.self_exclude_demo(integer)",
+      "public.set_support_ticket_status(uuid, text)"
+    ],
+    "additions": [
+      "dashboard_internal.create_game_support_ticket(uuid, text, text)",
+      "dashboard_internal.expire_table_offers()",
+      "private.check_waiting_pause()",
+      "private.lock_support_ticket(uuid, boolean)",
+      "private.require_game_reply()",
+      "public.create_game_support_ticket(uuid, text, text)"
+    ]
+  },
+  "preserved": {
+    "tables": 47,
+    "rows": 324,
+    "accounts": 17,
+    "finished": 1,
+    "playing": 1,
+    "movesInProgress": 7,
+    "waiting": 2,
+    "priorReceipts": 4,
+    "priorAuditEvents": 51
+  },
+  "postUpgrade": {
+    "oldPauseBlockedFinalSeat": true,
+    "hostPauseRefundedAll": true,
+    "decisions": {
+      "total": 2,
+      "legacy": 1,
+      "current": 1
+    },
+    "retriedAcceptanceSingleDebit": true,
+    "watchdogInvoked": true,
+    "linkedResolutionRequiredReply": true,
+    "generalTicketReopenedAndResolved": true,
+    "aal1Denied": true,
+    "originalReceiptsUnchanged": true
+  },
+  "ledger": {
+    "completed": 3,
+    "open": 0,
+    "moves": 120,
+    "settlements": 3,
+    "receipts": 12,
+    "debits": 15,
+    "waiting_refunds": 3,
+    "mismatches": 0,
+    "credits": "1700.00"
+  }
+}

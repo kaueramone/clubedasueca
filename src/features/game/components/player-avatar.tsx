@@ -1,9 +1,10 @@
 import { memo } from 'react'
 import Image from 'next/image'
 import { UserPlus } from 'lucide-react'
+import type { TablePlayer } from '../table-state'
 
 interface PlayerAvatarProps {
-    player: any
+    player: Pick<TablePlayer, 'profiles'> | undefined
     gameStatus: string
     borderColorClass: string
     onInvite?: () => void
@@ -11,9 +12,9 @@ interface PlayerAvatarProps {
 
 export const PlayerAvatar = memo(function PlayerAvatar({ player, gameStatus, borderColorClass, onInvite }: PlayerAvatarProps) {
     return (
-        <div className={`h-12 w-12 rounded-full border-2 ${borderColorClass} bg-black/20 overflow-hidden shadow-lg relative`}>
+        <div className={`h-12 w-12 rounded-full border-2 ${borderColorClass} bg-black/20 overflow-hidden shadow-lg relative`} style={gameStatus === 'waiting' && onInvite ? { width: 44, height: 44 } : undefined}>
             {player?.profiles?.avatar_url ? (
-                <Image src={player.profiles.avatar_url} alt={player.profiles.username || 'Jogador'} fill className="object-cover" />
+                <Image src={player.profiles.avatar_url} alt={player.profiles.username || 'Jogador'} fill sizes="64px" className="object-cover" />
             ) : player?.profiles?.username ? (
                 <div className="w-full h-full bg-primary flex items-center justify-center font-bold text-white text-lg">
                     {player.profiles.username.charAt(0).toUpperCase()}

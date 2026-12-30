@@ -1,0 +1,28 @@
+{
+  "measuredAt": "2026-12-29T22:13:01.903Z",
+  "target": "isolated-local-postgresql",
+  "elapsedMs": 300297,
+  "acceptedTurn": {
+    "waitConfirmedBeforeExpiryMs": 29937,
+    "releaseBeforeExpiryMs": 28631,
+    "nextTurnRemainingMs": 29997,
+    "ordered": true
+  },
+  "lateTurn": {
+    "waitConfirmedBeforeExpiryMs": 2166,
+    "releaseBeforeExpiryMs": -185,
+    "refused": true,
+    "automaticMoves": 1,
+    "workers": 2
+  },
+  "invitation": {
+    "waitConfirmedBeforeExpiryMs": 2165,
+    "releaseBeforeExpiryMs": -190,
+    "state": "expired",
+    "retry": "expired",
+    "balance": 100,
+    "debits": 0,
+    "seats": 0,
+    "decisions": 1
+  }
+}

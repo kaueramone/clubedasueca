@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-30T00:27:30.476Z",
+  "target": "isolated-local-supabase",
+  "browser": "Chromium 147.0.7727.15",
+  "next": "16.5.3",
+  "setup": "Temporary Next production build. System fonts and in-memory local anonymous key. Synthetic sessions via SSR cookies.",
+  "contexts": 4,
+  "screens": [
+    {
+      "width": 360,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 430,
+      "height": 932
+    },
+    {
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "stakeTestCredits": 50,
+  "tableCount": 1,
+  "build": {
+    "files": 290,
+    "bytes": 6141555,
+    "sha256": "fb06ce5f3e5211712d191d057cce58f78cc9e0c3c3d204bdb852aedfaa77972d",
+    "scope": "temporary Next BUILD_ID, server, static"
+  },
+  "initialDistinctCards": 40,
+  "privateSnapshotsChecked": 180,
+  "networkEmulation": {
+    "method": "Chromium CDP",
+    "latencyMs": 140,
+    "downloadBytesPerSecond": 375000,
+    "uploadBytesPerSecond": 100000,
+    "touch": true,
+    "physicalDevice": false
+  },
+  "offlineRecovery": {
+    "afterMove": 3,
+    "elapsedMs": 381,
+    "unchangedHand": true
+  },
+  "interruptions": {
+    "deal": {
+      "recoveryMs": 848,
+      "waitingActionsBlocked": true
+    },
+    "settlement": {
+      "recoveryMs": 812,
+      "fromMissingResult": true
+    }
+  },
+  "timer": {
+    "samples": 40,
+    "initialServerMinusRunnerMs": 1,
+    "maxAbsoluteErrorSeconds": 1
+  },
+  "completedTricksCheckedPerScreen": 10,
+  "identicalOrderedReplayCardsPerScreen": 40,
+  "scoreTotal": 120,
+  "manualMoves": 40,
+  "receipts": 4,
+  "tableChat": {
+    "messages": 3,
+    "authors": 3,
+    "viewsBeforeOffline": 4,
+    "viewsDuringOffline": 3,
+    "recoveredViewsBeforeReply": 4,
+    "viewsAfterReply": 4,
+    "orderedWithoutDuplicates": true
+  },
+  "uncaughtPageErrors": 0
+}

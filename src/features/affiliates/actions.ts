@@ -1,8 +1,10 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
+import type { Affiliate, AffiliateCommission, AffiliateLink, AffiliateReferral } from './types'
 
 // ============================================
 // AFFILIATE USER ACTIONS
@@ -52,12 +54,13 @@ export async function getAffiliateStatus() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
-    const { data: affiliate } = await supabase
+    const { data: affiliate, error } = await supabase
         .from('affiliates')
         .select('*')
         .eq('user_id', user.id)
-        .single()
+        .maybeSingle<Affiliate>()
 
+    if (error) return { error: 'Não foi possível consultar a candidatura.' }
     if (!affiliate) return { affiliate: null }
 
     // Get links
@@ -66,16 +69,23 @@ export async function getAffiliateStatus() {
         .select('*')
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
+        .overrideTypes<AffiliateLink[], { merge: false }>()
 
     // Get referrals
     const { data: referrals } = await supabase
         .from('affiliate_referrals')
         .select(`
-            *,
-            referred_user:profiles!referred_user_id(username)
+            *
         `)
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
+        .overrideTypes<AffiliateReferral[], { merge: false }>()
+
+    const referralIds = [...new Set((referrals || []).map(referral => referral.referred_user_id))]
+    const { data: referredProfiles } = referralIds.length
+        ? await supabase.from('public_profiles').select('id, username').in('id', referralIds)
+            .overrideTypes<{ id: string; username: string | null }[], { merge: false }>()
+        : { data: [] }
 
     // Get commissions
     const { data: commissions } = await supabase
@@ -84,6 +94,7 @@ export async function getAffiliateStatus() {
         .eq('affiliate_id', affiliate.id)
         .order('created_at', { ascending: false })
         .limit(50)
+        .overrideTypes<AffiliateCommission[], { merge: false }>()
 
     // Summary
     const pendingCommissions = (commissions || [])
@@ -93,7 +104,7 @@ export async function getAffiliateStatus() {
     return {
         affiliate,
         links: links || [],
-        referrals: referrals || [],
+        referrals: (referrals || []).map(referral => ({ ...referral, referred_user: referredProfiles?.find(profile => profile.id === referral.referred_user_id) ?? null })),
         commissions: commissions || [],
         summary: {
             total_earned: affiliate.total_earned || 0,
@@ -125,11 +136,11 @@ export async function createAffiliateLink(code: string) {
     }
 
     const cleanCode = code.toLowerCase().replace(/[^a-z0-9-_]/g, '')
-    if (cleanCode.length < 3) {
-        return { error: 'Código deve ter pelo menos 3 caracteres (letras, números, - e _)' }
+    if (cleanCode.length < 3 || cleanCode.length > 64) {
+        return { error: 'O código deve ter entre 3 e 64 caracteres (letras, números, - e _)' }
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://apostanasueca.pt'
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://clubedasueca.co.mz'
     const url = `${baseUrl}/?ref=${cleanCode}`
 
     const { data, error } = await supabase.from('affiliate_links').insert({
@@ -171,26 +182,11 @@ export async function registerReferral(userId: string, refCode: string) {
 }
 
 /**
- * Processar comissões de afiliados após um jogo (chamado pelo game end)
- */
-export async function processGameAffiliateCommissions(gameId: string, houseFee: number) {
-    const supabase = await createClient()
-
-    const { error } = await supabase.rpc('process_affiliate_commission', {
-        p_game_id: gameId,
-        p_house_fee: houseFee,
-    })
-
-    if (error) {
-        console.error('[AFFILIATE_COMMISSION]', error)
-    }
-}
-
-/**
  * Track click num link de afiliado
  */
 export async function trackAffiliateClick(code: string) {
-    const supabase = await createClient()
+    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(code)) return
+    const supabase = createServiceClient()
 
     const { error } = await supabase.rpc('track_affiliate_click', {
         p_code: code,

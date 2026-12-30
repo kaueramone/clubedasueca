@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-29T23:01:46.182Z",
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "node": "v24.22.1",
+  "target": "isolated-local-postgresql",
+  "accounts": 140,
+  "tables": 20,
+  "candidates": 120,
+  "connections": 6,
+  "observedSessions": 6,
+  "calls": 336,
+  "duplicateAccepts": 96,
+  "counts": {
+    "accepted": 59,
+    "declined": 24,
+    "unavailable": 37
+  },
+  "audit": {
+    "offers": 120,
+    "offered": 120,
+    "decisions": 120,
+    "seat_events": 79,
+    "seats": 79,
+    "debits": 79,
+    "started": 19,
+    "inconsistent_offers": 0,
+    "inconsistent_seats": 0
+  },
+  "walletsChecked": 140,
+  "offerBurstMs": 166.39,
+  "decisionBurstMs": 488.7,
+  "operationMs": {
+    "offer": {
+      "n": 120,
+      "p50": 6,
+      "p95": 13.68,
+      "p99": 49.52,
+      "max": 51.13
+    },
+    "decline": {
+      "n": 24,
+      "p50": 3.8,
+      "p95": 5.65,
+      "p99": 5.89,
+      "max": 5.89
+    },
+    "acceptIncludingRetries": {
+      "n": 192,
+      "p50": 13.29,
+      "p95": 28.14,
+      "p99": 34.53,
+      "max": 35.59
+    }
+  }
+}

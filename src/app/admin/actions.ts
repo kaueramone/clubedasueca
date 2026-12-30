@@ -1,152 +1,167 @@
-'use server'
+"use server";
 
-import { createClient } from '@/lib/supabase/server'
-import { createServiceClient } from '@/lib/supabase/service'
-import { revalidatePath } from 'next/cache'
-import { logAudit } from '@/lib/audit'
+import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
+import { revalidatePath } from "next/cache";
+import { requireAdminMfa } from '@/lib/admin-mfa';
 
-export async function getAdminStats() {
-    const supabase = await createClient()
-
-    // Users Count
-    const { count: usersCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true })
-
-    // Total Balance
-    const { data: wallets } = await supabase.from('wallets').select('balance')
-    const totalBalance = wallets?.reduce((acc, w) => acc + (w.balance || 0), 0) || 0
-
-    // Total Games — service role: com RLS (migração 103), o cliente do utilizador
-    // só contaria os jogos em que participa. Admin precisa do total global.
-    const svc = createServiceClient()
-    const { count: gamesCount } = await svc.from('games').select('*', { count: 'exact', head: true })
-
-    // House Revenue
-    const { data: revenue } = await supabase.from('house_revenue').select('amount')
-    const totalRevenue = revenue?.reduce((acc, r) => acc + (r.amount || 0), 0) || 0
-
-    return {
-        users: usersCount || 0,
-        balance: totalBalance,
-        games: gamesCount || 0,
-        revenue: totalRevenue,
-    }
+async function requireAdmin() {
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) throw new Error("Não autenticado");
+  const { data: profile } = await client
+    .from("profiles")
+    .select("role, is_banned")
+    .eq("id", user.id)
+    .single();
+  if (!profile || profile.role !== "admin" || profile.is_banned)
+    throw new Error("Sem permissão");
+  await requireAdminMfa(client);
+  return client;
 }
 
-export async function getUsers(page = 1, search = '') {
-    const supabase = await createClient()
-    const from = (page - 1) * 20
-    const to = from + 19
+export async function getAdminStats() {
+  await requireAdmin();
+  const { data, error } = await createServiceClient().rpc("admin_demo_stats");
+  const metric = (key: string): number | null =>
+    !error && Number.isFinite(data?.[key]) ? data[key] : null;
+  return {
+    users: metric("users"),
+    active: metric("active"),
+    balance: metric("balance"),
+    games: metric("games"),
+    revenue: metric("revenue"),
+    playing: metric("playing"),
+    waiting: metric("waiting"),
+  };
+}
 
-    let query = supabase.from('profiles').select('*, wallets(balance)', { count: 'exact' }).order('created_at', { ascending: false }).range(from, to)
+type SignalKind = "partners" | "opponents" | "rematch";
+type GameReference = { game_id: string; opened_at: string; seats: number[] };
+type FairPlaySignal = { kind: SignalKind; games: number; samples: GameReference[] };
+type FairPlayReport = Record<SignalKind, number> & {
+  from_at: string;
+  as_of: string;
+  reviewed: number;
+  excluded: number;
+  signals: FairPlaySignal[];
+};
 
-    if (search) {
-        query = query.ilike('username', `%${search}%`)
+export async function getFairPlaySignals(): Promise<FairPlayReport | null> {
+  await requireAdmin();
+  const { data, error } = await createServiceClient().rpc("admin_fair_play_signals");
+  if (error || !data || !Array.isArray(data.signals)) return null;
+
+  // Allow-list the aggregate at this boundary too. Never pass through player data.
+  const { from_at, as_of, reviewed, excluded, partners, opponents, rematch } = data;
+  if (![from_at, as_of].every(date => Number.isFinite(Date.parse(date))) ||
+      ![reviewed, excluded, partners, opponents, rematch].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
+
+  const signals: FairPlaySignal[] = [];
+  for (const { kind, games, samples } of data.signals) {
+    if (!["partners", "opponents", "rematch"].includes(kind) || !Number.isSafeInteger(games) || games < 5 ||
+        !Array.isArray(samples) || !samples.length || samples.length > 5 || signals.length >= 60) return null;
+    const references: GameReference[] = [];
+    for (const { game_id, opened_at, seats } of samples) {
+      if (typeof game_id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(game_id) ||
+          !Number.isFinite(Date.parse(opened_at)) || !Array.isArray(seats) ||
+          seats.length !== (kind === "rematch" ? 4 : 2) ||
+          !seats.every(s => Number.isInteger(s) && s >= 1 && s <= 4)) return null;
+      references.push({ game_id, opened_at, seats });
     }
+    signals.push({ kind, games, samples: references });
+  }
+  return { from_at, as_of, reviewed, excluded, partners, opponents, rematch, signals };
+}
 
-    const { data, count, error } = await query
+export async function getUsers(page = 1, search = "") {
+  const supabase = await requireAdmin();
+  page = Number.isSafeInteger(page) && page > 0 ? page : 1;
+  const from = (page - 1) * 20;
+  const to = from + 19;
 
-    if (error) throw error
-    return { users: data, total: count }
+  let query = supabase
+    .from("profiles")
+    .select("id, username, avatar_url, is_banned, role, wallets(balance)", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
+
+  if (search) {
+    query = query.ilike("username", `%${search}%`);
+  }
+
+  const { data, count, error } = await query;
+
+  if (error) throw error;
+  return { users: data, total: count };
+}
+
+// Use the authenticated client so RLS and the atomic audit trigger see the
+// initiating administrator. A stale UI must never reverse a concurrent change.
+async function updateAccess(userId: string, operation: "promote" | "ban" | "unban") {
+  const client = await requireAdmin();
+  const patch = operation === "promote" ? { role: "admin" } : { is_banned: operation === "ban" };
+  const query = client.from("profiles").update(patch).eq("id", userId);
+  const guarded = operation === "promote"
+    ? query.eq("role", "user").eq("is_banned", false)
+    : query.eq("is_banned", operation === "unban");
+  const { data, error } = await guarded.select("id").maybeSingle();
+  if (error || !data) return { error: "Alteração recusada ou estado desatualizado. Verifique a conta." };
+  revalidatePath("/admin/users");
+  return { success: true };
 }
 
 export async function toggleBanUser(userId: string, currentStatus: boolean) {
-    const supabase = await createClient()
-
-    // Verify requester is admin
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: 'Not authenticated' }
-
-    const { data: adminProfile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single()
-
-    if (!adminProfile || adminProfile.role !== 'admin') {
-        return { error: 'Sem permissões de administrador' }
-    }
-
-    const newStatus = !currentStatus
-    const { error } = await supabase.from('profiles').update({ is_banned: newStatus }).eq('id', userId)
-
-    if (error) return { error: error.message }
-
-    await logAudit(supabase, {
-        userId: user.id,
-        action: newStatus ? 'ban_user' : 'unban_user',
-        entityType: 'profile',
-        entityId: userId,
-        details: { target_user: userId, new_status: newStatus },
-    })
-
-    revalidatePath('/admin')
-    return { success: true }
+  if (typeof currentStatus !== "boolean") return { error: "Estado inválido." };
+  return updateAccess(userId, currentStatus ? "unban" : "ban");
 }
 
 export async function promoteToAdmin(userId: string) {
-    const supabase = await createClient()
-
-    // Verify requester is admin
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: 'Not authenticated' }
-
-    const { data: adminProfile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single()
-
-    if (!adminProfile || adminProfile.role !== 'admin') {
-        return { error: 'Sem permissões de administrador' }
-    }
-
-    const { error } = await supabase.from('profiles').update({ role: 'admin' }).eq('id', userId)
-
-    if (error) return { error: error.message }
-
-    await logAudit(supabase, {
-        userId: user.id,
-        action: 'promote_admin',
-        entityType: 'profile',
-        entityId: userId,
-        details: { target_user: userId },
-    })
-
-    revalidatePath('/admin')
-    return { success: true }
+  return updateAccess(userId, "promote");
 }
 
-export async function getTransactions() {
-    const supabase = await createClient()
-    const { data, error } = await supabase
-        .from('transactions')
-        .select(`
+export async function getTransactions(page = 1) {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(
+      `
             *,
             wallet:wallets(
                 user:profiles(username)
             )
-        `)
-        .order('created_at', { ascending: false })
-        .limit(50)
+        `,
+    )
+    .order("created_at", { ascending: false })
+    .range(
+      (Math.max(1, Math.floor(page) || 1) - 1) * 50,
+      Math.max(1, Math.floor(page) || 1) * 50 - 1,
+    );
 
-    if (error) throw error
-    return data
+  if (error) throw error;
+  return data;
 }
 
 export async function getAuditLogs(page = 1) {
-    const supabase = await createClient()
-    const from = (page - 1) * 50
-    const to = from + 49
+  const supabase = await requireAdmin();
+  page = Number.isSafeInteger(page) && page > 0 ? page : 1;
+  const from = (page - 1) * 50;
+  const to = from + 49;
 
-    const { data, error, count } = await supabase
-        .from('audit_logs')
-        .select(`
+  const { data, error, count } = await supabase
+    .from("audit_logs")
+    .select(
+      `
             *,
             profile:profiles(username)
-        `, { count: 'exact' })
-        .order('created_at', { ascending: false })
-        .range(from, to)
+        `,
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
-    if (error) throw error
-    return { logs: data, total: count }
+  if (error) throw error;
+  return { logs: data, total: count };
 }

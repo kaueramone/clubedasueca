@@ -1,0 +1,34 @@
+{
+  "measuredAt": "2026-12-29T23:03:58.831Z",
+  "target": "isolated-local-postgresql",
+  "policy": "exercise-only",
+  "synthetic": true,
+  "installedOnPlatform": false,
+  "simulatedAdminClaims": true,
+  "authorizationChecks": 7,
+  "remainingMs": 28713.149,
+  "resumedMs": 28713.149,
+  "originalDeadlineExceededMs": 298.721,
+  "unchangedPrivateHands": 4,
+  "workerMovesDuringHold": 0,
+  "staleRequestsRejected": 2,
+  "rollback": {
+    "refunded": 0,
+    "charged": 4,
+    "held": 1,
+    "audited": 0,
+    "notices": 0
+  },
+  "concurrentRequests": 2,
+  "decisions": 1,
+  "noticeReaders": 4,
+  "otherReaders": 0,
+  "final": {
+    "refunds": 4,
+    "balanced": 7,
+    "moves": 2,
+    "settlement_receipts": 0,
+    "fees": 0,
+    "actions": 4
+  }
+}

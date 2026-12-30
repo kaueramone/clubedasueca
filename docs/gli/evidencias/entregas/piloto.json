@@ -1,0 +1,760 @@
+{
+  "startedAt": "2026-12-29T20:44:53.632Z",
+  "endedAt": "2026-12-29T20:48:46.996Z",
+  "target": "local-supabase",
+  "seed": "sueca-free-25-v1",
+  "cycles": 1,
+  "requestedMinutes": 2.8333333333333335,
+  "actualLiveMs": 179354.61,
+  "totalMs": 233362.96,
+  "peakSockets": 140,
+  "openedSockets": 145,
+  "boards": 5,
+  "accounts": 140,
+  "waiting": 20,
+  "seekers": 20,
+  "communitySubscribers": 10,
+  "seatChanges": 0,
+  "peakRecovering": 3,
+  "combined": {
+    "total": 5717,
+    "peakPerSecond": 65
+  },
+  "outgoingJoins": {
+    "total": 615,
+    "peakPerSecond": 19
+  },
+  "incoming": {
+    "total": 3974,
+    "peakPerSecond": 42
+  },
+  "postgresChanges": {
+    "total": 1596,
+    "peakPerSecond": 29
+  },
+  "refreshCalls": {
+    "total": 2,
+    "peakPerSecond": 1
+  },
+  "counts": {
+    "finished": 5,
+    "receipts": 20,
+    "auto": 0,
+    "chats": 55,
+    "cards": 200,
+    "decks": 5,
+    "unfinished": 0,
+    "total": "14000.00",
+    "debits": 20
+  },
+  "triage": {
+    "partners": 0,
+    "opponents": 0,
+    "rematch": 0,
+    "reviewed": 9,
+    "excluded": 0
+  },
+  "counter": {
+    "manual": 200,
+    "finished": 5,
+    "views": 820,
+    "heartbeat": 418,
+    "lobby": 428,
+    "search": 214,
+    "tableSent": 55,
+    "tableReceived": 215,
+    "missedChatRecovered": 5,
+    "privateSent": 18,
+    "privateReceived": 18,
+    "communitySent": 8,
+    "communityReceived": 80,
+    "refreshed": 2,
+    "gameEvents": 795,
+    "walletEvents": 70,
+    "repeatedMessageIds": 5,
+    "offlineSeats": 5,
+    "handRecovery": 5,
+    "unexpectedDisconnects": 0,
+    "duplicateEvents": 0
+  },
+  "delivery": {
+    "matched": 795,
+    "missing": 0,
+    "duplicate": 0,
+    "opening": 0,
+    "returning": 0,
+    "unknown": 0
+  },
+  "trace": {
+    "gameFrames": 795,
+    "unparsedFrames": 0,
+    "staleGameCallbacks": 0,
+    "byTable": [
+      {
+        "series": 1,
+        "table": 1,
+        "seat": 0,
+        "complete": true,
+        "matched": 39,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 1,
+        "seat": 1,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 1,
+        "seat": 2,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 1,
+        "seat": 3,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 2,
+        "seat": 0,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 2,
+        "seat": 1,
+        "complete": true,
+        "matched": 39,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 2,
+        "seat": 2,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 2,
+        "seat": 3,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 3,
+        "seat": 0,
+        "complete": true,
+        "matched": 39,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 3,
+        "seat": 1,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 3,
+        "seat": 2,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 3,
+        "seat": 3,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 4,
+        "seat": 0,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 4,
+        "seat": 1,
+        "complete": true,
+        "matched": 39,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 4,
+        "seat": 2,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 4,
+        "seat": 3,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 5,
+        "seat": 0,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 5,
+        "seat": 1,
+        "complete": true,
+        "matched": 39,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 5,
+        "seat": 2,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      },
+      {
+        "series": 1,
+        "table": 5,
+        "seat": 3,
+        "complete": true,
+        "matched": 40,
+        "missing": 0,
+        "duplicate": 0,
+        "opening": 0,
+        "returning": 0,
+        "unknown": 0
+      }
+    ],
+    "exceptions": []
+  },
+  "network": {
+    "model": "scheduled added delay only, excluding server, timers and FIFO waits",
+    "tailProbabilityPerLeg": 0.01,
+    "profiles": {
+      "4G": {
+        "players": 112,
+        "tails": 85,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 1788,
+          "min": 55,
+          "p50": 79,
+          "p95": 103,
+          "p99": 154,
+          "max": 271
+        },
+        "httpDownMs": {
+          "n": 1788,
+          "min": 55,
+          "p50": 81,
+          "p95": 103,
+          "p99": 105,
+          "max": 266
+        },
+        "httpRttMs": {
+          "n": 1788,
+          "min": 112,
+          "p50": 160,
+          "p95": 198,
+          "p99": 294,
+          "max": 368
+        },
+        "wsUpMs": {
+          "n": 1400,
+          "min": 55,
+          "p50": 81,
+          "p95": 103,
+          "p99": 105,
+          "max": 265
+        },
+        "wsDownMs": {
+          "n": 3188,
+          "min": 55,
+          "p50": 80,
+          "p95": 103,
+          "p99": 191,
+          "max": 270
+        }
+      },
+      "3G": {
+        "players": 28,
+        "tails": 18,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 446,
+          "min": 155,
+          "p50": 213,
+          "p95": 257,
+          "p99": 450,
+          "max": 596
+        },
+        "httpDownMs": {
+          "n": 446,
+          "min": 155,
+          "p50": 211,
+          "p95": 257,
+          "p99": 358,
+          "max": 519
+        },
+        "httpRttMs": {
+          "n": 446,
+          "min": 316,
+          "p50": 418,
+          "p95": 496,
+          "p99": 688,
+          "max": 849
+        },
+        "wsUpMs": {
+          "n": 343,
+          "min": 155,
+          "p50": 209,
+          "p95": 257,
+          "p99": 260,
+          "max": 548
+        },
+        "wsDownMs": {
+          "n": 786,
+          "min": 155,
+          "p50": 208,
+          "p95": 257,
+          "p99": 260,
+          "max": 480
+        }
+      }
+    }
+  },
+  "timings": {
+    "clockRtt": {
+      "n": 14,
+      "min": 0,
+      "p50": 0,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "clockAbsoluteOffset": {
+      "n": 14,
+      "min": 0,
+      "p50": 1,
+      "p95": 2,
+      "p99": 2,
+      "max": 2
+    },
+    "process_create_game": {
+      "n": 25,
+      "min": 138.18,
+      "p50": 199.36,
+      "p95": 466.92,
+      "p99": 498.49,
+      "max": 498.49
+    },
+    "list_waiting_games": {
+      "n": 643,
+      "min": 123.91,
+      "p50": 187.02,
+      "p95": 466.14,
+      "p99": 513.52,
+      "max": 653.27
+    },
+    "dashboard_heartbeat": {
+      "n": 418,
+      "min": 123.84,
+      "p50": 187.51,
+      "p95": 469.13,
+      "p99": 519.03,
+      "max": 682.97
+    },
+    "process_join_game": {
+      "n": 15,
+      "min": 155.23,
+      "p50": 186.78,
+      "p95": 494.16,
+      "p99": 494.16,
+      "max": 494.16
+    },
+    "get_table_state": {
+      "n": 820,
+      "min": 123.98,
+      "p50": 187,
+      "p95": 481.4,
+      "p99": 515.23,
+      "max": 779.75
+    },
+    "sendPrivate": {
+      "n": 18,
+      "min": 154.82,
+      "p50": 186.54,
+      "p95": 717.74,
+      "p99": 717.74,
+      "max": 717.74
+    },
+    "privateChat": {
+      "n": 18,
+      "min": 186.03,
+      "p50": 298.36,
+      "p95": 717.87,
+      "p99": 717.87,
+      "max": 717.87
+    },
+    "process_play_card": {
+      "n": 200,
+      "min": 129.15,
+      "p50": 186.6,
+      "p95": 466.6,
+      "p99": 499.43,
+      "max": 868.99
+    },
+    "playToAllViews": {
+      "n": 195,
+      "min": 389.88,
+      "p50": 819.14,
+      "p95": 1043.25,
+      "p99": 1356.15,
+      "max": 1431.02
+    },
+    "ackToAllViews": {
+      "n": 195,
+      "min": 202.23,
+      "p50": 602.38,
+      "p95": 763.82,
+      "p99": 969.34,
+      "max": 997.2
+    },
+    "sendCommunity": {
+      "n": 8,
+      "min": 168.41,
+      "p50": 187.62,
+      "p95": 463.8,
+      "p99": 463.8,
+      "max": 463.8
+    },
+    "communityChat": {
+      "n": 8,
+      "min": 372.3,
+      "p50": 421.54,
+      "p95": 513.88,
+      "p99": 513.88,
+      "max": 513.88
+    },
+    "send_game_message": {
+      "n": 60,
+      "min": 136.61,
+      "p50": 185.53,
+      "p95": 469.98,
+      "p99": 498.71,
+      "max": 498.71
+    },
+    "tableChat": {
+      "n": 55,
+      "min": 203.91,
+      "p50": 386.57,
+      "p95": 666.7,
+      "p99": 824.6,
+      "max": 824.6
+    },
+    "refreshSession": {
+      "n": 2,
+      "min": 234.12,
+      "p50": 234.12,
+      "p95": 361.4,
+      "p99": 361.4,
+      "max": 361.4
+    },
+    "recoverTableChat": {
+      "n": 5,
+      "min": 178.56,
+      "p50": 195.77,
+      "p95": 203.7,
+      "p99": 203.7,
+      "max": 203.7
+    },
+    "reconnectToRestoredView": {
+      "n": 5,
+      "min": 917.26,
+      "p50": 1028.12,
+      "p95": 1061.61,
+      "p99": 1061.61,
+      "max": 1061.61
+    },
+    "offlineAndRecovery": {
+      "n": 5,
+      "min": 3920.82,
+      "p50": 4538.49,
+      "p95": 5532.94,
+      "p99": 5532.94,
+      "max": 5532.94
+    },
+    "process_cancel_game": {
+      "n": 20,
+      "min": 138.75,
+      "p50": 186.54,
+      "p95": 436.69,
+      "p99": 485.79,
+      "max": 485.79
+    }
+  },
+  "observations": [
+    {
+      "s": 0.01,
+      "rttMs": 1,
+      "offsetMs": 1.5,
+      "sockets": 140,
+      "playing": 0,
+      "finished": 0,
+      "moves": 0,
+      "chat": 0,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 15.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 9,
+      "chat": 4,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 30.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 28,
+      "chat": 10,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 45.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 48,
+      "chat": 17,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 60.02,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 137,
+      "playing": 5,
+      "finished": 0,
+      "moves": 66,
+      "chat": 28,
+      "recoveries": 2,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 75.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 86,
+      "chat": 36,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 90.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 106,
+      "chat": 43,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 105,
+      "rttMs": 0,
+      "offsetMs": 0,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 126,
+      "chat": 51,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 120,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 145,
+      "chat": 57,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 135.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 164,
+      "chat": 65,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 150.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 5,
+      "finished": 0,
+      "moves": 184,
+      "chat": 72,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    },
+    {
+      "s": 165.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 0,
+      "finished": 5,
+      "moves": 200,
+      "chat": 79,
+      "recoveries": 5,
+      "renewed": 2,
+      "peakMessages": 65
+    }
+  ]
+}

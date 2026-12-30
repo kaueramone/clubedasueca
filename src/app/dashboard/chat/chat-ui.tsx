@@ -1,71 +1,31 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, Send, Image as ImageIcon, UserPlus, Check, X, Menu, ArrowLeft, Loader2, MessageCircle } from 'lucide-react'
+import { Search, Send, UserPlus, Check, X, Menu, ArrowLeft, Loader2, MessageCircle } from 'lucide-react'
 import { searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest, getDirectMessages, sendDirectMessage } from './actions'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 
-export default function ChatUI({ currentUser, contacts: initialContacts, pendingRequests: initialRequests }: any) {
-    const [contacts, setContacts] = useState(initialContacts)
+import { dashboardRecovery } from '@/components/dashboard/dashboard-recovery'
+import { compareMessages } from '@/components/dashboard/community-feed'
+
+type PublicContact = { id: string; username: string; avatar_url: string | null; isSupport?: boolean }
+type Invitation = PublicContact & { friendship_id: string }
+type DirectMessage = { id: string; sender_id: string; receiver_id: string; content: string | null; created_at: string }
+
+type ChatProps = {
+    currentUser: { id: string; email?: string }
+    contacts: PublicContact[]
+    pendingRequests: Invitation[]
+}
+
+export default function ChatUI({ currentUser, contacts, pendingRequests: initialRequests }: ChatProps) {
     const [pendingRequests, setPendingRequests] = useState(initialRequests)
-    const [activeContact, setActiveContact] = useState<any>(null)
+    const [activeContact, setActiveContact] = useState<PublicContact | null>(null)
     const [searchQuery, setSearchQuery] = useState('')
-    const [searchResults, setSearchResults] = useState<any[]>([])
+    const [searchResults, setSearchResults] = useState<PublicContact[]>([])
     const [isSearching, setIsSearching] = useState(false)
-
-    const [messages, setMessages] = useState<any[]>([])
-    const [newMessage, setNewMessage] = useState('')
-    const [isSending, setIsSending] = useState(false)
-    const [isLoadingMessages, setIsLoadingMessages] = useState(false)
-
     const [isSidebarOpen, setIsSidebarOpen] = useState(true)
-
-    const messagesEndRef = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }, [messages])
-
-    // Fetch messages + Realtime subscription
-    useEffect(() => {
-        if (!activeContact) return
-
-        const supabase = createClient()
-
-        const fetchMessages = async () => {
-            const data = await getDirectMessages(activeContact.id)
-            setMessages(data || [])
-        }
-
-        setIsLoadingMessages(true)
-        fetchMessages().then(() => setIsLoadingMessages(false))
-
-        // Subscribe to new direct messages in realtime
-        const channel = supabase
-            .channel(`chat-${currentUser.id}-${activeContact.id}`)
-            .on(
-                'postgres_changes',
-                {
-                    event: 'INSERT',
-                    schema: 'public',
-                    table: 'chat_messages',
-                    filter: `receiver_id=eq.${currentUser.id}`,
-                },
-                (payload) => {
-                    if (payload.new.sender_id === activeContact.id) {
-                        setMessages(prev => {
-                            const exists = prev.find(m => m.id === payload.new.id)
-                            if (exists) return prev
-                            return [...prev, payload.new]
-                        })
-                    }
-                }
-            )
-            .subscribe()
-
-        return () => { supabase.removeChannel(channel) }
-    }, [activeContact, currentUser.id])
 
     // Search effect
     useEffect(() => {
@@ -82,31 +42,6 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
         return () => clearTimeout(timeout)
     }, [searchQuery])
 
-    const handleSendMessage = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!newMessage.trim() || !activeContact) return
-
-        const text = newMessage
-        setNewMessage('')
-        setIsSending(true)
-
-        // Optimistic UI
-        const tempId = Date.now().toString()
-        setMessages(prev => [...prev, { id: tempId, content: text, sender_id: currentUser.id, created_at: new Date().toISOString() }])
-
-        const res = await sendDirectMessage(activeContact.id, text)
-        if (res?.error) {
-            alert(res.error)
-            setMessages(prev => prev.filter(m => m.id !== tempId)) // Revert
-        }
-
-        setIsSending(false)
-    }
-
-    const handleImageUpload = () => {
-        alert("Upload de imagem em breve. Serão gerados links no storage e passados no `imageUrl` parameters no action de Chat.");
-    }
-
     const onAccept = async (reqId: string) => {
         const res = await acceptFriendRequest(reqId)
         if (res?.success) {
@@ -117,7 +52,7 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
     const onReject = async (reqId: string) => {
         const res = await rejectFriendRequest(reqId)
         if (res?.success) {
-            setPendingRequests((prev: any[]) => prev.filter(p => p.friendship_id !== reqId))
+            setPendingRequests(prev => prev.filter(p => p.friendship_id !== reqId))
         }
     }
 
@@ -135,7 +70,7 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
         setSearchQuery(val)
     }
 
-    const selectContact = (c: any) => {
+    const selectContact = (c: PublicContact) => {
         setActiveContact(c)
         if (window.innerWidth < 1024) {
             setIsSidebarOpen(false)
@@ -184,8 +119,8 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
                                                     {u.avatar_url && <Image src={u.avatar_url} alt="A" width={32} height={32} className="object-cover w-full h-full" />}
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
-                                                    <span className="text-sm font-medium truncate text-foreground">{u.full_name || u.username}</span>
-                                                    <span className="text-[10px] text-muted-foreground truncate">{u.username} • {u.email}</span>
+                                                    <span className="text-sm font-medium truncate text-foreground">{u.username}</span>
+                                                    <span className="text-[10px] text-muted-foreground truncate">Alcunha pública</span>
                                                 </div>
                                             </div>
                                             <button onClick={() => onAddFriend(u.id)} className="p-1.5 bg-accent/10 hover:bg-accent text-accent hover:text-white rounded-full transition-colors" title="Adicionar">
@@ -205,11 +140,11 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
                         <div className="p-2 border-b border-border bg-accent/5">
                             <h3 className="text-xs font-semibold text-accent uppercase tracking-wider mb-2 px-2">Pedidos Pendentes</h3>
                             <ul className="space-y-1">
-                                {pendingRequests.map((p: any) => (
+                                {pendingRequests.map(p => (
                                     <li key={p.friendship_id} className="flex flex-col gap-2 p-3 bg-white dark:bg-secondary rounded-xl shadow-sm border border-border">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-muted overflow-hidden shrink-0">
-                                                {p.avatar_url && <img src={p.avatar_url} alt="A" className="object-cover w-full h-full" />}
+                                                {p.avatar_url && <Image width={40} height={40} src={p.avatar_url} alt="" className="object-cover w-full h-full" />}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm font-bold truncate text-primary">{p.username}</p>
@@ -231,7 +166,7 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
                         <div className="p-2">
                             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-2 mt-2">Mensagens Diretas</h3>
                             <ul className="space-y-1">
-                                {contacts.map((c: any) => (
+                                {contacts.map(c => (
                                     <li
                                         key={c.id}
                                         onClick={() => selectContact(c)}
@@ -296,53 +231,7 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
                             </div>
                         </div>
 
-                        {/* Messages Body */}
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                            {isLoadingMessages && messages.length === 0 ? (
-                                <div className="flex justify-center p-8"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
-                            ) : (
-                                messages.map((m: any, idx: number) => {
-                                    const isMe = m.sender_id === currentUser.id
-                                    return (
-                                        <div key={m.id || idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                                            <div className={`max-w-[75%] px-4 py-3 rounded-2xl text-sm shadow-sm ${isMe
-                                                ? 'bg-primary text-primary-foreground rounded-br-none'
-                                                : activeContact.isSupport
-                                                    ? 'bg-accent/10 border border-accent/20 text-foreground rounded-bl-none'
-                                                    : 'bg-muted border border-border text-foreground rounded-bl-none'
-                                                }`}>
-                                                {m.content}
-                                            </div>
-                                        </div>
-                                    )
-                                })
-                            )}
-                            <div ref={messagesEndRef} />
-                        </div>
-
-                        {/* Message Input */}
-                        <div className="p-4 bg-white dark:bg-card border-t border-border shrink-0">
-                            <form onSubmit={handleSendMessage} className="flex items-center gap-2 max-w-4xl mx-auto">
-
-                                {activeContact.isSupport && (
-                                    <button type="button" onClick={handleImageUpload} className="p-3 text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-xl transition-colors shrink-0">
-                                        <ImageIcon className="w-5 h-5" />
-                                    </button>
-                                )}
-
-                                <input
-                                    type="text"
-                                    placeholder={activeContact.isSupport ? "Escreva a sua dúvida para o suporte..." : "Escreva a sua mensagem..."}
-                                    value={newMessage}
-                                    onChange={e => setNewMessage(e.target.value)}
-                                    className="flex-1 bg-muted border border-transparent focus:border-accent rounded-xl px-4 py-3 outline-none text-base font-semibold text-foreground placeholder:text-muted-foreground transition-colors"
-                                />
-
-                                <button type="submit" disabled={isSending || !newMessage.trim()} className="p-3 bg-accent hover:bg-accent/90 text-white rounded-xl disabled:opacity-50 transition-colors shrink-0 shadow-sm">
-                                    <Send className="w-5 h-5" />
-                                </button>
-                            </form>
-                        </div>
+                        <DirectConversation key={`${currentUser.id}:${activeContact.id}`} currentUserId={currentUser.id} contact={activeContact} />
                     </>
                 ) : (
                     <div className="hidden lg:flex flex-col items-center justify-center h-full text-center p-8">
@@ -358,4 +247,132 @@ export default function ChatUI({ currentUser, contacts: initialContacts, pending
 
         </div>
     )
+}
+
+function mergeMessages(history: DirectMessage[], received: DirectMessage[]) {
+    const rows = new Map(history.map(message => [message.id, message]))
+    for (const message of received) rows.set(message.id, message)
+    return [...rows.values()].sort(compareMessages)
+}
+
+// A remount on each account/contact pair isolates drafts, replies and pending sends.
+function DirectConversation({ currentUserId, contact }: { currentUserId: string; contact: PublicContact }) {
+    const [messages, setMessages] = useState<DirectMessage[]>([])
+    const [newMessage, setNewMessage] = useState('')
+    const [isSending, setIsSending] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [readError, setReadError] = useState(false)
+    const [sendError, setSendError] = useState(false)
+    const refreshAfterSend = useRef<(() => void) | null>(null)
+    const messagesEndRef = useRef<HTMLDivElement>(null)
+    const contactId = contact.id
+    const support = !!contact.isSupport
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ block: 'nearest' })
+    }, [messages])
+
+    useEffect(() => {
+        let disposed = false
+        let arrivals: DirectMessage[] | null = null
+        const recovery = dashboardRecovery(async current => {
+            arrivals = []
+            try {
+                const history: DirectMessage[] = await getDirectMessages(contactId)
+                if (!current()) return
+                const ownConversation = history.filter(message => support ||
+                    (message.sender_id === contactId && message.receiver_id === currentUserId) ||
+                    (message.sender_id === currentUserId && message.receiver_id === contactId))
+                setMessages(mergeMessages(ownConversation, arrivals))
+                setReadError(false)
+            } finally {
+                arrivals = null
+                if (current()) setLoading(false)
+            }
+        }, () => setReadError(true))
+
+        const supabase = createClient()
+        const channel = support ? null : supabase.channel(`chat-${currentUserId}-${contactId}`)
+            .on('postgres_changes', {
+                event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `receiver_id=eq.${currentUserId}`,
+            }, ({ new: row }) => {
+                if (disposed || row.sender_id !== contactId || row.receiver_id !== currentUserId ||
+                    typeof row.id !== 'string' || !row.id || !Number.isFinite(Date.parse(row.created_at))) return
+                const message = row as DirectMessage
+                arrivals?.push(message)
+                setMessages(previous => mergeMessages(previous, [message]))
+            }).subscribe(recovery.status)
+
+        refreshAfterSend.current = () => { void recovery.refresh() }
+        if (channel) recovery.waitForJoin()
+        else void recovery.refresh()
+        return () => {
+            disposed = true
+            refreshAfterSend.current = null
+            recovery.close()
+            if (channel) void supabase.removeChannel(channel)
+        }
+    }, [contactId, currentUserId, support])
+
+    async function handleSendMessage(event: React.FormEvent) {
+        event.preventDefault()
+        const text = newMessage.trim()
+        if (!text || isSending) return
+        setIsSending(true)
+        setSendError(false)
+        try {
+            const result = await sendDirectMessage(contactId, text)
+            if (!result?.success) {
+                setSendError(true)
+                return
+            }
+            // The action returns no message ID. Use the canonical row, never a duplicate temporary one.
+            setNewMessage('')
+            refreshAfterSend.current?.()
+        } catch {
+            setSendError(true)
+        } finally {
+            setIsSending(false)
+        }
+    }
+
+    return <>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+            {loading && messages.length === 0 && (
+                <div role="status" className="flex justify-center p-8">
+                    <Loader2 className="size-6 motion-safe:animate-spin text-muted-foreground" />
+                    <span className="sr-only">A carregar mensagens…</span>
+                </div>
+            )}
+            {messages.map(message => {
+                const mine = message.sender_id === currentUserId
+                return (
+                    <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm shadow-sm [overflow-wrap:anywhere] ${mine
+                            ? 'rounded-br-none bg-primary text-primary-foreground'
+                            : support
+                                ? 'rounded-bl-none border border-accent/20 bg-accent/10 text-foreground'
+                                : 'rounded-bl-none border border-border bg-muted text-foreground'}`}>
+                            {message.content}
+                        </div>
+                    </div>
+                )
+            })}
+            <div ref={messagesEndRef} />
+        </div>
+        <div className="shrink-0 border-t border-border bg-card p-4">
+            {readError && <p role="alert" className="mb-2 text-sm">Não foi possível actualizar a conversa. Volte a abrir este contacto.</p>}
+            {sendError && <p role="alert" className="mb-2 text-sm">Não foi possível confirmar o envio. Verifique a conversa antes de tentar novamente.</p>}
+            <form onSubmit={handleSendMessage} className="mx-auto flex max-w-4xl items-center gap-2">
+                <input type="text" readOnly={isSending} aria-label={`Mensagem para ${contact.username}`}
+                    placeholder={support ? 'Escreva a sua dúvida para o suporte…' : 'Escreva a sua mensagem…'}
+                    value={newMessage} onChange={event => setNewMessage(event.target.value)}
+                    className="min-w-0 flex-1 rounded-xl border border-transparent bg-muted px-4 py-3 text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground focus:border-accent" />
+                <button type="submit" disabled={isSending || !newMessage.trim()} aria-label="Enviar mensagem"
+                    className="shrink-0 rounded-xl bg-accent p-3 text-accent-foreground shadow-sm hover:bg-accent/90 disabled:opacity-50">
+                    <Send className="size-5" />
+                </button>
+            </form>
+        </div>
+    </>
 }

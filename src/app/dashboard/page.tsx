@@ -1,156 +1,118 @@
-import { createClient } from "@/lib/supabase/server";
-import Link from "next/link";
-import { Joystick, BookOpen, History, Users } from "lucide-react";
-import { WalletOverview } from "@/components/dashboard/wallet-overview";
-import { BannerDisplay } from "@/components/dashboard/banner-display";
-import { GlobalChat } from "@/components/dashboard/global-chat";
+import Link from 'next/link'
+import { ArrowRight, BookOpen, Bot, CircleHelp, History, ShieldCheck, Users, Wallet } from 'lucide-react'
+import { BannerDisplay } from '@/components/dashboard/banner-display'
+import { GlobalChat } from '@/components/dashboard/global-chat'
+import { SuecaHand } from '@/components/sueca-hand'
+import { dashboardAccount, dashboardParticipation, dashboardSession } from './dashboard-data'
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-dynamic'
+
+const shortcuts = [
+    { href: '/dashboard/tutorial', icon: BookOpen, label: 'Como jogar' },
+    { href: '/dashboard/chat', icon: Users, label: 'Amigos e chat' },
+    { href: '/dashboard/history', icon: History, label: 'Histórico' },
+    { href: '/dashboard/wallet', icon: Wallet, label: 'Créditos de teste' },
+    { href: '/dashboard/responsible', icon: ShieldCheck, label: 'Gerir uma pausa' },
+    { href: '/dashboard/support', icon: CircleHelp, label: 'Pedir apoio' },
+]
+
+type Table = { id: string; status: string }
+type Participation = Awaited<ReturnType<typeof dashboardParticipation>>
+
+function nextStep({ status, pauseEnd }: Participation, hasProfile: boolean, active: Table | null) {
+    if (status === 'paused') return {
+        title: 'Participação em pausa',
+        detail: `Até ${pauseEnd} (hora de Moçambique), não pode participar online nem adicionar créditos. Pode consultar a conta e pedir apoio.`,
+        href: '/dashboard/responsible', label: 'Consultar pausa',
+    }
+    if (status === 'suspended') return {
+        title: 'Operações suspensas',
+        detail: 'Novas mesas e operações com créditos de teste estão temporariamente indisponíveis.',
+        href: '/dashboard/support', label: 'Contactar o apoio',
+    }
+    if (!hasProfile || status === 'unavailable') return {
+        title: 'Participação por verificar',
+        detail: 'Não foi possível confirmar os dados da conta ou o estado da participação online. Se o problema persistir, contacte o apoio.',
+        href: '/dashboard/support', label: 'Contactar o apoio',
+    }
+    if (status === 'confirm') return {
+        title: 'Antes da primeira mesa',
+        detail: 'Confirme que reside e participa em Moçambique e aceite os termos da demonstração. O treino com bots dispensa esta declaração.',
+        href: '/dashboard/responsible', label: 'Confirmar elegibilidade',
+    }
+    if (active) return {
+        title: active.status === 'playing' ? 'Partida em curso' : 'Mesa em espera',
+        detail: active.status === 'playing' ? 'Pode voltar à sua mesa. O tempo de jogada continua a contar.' : 'Já tem lugar numa mesa. A partida começa quando os quatro lugares estiverem ocupados.',
+        href: `/dashboard/play/${active.id}`, label: 'Voltar à mesa',
+    }
+    return {
+        title: 'Sueca em dupla',
+        detail: 'Escolha uma mesa ou crie a sua. As entradas usam apenas créditos de teste, sem valor monetário.',
+        href: '/dashboard/play', label: 'Ver mesas online',
+    }
+}
 
 export default async function DashboardPage() {
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) return null;
-
-    let { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-
-    if (!profile) {
-        const { data: newProfile, error: profileError } = await supabase
-            .from("profiles")
-            .insert({
-                id: user.id,
-                username: user.user_metadata.full_name || user.email?.split("@")[0] || "Jogador",
-                avatar_url: user.user_metadata.avatar_url,
-            })
-            .select()
-            .single();
-        if (!profileError) profile = newProfile;
-    }
-
-    let { data: wallet } = await supabase
-        .from("wallets")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
-
-    if (!wallet) {
-        const { data: newWallet, error: walletError } = await supabase
-            .from("wallets")
-            .insert({ user_id: user.id, balance: 0.00, currency: 'MZN' })
-            .select()
-            .single();
-        if (!walletError) wallet = newWallet;
-    }
-
-    const firstName = profile?.username ? profile.username.split(" ")[0] : "Jogador";
-
-    const navCards = [
-        {
-            href: '/dashboard/play',
-            icon: <Joystick className="h-5 w-5" />,
-            label: 'Jogar',
-            sublabel: 'Encontrar mesa ou criar',
-            color: 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground',
-            badge: null,
-        },
-        {
-            href: '/dashboard/training',
-            icon: <Joystick className="h-5 w-5" />,
-            label: 'Treino',
-            sublabel: 'Praticar com bots',
-            color: 'bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground',
-            badge: 'Grátis',
-        },
-        {
-            href: '/dashboard/chat',
-            icon: <Users className="h-5 w-5" />,
-            label: 'Amigos',
-            sublabel: 'Chat e pedidos',
-            color: 'bg-violet-500/10 text-violet-600 group-hover:bg-violet-500 group-hover:text-white',
-            badge: null,
-        },
-        {
-            href: '/dashboard/history',
-            icon: <History className="h-5 w-5" />,
-            label: 'Histórico',
-            sublabel: 'Jogos e transações',
-            color: 'bg-muted text-muted-foreground group-hover:bg-foreground group-hover:text-background',
-            badge: null,
-        },
-        {
-            href: '/dashboard/tutorial',
-            icon: <BookOpen className="h-5 w-5" />,
-            label: 'Tutorial',
-            sublabel: 'Como jogar',
-            color: 'bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white',
-            badge: null,
-        },
-    ];
+    const { user, supabase } = await dashboardSession()
+    const [{ profile, isAdmin, balance }, participation, active] = await Promise.all([
+        dashboardAccount(),
+        dashboardParticipation(),
+        supabase.from('games')
+            .select('id, status, game_players!inner(user_id)')
+            .eq('game_players.user_id', user.id)
+            .in('status', ['playing', 'waiting'])
+            .order('status')
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+    ])
+    const username = profile?.username?.trim() || 'Jogador'
+    const hasProfile = !!profile?.birth_date && !profile.is_banned
+    const action = nextStep(participation, hasProfile, active.data)
+    const ready = participation.status === 'ready' && hasProfile
 
     return (
-        <div className="space-y-5">
-            {/* Greeting */}
-            <h1 className="text-xl font-bold text-foreground">
-                Olá, {firstName}! 👋
-            </h1>
-
-            {/* Main Layout: Left column + Right column (chat) */}
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
-
-                {/* LEFT: wallet + banner + nav cards */}
-                <div className="space-y-5">
-                    {/* Wallet + Banner row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <WalletOverview initialBalance={wallet?.balance || 0} userId={user.id} />
-                        <BannerDisplay position="dashboard_top" />
-                    </div>
-
-                    {/* Quick Nav */}
-                    <div>
-                        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Acesso Rápido</h2>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-                            {navCards.map((card) => (
-                                <Link
-                                    key={card.href}
-                                    href={card.href}
-                                    className="group relative flex items-center gap-3 rounded-xl bg-card p-4 shadow-sm border border-border hover:shadow-md hover:border-accent/20 transition-all hover:scale-[1.02]"
-                                >
-                                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${card.color}`}>
-                                        {card.icon}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <p className="font-bold text-foreground text-sm leading-tight">{card.label}</p>
-                                            {card.badge && (
-                                                <span className="text-[9px] font-black bg-accent text-accent-foreground px-1.5 py-0.5 rounded-full uppercase">{card.badge}</span>
-                                            )}
-                                        </div>
-                                        <p className="text-xs text-muted-foreground leading-tight mt-0.5 truncate">{card.sublabel}</p>
-                                    </div>
-                                </Link>
-                            ))}
+        <div className="mx-auto max-w-7xl space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h1 className="min-w-0 text-xl font-bold [overflow-wrap:anywhere]">Olá, {username.split(/\s+/)[0]}!</h1>
+                {isAdmin && <Link className="text-sm font-semibold text-primary underline md:hidden" href="/admin">Administração</Link>}
+            </div>
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="min-w-0 space-y-5">
+                    <section className={`relative isolate overflow-hidden rounded-2xl border border-[#316450] bg-linear-to-br from-[#144939] to-[#0c2d24] p-5 text-[#fff9e9] sm:p-7 ${ready ? 'lg:pr-[31%]' : ''}`} aria-labelledby="next-step">
+                        {ready && <SuecaHand className="absolute -right-5 -bottom-3 -z-10 hidden w-[32%] lg:block" />}
+                        <div className="max-w-xl">
+                            <h2 id="next-step" className="font-serif text-3xl font-bold">{action.title}</h2>
+                            <p className="mt-3 text-sm leading-6 text-[#d3e2dc]">{action.detail}</p>
+                            {ready && active.error && <p role="alert" className="mt-2 text-sm">Não foi possível verificar se já tem uma mesa.</p>}
+                            {ready && !active.data && balance === 0 && (
+                                <Link href="/dashboard/wallet" className="mt-2 inline-block text-sm font-semibold text-[#eaca73] underline underline-offset-4">Consultar disponibilidade de créditos</Link>
+                            )}
                         </div>
-                    </div>
+                        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                            <Link href={action.href} prefetch={false} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-foreground hover:bg-[#eaca73]">
+                                {action.label} <ArrowRight aria-hidden size={18} />
+                            </Link>
+                            {participation.status !== 'paused' && (
+                                <Link href="/dashboard/training" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+                                    <Bot aria-hidden size={19} /> Treinar com bots
+                                </Link>
+                            )}
+                        </div>
+                    </section>
+                    <nav aria-label="Acesso rápido" className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
+                        {shortcuts.map(({ href, label, icon: Icon }) => (
+                            <Link key={href} href={href} className="flex min-h-18 items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 text-sm font-semibold hover:border-accent focus-visible:outline-2 sm:px-4">
+                                <Icon size={20} aria-hidden className="shrink-0 text-primary" /> {label}
+                            </Link>
+                        ))}
+                    </nav>
+                    {ready && <BannerDisplay position="dashboard_top" />}
                 </div>
-
-                {/* RIGHT: Global Chat */}
-                <div className="lg:sticky lg:top-4">
-                    <div className="h-[420px] lg:h-[500px]">
-                        <GlobalChat
-                            currentUserId={user.id}
-                            currentUsername={profile?.username || user.email?.split('@')[0] || 'Jogador'}
-                            currentAvatarUrl={profile?.avatar_url || user.user_metadata?.avatar_url || null}
-                        />
-                    </div>
+                <div className="h-[420px] min-w-0 xl:sticky xl:top-4 xl:h-[500px]">
+                    <GlobalChat currentUserId={user.id} currentUsername={username} currentAvatarUrl={profile?.avatar_url || null} />
                 </div>
             </div>
         </div>
-    );
+    )
 }

@@ -1,56 +1,34 @@
-# ApostaNaSueca 🎴
+# ApostaNaSueca / Clube da Sueca
 
-Bem-vindo ao **ApostaNaSueca**, a plataforma moderna para jogar Sueca online com apostas reais, inspirada no design da Apple.
+Aplicação web de Sueca online para Moçambique, em beta com créditos fictícios. Não há cobrança, pagamentos móveis nem levantamentos. Todos os saldos de teste serão repostos a zero no lançamento oficial. A licença e o prestador de pagamentos da futura operação estão pendentes.
 
-## 🚀 Funcionalidades
+## Preparação para avaliação independente
 
-- **Autenticação Completa**: Login, Registo, Recuperação de Password.
-- **Carteira Digital**: Depósitos via MB Way (simulado), Levantamentos, Histórico de Transações.
-- **Jogo Multiplayer**:
-  - Lobby em tempo real.
-  - Mesas de Sueca com apostas variadas (1€ a 20€).
-  - Lógica de jogo completa (distribuição, trunfo, jogadas, pontuação).
-  - Realtime updates com Supabase.
-- **Painel Administrativo**: Gestão de utilizadores e aprovação de saques.
-- **PWA**: Instale no seu telemóvel como uma app nativa.
+Consulte a [publicação da beta e a sequência de migrações](docs/gli/publicacao-beta.md). Para reproduzir o manifesto da prova de uma hora com os ficheiros originais, use a revisão `db1bf57`.
 
-## 🛠️ Tecnologias
+Consulte o [dossiê GLI](docs/gli/README.md), a [matriz de requisitos](docs/gli/matriz.md) e o [ensaio de capacidade](docs/multiplayer-capacidade.md). A versão local continua em beta. As migrações e a capacidade do serviço alojado exigem validação em homologação antes de uma publicação.
 
-- **Frontend**: Next.js 14 (App Router), React, Tailwind CSS.
-- **Backend**: Supabase (Database, Auth, Realtime).
-- **Linguagem**: TypeScript.
+A [homologação móvel local](docs/gli/entregas-realtime.md) usa 140 contas sintéticas e o perfil gratuito como referência. Com PostgreSQL 17 local, `npm run test:capacity` e `npm run test:offers` executam os cenários SQL reduzidos. Para testar com Auth, PostgREST e WebSockets, seguir o procedimento `local:start` a `local:stop`. Para conferir a execução prolongada arquivada, usar `npm run gli:deliveries`. Para a [revisão de continuidade](docs/gli/continuidade.md), usar `npm run gli:continuity`. Conferir a [versão verificada por WebSockets](docs/gli/websockets.md) com `npm run gli:verify -- docs/gli/evidencias/websockets/amostra` e gerar a pasta de consulta com `npm run gli:kit`. A [recolha do gerador](docs/gli/submissao.md) usa `npm run gli:evidence -- 1000`.
 
-## ⚙️ Configuração
+## Desenvolvimento
 
-1.  **Clonar o repositório**
-2.  **Instalar dependências**:
-    ```bash
-    npm install
-    ```
-3.  **Configurar Variáveis de Ambiente**:
-    Copie `.env.local.example` para `.env.local` e preencha as chaves do Supabase.
-    ```bash
-    cp .env.local.example .env.local
-    ```
-    Você precisa de criar um projeto no [Supabase](https://supabase.com) e obter a `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+Instale as dependências com `npm install`, configure as variáveis documentadas em `.env.local.example` e execute `npm run dev`. As versões efetivas de Next.js e React estão em `package.json`.
 
-4.  **Configurar Base de Dados**:
-    Execute o script `src/lib/supabase/schema.sql` no SQL Editor do seu projeto Supabase para criar as tabelas e triggers.
+A base de dados tem migrações incrementais em `supabase/migrations`. O schema inicial isolado não representa o estado atual. Valide a sequência num projeto de teste e confirme o histórico instalado antes de atualizar uma base existente. As migrações da auditoria não foram aplicadas em produção por este trabalho.
 
-5.  **Correr localmente**:
-    ```bash
-    npm run dev
-    ```
+`PLATFORM_MODE=beta` e a configuração privada da base de dados controlam a disponibilização de créditos de teste. Um modo diferente não ativa pagamentos reais. Nunca exponha a service role em variáveis `NEXT_PUBLIC_*`.
 
-## 📱 PWA
+## Experiência atual
 
-Para testar o PWA, faça o build de produção e inicie o servidor:
-```bash
-npm run build
-npm start
-```
-Abra no navegador e clique no ícone de "Adicionar ao Ecrã Principal" (telemóvel) ou "Instalar" (Chrome desktop).
+- Demonstração e treino com bots; mesas multiplayer através do navegador.
+- Carteira de créditos fictícios com histórico paginado.
+- Suporte com pedidos persistentes, estados, mensagens e atendimento administrativo. Sem SLA garantido no beta.
+- Não existe suporte offline nem promessa de instalação PWA. Use uma ligação à internet; não são necessárias aplicações externas.
 
-## 📄 Licença
+## Verificação e lançamento
 
-Privado.
+Execute `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:db`. O lint falha com qualquer aviso. A revisão em `auditoria/2026-09-24` documenta os achados e os limites dos testes. A validação do ambiente publicado, de quatro contas simultâneas e das políticas instaladas exige um ambiente de teste configurado.
+
+Antes de qualquer operação com dinheiro real são necessários os processos de licença, prestador de pagamentos, verificação de identidade, política de privacidade final e reconciliação financeira. Este beta não os ativa.
+
+Projeto privado.

@@ -17,9 +17,8 @@ export async function updateSession(request: NextRequest) {
                     return request.cookies.getAll()
                 },
                 setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-                    cookiesToSet.forEach(({ name, value, options }) =>
-                        // @ts-ignore
-                        request.cookies.set(name, value, options)
+                    cookiesToSet.forEach(({ name, value }) =>
+                        request.cookies.set(name, value)
                     )
                     response = NextResponse.next({
                         request: {

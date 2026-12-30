@@ -1,0 +1,720 @@
+{
+  "startedAt": "2026-12-29T20:17:46.068Z",
+  "endedAt": "2026-12-29T20:25:49.744Z",
+  "target": "local-supabase",
+  "seed": "sueca-free-25-v1",
+  "cycles": 1,
+  "requestedMinutes": 7,
+  "actualLiveMs": 429593.18,
+  "totalMs": 483675.44,
+  "peakSockets": 140,
+  "openedSockets": 165,
+  "boards": 25,
+  "accounts": 140,
+  "waiting": 20,
+  "seekers": 20,
+  "communitySubscribers": 10,
+  "seatChanges": 0,
+  "peakRecovering": 4,
+  "combined": {
+    "total": 15503,
+    "peakPerSecond": 73
+  },
+  "outgoingJoins": {
+    "total": 795,
+    "peakPerSecond": 19
+  },
+  "incoming": {
+    "total": 11452,
+    "peakPerSecond": 55
+  },
+  "postgresChanges": {
+    "total": 6506,
+    "peakPerSecond": 36
+  },
+  "refreshCalls": {
+    "total": 140,
+    "peakPerSecond": 1
+  },
+  "counts": {
+    "finished": 25,
+    "receipts": 100,
+    "auto": 0,
+    "chats": 275,
+    "cards": 1000,
+    "decks": 25,
+    "unfinished": 0,
+    "total": "14000.00",
+    "debits": 100
+  },
+  "triage": {
+    "partners": 54,
+    "opponents": 116,
+    "rematch": 29,
+    "reviewed": 357,
+    "excluded": 0
+  },
+  "counter": {
+    "manual": 1000,
+    "finished": 25,
+    "views": 4100,
+    "heartbeat": 1033,
+    "lobby": 1057,
+    "search": 529,
+    "tableSent": 275,
+    "tableReceived": 1075,
+    "missedChatRecovered": 25,
+    "privateSent": 43,
+    "privateReceived": 43,
+    "communitySent": 19,
+    "communityReceived": 190,
+    "refreshed": 140,
+    "gameEvents": 3975,
+    "walletEvents": 190,
+    "repeatedMessageIds": 25,
+    "offlineSeats": 25,
+    "handRecovery": 25,
+    "unexpectedDisconnects": 0,
+    "duplicateEvents": 0
+  },
+  "delivery": {
+    "matched": 3975,
+    "missing": 0,
+    "duplicate": 0,
+    "opening": 0,
+    "returning": 0,
+    "unknown": 0
+  },
+  "network": {
+    "model": "scheduled added delay only, excluding server, timers and FIFO waits",
+    "tailProbabilityPerLeg": 0.01,
+    "profiles": {
+      "4G": {
+        "players": 112,
+        "tails": 254,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 6717,
+          "min": 55,
+          "p50": 79,
+          "p95": 103,
+          "p99": 105,
+          "max": 271
+        },
+        "httpDownMs": {
+          "n": 6717,
+          "min": 55,
+          "p50": 80,
+          "p95": 104,
+          "p99": 105,
+          "max": 279
+        },
+        "httpRttMs": {
+          "n": 6717,
+          "min": 110,
+          "p50": 160,
+          "p95": 197,
+          "p99": 292,
+          "max": 512
+        },
+        "wsUpMs": {
+          "n": 3246,
+          "min": 55,
+          "p50": 81,
+          "p95": 103,
+          "p99": 105,
+          "max": 265
+        },
+        "wsDownMs": {
+          "n": 9170,
+          "min": 55,
+          "p50": 80,
+          "p95": 103,
+          "p99": 181,
+          "max": 278
+        }
+      },
+      "3G": {
+        "players": 28,
+        "tails": 62,
+        "unsentOnClose": 0,
+        "httpUpMs": {
+          "n": 1670,
+          "min": 155,
+          "p50": 207,
+          "p95": 257,
+          "p99": 398,
+          "max": 596
+        },
+        "httpDownMs": {
+          "n": 1670,
+          "min": 155,
+          "p50": 211,
+          "p95": 255,
+          "p99": 260,
+          "max": 519
+        },
+        "httpRttMs": {
+          "n": 1670,
+          "min": 316,
+          "p50": 417,
+          "p95": 495,
+          "p99": 664,
+          "max": 849
+        },
+        "wsUpMs": {
+          "n": 807,
+          "min": 155,
+          "p50": 206,
+          "p95": 257,
+          "p99": 260,
+          "max": 600
+        },
+        "wsDownMs": {
+          "n": 2282,
+          "min": 155,
+          "p50": 209,
+          "p95": 257,
+          "p99": 260,
+          "max": 564
+        }
+      }
+    }
+  },
+  "timings": {
+    "clockRtt": {
+      "n": 30,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 1,
+      "max": 1
+    },
+    "clockAbsoluteOffset": {
+      "n": 30,
+      "min": 0,
+      "p50": 1,
+      "p95": 1,
+      "p99": 1.5,
+      "max": 1.5
+    },
+    "process_create_game": {
+      "n": 45,
+      "min": 138.94,
+      "p50": 196.65,
+      "p95": 466.75,
+      "p99": 495.91,
+      "max": 495.91
+    },
+    "list_waiting_games": {
+      "n": 1587,
+      "min": 122.54,
+      "p50": 186.61,
+      "p95": 466.26,
+      "p99": 514.15,
+      "max": 732.06
+    },
+    "dashboard_heartbeat": {
+      "n": 1033,
+      "min": 123.58,
+      "p50": 187.08,
+      "p95": 467.54,
+      "p99": 531.27,
+      "max": 871
+    },
+    "process_join_game": {
+      "n": 75,
+      "min": 138.94,
+      "p50": 187.19,
+      "p95": 484.2,
+      "p99": 656.06,
+      "max": 656.06
+    },
+    "get_table_state": {
+      "n": 4100,
+      "min": 118.02,
+      "p50": 186.38,
+      "p95": 467.77,
+      "p99": 516.39,
+      "max": 839.97
+    },
+    "sendPrivate": {
+      "n": 43,
+      "min": 140.88,
+      "p50": 187.48,
+      "p95": 478.41,
+      "p99": 712.25,
+      "max": 712.25
+    },
+    "privateChat": {
+      "n": 43,
+      "min": 172.69,
+      "p50": 303.38,
+      "p95": 510.66,
+      "p99": 830.99,
+      "max": 830.99
+    },
+    "process_play_card": {
+      "n": 1000,
+      "min": 123.25,
+      "p50": 187.93,
+      "p95": 481.84,
+      "p99": 518.34,
+      "max": 776.44
+    },
+    "playToAllViews": {
+      "n": 975,
+      "min": 373.3,
+      "p50": 827.32,
+      "p95": 1043.28,
+      "p99": 1183.28,
+      "max": 1264.47
+    },
+    "ackToAllViews": {
+      "n": 975,
+      "min": 210.88,
+      "p50": 593.23,
+      "p95": 759.84,
+      "p99": 900.46,
+      "max": 1063.55
+    },
+    "sendCommunity": {
+      "n": 19,
+      "min": 148.09,
+      "p50": 186.6,
+      "p95": 482.4,
+      "p99": 482.4,
+      "max": 482.4
+    },
+    "communityChat": {
+      "n": 19,
+      "min": 403.69,
+      "p50": 442.91,
+      "p95": 622.11,
+      "p99": 622.11,
+      "max": 622.11
+    },
+    "refreshSession": {
+      "n": 140,
+      "min": 186.38,
+      "p50": 233.77,
+      "p95": 521.66,
+      "p99": 546.76,
+      "max": 574.29
+    },
+    "send_game_message": {
+      "n": 300,
+      "min": 124.96,
+      "p50": 186.57,
+      "p95": 466.55,
+      "p99": 500.11,
+      "max": 762.36
+    },
+    "tableChat": {
+      "n": 275,
+      "min": 220.23,
+      "p50": 390.74,
+      "p95": 573.74,
+      "p99": 855.09,
+      "max": 929.34
+    },
+    "recoverTableChat": {
+      "n": 25,
+      "min": 131.58,
+      "p50": 176.99,
+      "p95": 450.36,
+      "p99": 467.8,
+      "max": 467.8
+    },
+    "reconnectToRestoredView": {
+      "n": 25,
+      "min": 680.55,
+      "p50": 997.01,
+      "p95": 1866.87,
+      "p99": 2021.14,
+      "max": 2021.14
+    },
+    "offlineAndRecovery": {
+      "n": 25,
+      "min": 3688.89,
+      "p50": 4794.82,
+      "p95": 5871.37,
+      "p99": 6320,
+      "max": 6320
+    },
+    "process_cancel_game": {
+      "n": 20,
+      "min": 139.27,
+      "p50": 202.76,
+      "p95": 485.58,
+      "p99": 531.85,
+      "max": 531.85
+    }
+  },
+  "observations": [
+    {
+      "s": 0.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 0,
+      "finished": 0,
+      "moves": 0,
+      "chat": 0,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 15,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 9,
+      "finished": 0,
+      "moves": 4,
+      "chat": 3,
+      "recoveries": 0,
+      "renewed": 0,
+      "peakMessages": 65
+    },
+    {
+      "s": 30.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 17,
+      "finished": 0,
+      "moves": 23,
+      "chat": 6,
+      "recoveries": 0,
+      "renewed": 6,
+      "peakMessages": 65
+    },
+    {
+      "s": 45.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 54,
+      "chat": 18,
+      "recoveries": 0,
+      "renewed": 12,
+      "peakMessages": 65
+    },
+    {
+      "s": 60.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 95,
+      "chat": 28,
+      "recoveries": 0,
+      "renewed": 18,
+      "peakMessages": 65
+    },
+    {
+      "s": 75.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 134,
+      "chat": 42,
+      "recoveries": 0,
+      "renewed": 24,
+      "peakMessages": 65
+    },
+    {
+      "s": 90.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 174,
+      "chat": 53,
+      "recoveries": 0,
+      "renewed": 30,
+      "peakMessages": 65
+    },
+    {
+      "s": 105,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 213,
+      "chat": 67,
+      "recoveries": 0,
+      "renewed": 36,
+      "peakMessages": 65
+    },
+    {
+      "s": 120.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 253,
+      "chat": 78,
+      "recoveries": 0,
+      "renewed": 42,
+      "peakMessages": 65
+    },
+    {
+      "s": 135.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 138,
+      "playing": 25,
+      "finished": 0,
+      "moves": 295,
+      "chat": 92,
+      "recoveries": 1,
+      "renewed": 47,
+      "peakMessages": 65
+    },
+    {
+      "s": 150.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 138,
+      "playing": 25,
+      "finished": 0,
+      "moves": 332,
+      "chat": 115,
+      "recoveries": 9,
+      "renewed": 53,
+      "peakMessages": 70
+    },
+    {
+      "s": 165.02,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 138,
+      "playing": 25,
+      "finished": 0,
+      "moves": 374,
+      "chat": 134,
+      "recoveries": 18,
+      "renewed": 59,
+      "peakMessages": 70
+    },
+    {
+      "s": 180.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 413,
+      "chat": 152,
+      "recoveries": 25,
+      "renewed": 65,
+      "peakMessages": 73
+    },
+    {
+      "s": 195.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 452,
+      "chat": 165,
+      "recoveries": 25,
+      "renewed": 71,
+      "peakMessages": 73
+    },
+    {
+      "s": 210.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 494,
+      "chat": 175,
+      "recoveries": 25,
+      "renewed": 77,
+      "peakMessages": 73
+    },
+    {
+      "s": 225.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 533,
+      "chat": 189,
+      "recoveries": 25,
+      "renewed": 83,
+      "peakMessages": 73
+    },
+    {
+      "s": 240,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 573,
+      "chat": 201,
+      "recoveries": 25,
+      "renewed": 89,
+      "peakMessages": 73
+    },
+    {
+      "s": 255.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 612,
+      "chat": 212,
+      "recoveries": 25,
+      "renewed": 94,
+      "peakMessages": 73
+    },
+    {
+      "s": 270.02,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 652,
+      "chat": 225,
+      "recoveries": 25,
+      "renewed": 100,
+      "peakMessages": 73
+    },
+    {
+      "s": 285.01,
+      "rttMs": 0,
+      "offsetMs": 0,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 693,
+      "chat": 236,
+      "recoveries": 25,
+      "renewed": 106,
+      "peakMessages": 73
+    },
+    {
+      "s": 300,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 732,
+      "chat": 250,
+      "recoveries": 25,
+      "renewed": 112,
+      "peakMessages": 73
+    },
+    {
+      "s": 315.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 772,
+      "chat": 261,
+      "recoveries": 25,
+      "renewed": 118,
+      "peakMessages": 73
+    },
+    {
+      "s": 330.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 813,
+      "chat": 274,
+      "recoveries": 25,
+      "renewed": 124,
+      "peakMessages": 73
+    },
+    {
+      "s": 345.01,
+      "rttMs": 1,
+      "offsetMs": 1.5,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 852,
+      "chat": 286,
+      "recoveries": 25,
+      "renewed": 130,
+      "peakMessages": 73
+    },
+    {
+      "s": 360.02,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 25,
+      "finished": 0,
+      "moves": 893,
+      "chat": 297,
+      "recoveries": 25,
+      "renewed": 136,
+      "peakMessages": 73
+    },
+    {
+      "s": 375.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 24,
+      "finished": 0,
+      "moves": 932,
+      "chat": 312,
+      "recoveries": 25,
+      "renewed": 140,
+      "peakMessages": 73
+    },
+    {
+      "s": 390.01,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 16,
+      "finished": 9,
+      "moves": 968,
+      "chat": 322,
+      "recoveries": 25,
+      "renewed": 140,
+      "peakMessages": 73
+    },
+    {
+      "s": 405.02,
+      "rttMs": 0,
+      "offsetMs": 1,
+      "sockets": 140,
+      "playing": 7,
+      "finished": 17,
+      "moves": 991,
+      "chat": 333,
+      "recoveries": 25,
+      "renewed": 140,
+      "peakMessages": 73
+    }
+  ]
+}

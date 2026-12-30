@@ -1,29 +1,35 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { GameTable } from '@/features/game/game-table'
-import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
+
+type TrainingUser = NonNullable<ComponentProps<typeof GameTable>['currentUser']>
 
 export default function TrainingPage() {
-    const router = useRouter()
-    const [user, setUser] = useState<any>({ id: 'human', profiles: { username: 'Você', avatar_url: null } })
-    const supabase = createClient()
+    const [user, setUser] = useState<TrainingUser>({ id: 'human', profiles: { username: 'Você', avatar_url: null } })
+    const [supabase] = useState(createClient)
 
     useEffect(() => {
         const fetchUser = async () => {
             const { data: { user: authUser } } = await supabase.auth.getUser()
             if (authUser) {
-                const { data: profile } = await supabase.from('profiles').select('*').eq('id', authUser.id).single()
-                setUser(profile ? { ...authUser, profiles: profile } : authUser)
+                const { data: profile } = await supabase.from('profiles').select('username,avatar_url').eq('id', authUser.id).single()
+                const avatar = profile?.avatar_url || authUser.user_metadata?.avatar_url
+                setUser({
+                    id: authUser.id,
+                    profiles: {
+                        username: typeof profile?.username === 'string' && profile.username || 'Você',
+                        avatar_url: typeof avatar === 'string' ? avatar : null,
+                    },
+                })
             }
         }
         fetchUser()
     }, [supabase])
 
     return (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-ios-gray6">
+        <div className="fixed inset-0 z-50 h-dvh overflow-hidden bg-ios-gray6">
             <GameTable
                 isTraining={true}
                 currentUser={user}

@@ -2,29 +2,33 @@
 
 import { useEffect, useState } from 'react'
 import { getAllAffiliates, updateAffiliateStatus, payAffiliate } from '@/features/affiliates/actions'
+import type { Affiliate, AffiliateStatus } from '@/features/affiliates/types'
 import { Users, Check, X, DollarSign, Ban } from 'lucide-react'
 import Link from 'next/link'
 
 export default function AdminAffiliatesPage() {
-    const [affiliates, setAffiliates] = useState<any[]>([])
+    const [affiliates, setAffiliates] = useState<Affiliate[]>([])
+    const [revision, setRevision] = useState(0)
     const [loading, setLoading] = useState(true)
     const [message, setMessage] = useState('')
     const [payingId, setPayingId] = useState<string | null>(null)
     const [payAmount, setPayAmount] = useState('')
 
-    useEffect(() => { loadData() }, [])
 
-    async function loadData() {
-        setLoading(true)
-        const result = await getAllAffiliates()
-        if (result.affiliates) setAffiliates(result.affiliates)
-        setLoading(false)
-    }
+    useEffect(() => {
+        let current = true
+        getAllAffiliates().then(result => {
+            if (!current) return
+            if (result.affiliates) setAffiliates(result.affiliates)
+            setLoading(false)
+        })
+        return () => { current = false }
+    }, [revision])
 
-    async function handleStatusChange(id: string, status: string) {
+    async function handleStatusChange(id: string, status: AffiliateStatus) {
         const result = await updateAffiliateStatus(id, status)
         if (result.error) setMessage(`❌ ${result.error}`)
-        else { setMessage(`✅ Estado atualizado para ${status}`); loadData() }
+        else { setMessage(`✅ Estado atualizado para ${status}`); setRevision(value => value + 1) }
     }
 
     async function handlePay(affiliateId: string) {
@@ -32,12 +36,12 @@ export default function AdminAffiliatesPage() {
         if (isNaN(amount) || amount <= 0) { setMessage('❌ Valor inválido'); return }
         const result = await payAffiliate(affiliateId, amount)
         if (result.error) setMessage(`❌ ${result.error}`)
-        else { setMessage('✅ Pagamento processado!'); setPayingId(null); setPayAmount(''); loadData() }
+        else { setMessage('✅ Pagamento processado!'); setPayingId(null); setPayAmount(''); setRevision(value => value + 1) }
     }
 
     if (loading) return <div className="flex items-center justify-center py-20 text-muted-foreground">A carregar...</div>
 
-    const statusColors: Record<string, string> = {
+    const statusColors: Record<AffiliateStatus, string> = {
         pending: 'bg-yellow-500/10 text-yellow-500',
         approved: 'bg-success/10 text-success',
         rejected: 'bg-red-500/10 text-red-400',
@@ -74,7 +78,7 @@ export default function AdminAffiliatesPage() {
                                         <div className="flex items-center gap-3">
                                             <div>
                                                 <span className="font-semibold text-foreground">
-                                                    {(aff.profile as any)?.username || 'Utilizador'}
+                                                    {aff.profile?.username || 'Utilizador'}
                                                 </span>
                                                 <span className={`ml-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${statusColors[aff.status] || 'bg-muted'}`}>
                                                     {aff.status}

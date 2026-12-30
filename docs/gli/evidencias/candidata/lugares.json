@@ -1,0 +1,89 @@
+{
+  "measuredAt": "2026-12-29T23:02:23.208Z",
+  "elapsedMs": 64855.33,
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "target": "disposable-native-postgresql",
+  "syntheticAccounts": 217,
+  "connections": 9,
+  "eligibility": {
+    "nonDeclaredDenied": true,
+    "wrongCountryDenied": true,
+    "missingTermsDenied": true,
+    "selfExclusionRechecked": true,
+    "ownAndOccupiedExcluded": true,
+    "balanceRechecked": true,
+    "onlyAffordableBeyondFirstPage": true,
+    "foreignInvitationAndOfferDenied": true
+  },
+  "lastSeat": {
+    "simultaneousRequestsForOneOffer": 6,
+    "distinctOfferIds": 1,
+    "contenders": 4,
+    "confirmedBlockedBackends": 8,
+    "accepted": 1,
+    "unavailable": 3,
+    "matchingDuplicateReplies": 4,
+    "manualJoinReclassifiedAsRandom": false,
+    "dealDistinctCards": 40,
+    "seats": 4,
+    "debits": 4,
+    "invitations": 1,
+    "invited": 1,
+    "verified": 4
+  },
+  "deadlines": {
+    "proposals": 204,
+    "unanswered": 202,
+    "delayedresponses": 2,
+    "min_ms": 60223.64,
+    "max_ms": 61732.75,
+    "deadlineMs": 60000,
+    "bothBlockedBeforeExpiryMs": 4958,
+    "walletWaitExpired": true,
+    "tableWaitExpired": true,
+    "firstBatch": 200,
+    "parallelBatches": [
+      1,
+      0
+    ],
+    "afterRelease": 1,
+    "repeatedSweep": 0,
+    "pending": 0,
+    "newSeats": 0,
+    "newDebits": 0
+  },
+  "rollback": {
+    "injectedAfterFirstPosting": true,
+    "unchangedTables": 12,
+    "unchangedDeadline": true,
+    "concurrentRetries": 2,
+    "acceptedRetries": 1,
+    "laterRetryDenied": true,
+    "points": 120,
+    "draw": false,
+    "moves": 40,
+    "cards": 40,
+    "settlements": 1,
+    "commissions": 1,
+    "outcomes": 1,
+    "debits": 4,
+    "payments": 2,
+    "fee": 8,
+    "receipts": 4
+  },
+  "audit": {
+    "offers": 213,
+    "accepted": 1,
+    "declined": 3,
+    "unavailable": 5,
+    "expired": 204,
+    "discrepancies": 0
+  },
+  "ledger": {
+    "issued": 213,
+    "decisions": 213,
+    "open": 0,
+    "mismatches": 0,
+    "credits": "21700.00"
+  }
+}

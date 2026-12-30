@@ -1,0 +1,183 @@
+{
+  "measuredAt": "2026-12-29T22:07:39.263Z",
+  "target": "isolated-local-postgresql",
+  "elapsedMs": 483,
+  "scope": "functional failure handling, synthetic accounts, test credits only",
+  "postgres": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "pgcrypto": "1.3",
+  "functionSha256": "7477fd215df66ddc7daf912226b748cca7a0c75cefec492fb7e7b3e53b8bd902",
+  "dealerSha256": "8c00df557d076acae24fb0574b7e084e6232a54c9222158af30de45f56d0f588",
+  "migration": "20261229220300_validate_deck.sql",
+  "migrationSha256": "b38ab8245fd6529d7ff811e334c21f39677a51189e7c41b9e0bcdc75ccf1c476",
+  "testSha256": "daad1c12c49fab4196dcdb167705357a36026c0214f1a8953590965be740c76d",
+  "sample": {
+    "manifest": "entregas/amostra/manifesto.json",
+    "generatedAt": "2026-12-29T21:55:25.095Z",
+    "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+    "pgcrypto": "1.3",
+    "count": 1000,
+    "sampleSha256": "64f1ee10c5710bae225f236b16f9624c8be3ba257a2d2303343831332b8b86d3",
+    "functionSha256": "7477fd215df66ddc7daf912226b748cca7a0c75cefec492fb7e7b3e53b8bd902"
+  },
+  "generatorMatches": true,
+  "permissionsPreserved": true,
+  "clientExecutionDenied": true,
+  "before": {
+    "seats": 3,
+    "fourth_balance": 100,
+    "debits": 3,
+    "fourth_debits": 0
+  },
+  "cases": [
+    {
+      "name": "unavailable",
+      "sqlstate": "55000",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "null-deck",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "null-trump",
+      "sqlstate": "22023",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "duplicate",
+      "sqlstate": "22023",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "unknown-suit",
+      "sqlstate": "22023",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "unknown-rank",
+      "sqlstate": "22023",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "case-change",
+      "sqlstate": "22023",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "empty",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "short",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "long",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "zero-based",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    },
+    {
+      "name": "matrix",
+      "sqlstate": "2202E",
+      "draws": 1,
+      "handWrites": 0,
+      "unchanged": true,
+      "checkedViews": 5,
+      "visibleCards": 0,
+      "visibleTrump": false,
+      "fourthDebits": 0
+    }
+  ],
+  "after": {
+    "seats": 4,
+    "fourth_balance": 90,
+    "debits": 4,
+    "fourth_debits": 1
+  },
+  "recovery": {
+    "playing": true,
+    "handWrites": 4,
+    "hands": 4,
+    "cardsPerHand": 10,
+    "uniqueFaces": 40,
+    "tenthCardIsTrump": true,
+    "openingPosition": 1,
+    "privateViews": 4,
+    "outsiderBlocked": true,
+    "repeatJoinUnchanged": true
+  }
+}

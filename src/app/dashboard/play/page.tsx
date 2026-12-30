@@ -1,75 +1,43 @@
 import { createClient } from "@/lib/supabase/server";
-import { joinGame } from "./actions"; // Need to wrap joinGame in client component or form?
+import { joinGame } from "./actions";
+import { lobbyProblem } from "./lobby-problem";
 import { cancelGame } from "@/features/game/actions";
-import { PlusCircle, Search, User, Trash2 } from "lucide-react";
 import { CreateGameForm } from "./create-game-form";
+import { RandomTable } from "./random-table";
 import { LobbyGrid } from "@/features/game/components/lobby-grid";
-import Link from "next/link"; // Changed from 'lucide-react' to 'next/link'
-import Image from "next/image";
+import { fetchLobby } from "@/features/game/lobby";
 
 export const dynamic = 'force-dynamic';
 
 export default async function LobbyPage() {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // Reforco best-effort: expira mesas estagnadas (>10min) ao abrir o lobby.
-    // A garantia principal vem do pg_cron; isto so acelera quando ha trafego.
-    await supabase.rpc("expire_stale_games", { p_timeout_minutes: 10 });
-
-    const { data: games } = await supabase
-        .from("games")
-        .select("*, profiles:host_id(username, avatar_url), game_players(count)")
-        .eq("status", "waiting")
-        .order("created_at", { ascending: false });
-
-    const dbGames = games?.filter((g) => {
-        const players: any = g.game_players
-        return (players[0]?.count || 0) < 4
-    }) || [];
-
-    // Tó¡tica de Growth Hacking: Simular mesas sempre cheias/em jogo para criar perceó§ó£o de movimento
-    const dummyGames = [
-        {
-            id: 'dummy-1',
-            profiles: { username: 'RuiCosta89', avatar_url: null },
-            game_players: [{ count: 4 }],
-            stake: 5.0,
-            status: 'playing',
-            isDummy: true
-        },
-        {
-            id: 'dummy-2',
-            profiles: { username: 'Maria_PT', avatar_url: null },
-            game_players: [{ count: 4 }],
-            stake: 2.5,
-            status: 'playing',
-            isDummy: true
-        }
-    ];
-
-    const availableGames = [...dummyGames, ...dbGames];
+    const [{ data: { user } }, lobby] = await Promise.all([supabase.auth.getUser(), fetchLobby(supabase)]);
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold text-white sm:text-gray-900">Mesa de Jogo</h1>
-
-                <CreateGameForm />
+            <h1 className="font-serif text-3xl font-bold text-foreground">Mesas de jogo</h1>
+            <div className="grid gap-4 xl:grid-cols-2">
+                <RandomTable />
+                <section aria-labelledby="create-table" className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-5 [&_button]:text-accent-foreground">
+                    <h2 id="create-table" className="text-lg font-bold text-foreground">Criar uma mesa</h2>
+                    <CreateGameForm />
+                </section>
             </div>
 
             <LobbyGrid
-                initialGames={availableGames}
-                currentUser={user}
+                initialLobby={lobby}
+                currentUserId={user?.id}
                 onJoinGame={async (formData: FormData) => {
                     "use server"
                     const gId = formData.get('gameId') as string
-                    await joinGame(gId, formData)
+                    const result = await joinGame(gId, formData)
+                    return lobbyProblem('join', result.error)
                 }}
                 onCancelGame={async (formData: FormData) => {
                     "use server"
                     const gId = formData.get('gameId') as string
-                    await cancelGame(gId)
+                    const result = await cancelGame(gId)
+                    return lobbyProblem('cancel', result.error)
                 }}
             />
         </div>

@@ -5,6 +5,8 @@
 
 # testing
 /coverage
+/output/gli/
+/supabase/.temp/
 
 # next.js
 /.next/

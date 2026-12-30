@@ -1,0 +1,55 @@
+{
+  "source": "Transcrição dos contadores emitidos no stderr de node tests/mobile-soak.cjs final. A verificação falhou antes da emissão do relatório completo. Sem percentis disponíveis.",
+  "target": "local-supabase",
+  "status": "FAIL",
+  "reason": "online / Unexpected game delivery count",
+  "phase": "online",
+  "lastProgress": {
+    "s": 3600.01,
+    "rttMs": 0,
+    "offsetMs": 0,
+    "sockets": 140,
+    "playing": 18,
+    "finished": 132,
+    "moves": 5971,
+    "chat": 2137,
+    "recoveries": 150,
+    "renewed": 140,
+    "peakMessages": 71
+  },
+  "counter": {
+    "manual": 6000,
+    "finished": 150,
+    "views": 24600,
+    "heartbeat": 8835,
+    "lobby": 9057,
+    "search": 4529,
+    "tableSent": 1616,
+    "tableReceived": 6314,
+    "missedChatRecovered": 150,
+    "privateSent": 371,
+    "privateReceived": 371,
+    "communitySent": 159,
+    "communityReceived": 1590,
+    "refreshed": 140,
+    "gameEvents": 23851,
+    "walletEvents": 926,
+    "repeatedMessageIds": 150,
+    "offlineSeats": 150,
+    "handRecovery": 150,
+    "unexpectedDisconnects": 0,
+    "duplicateEvents": 0
+  },
+  "peak": 140,
+  "combined": {
+    "total": 91450,
+    "peakPerSecond": 71
+  },
+  "joins": {
+    "total": 1920,
+    "peakPerSecond": 19
+  },
+  "expectedGameEvents": 23850,
+  "delta": 1,
+  "scope": "duplicateEvents contabiliza chat. A origem da notificação de mesa excedente é indeterminada. As 20 mesas em espera foram canceladas a seguir, pela RPC dos próprios anfitriões."
+}

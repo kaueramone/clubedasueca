@@ -1,0 +1,106 @@
+{
+  "authMs": 292130,
+  "measuredAt": "2026-12-29T17:28:00.971Z",
+  "target": "isolated-local-supabase",
+  "accounts": 140,
+  "tables": 25,
+  "waiting": 20,
+  "seekers": 20,
+  "peakSockets": 140,
+  "openedSockets": 141,
+  "subscriptions": 665,
+  "reconnectMs": 556.36,
+  "liveMs": 183281.51,
+  "profileEvents": 316,
+  "profileRetries": 0,
+  "tableEvents": 4000,
+  "verifiedViews": 4104,
+  "onlineMoves": 1000,
+  "onlineFinished": 25,
+  "walletEvents": 172,
+  "privateEvents": 0,
+  "channelJoins": {
+    "total": 665,
+    "peakPerSecond": 24
+  },
+  "postgresChanges": {
+    "total": 4488,
+    "peakPerSecond": 48
+  },
+  "incomingFramesIncludingControl": {
+    "total": 6693,
+    "peakPerSecond": 58
+  },
+  "httpMs": {
+    "dashboard_heartbeat": {
+      "n": 316,
+      "p50": 13.3,
+      "p95": 56.56,
+      "p99": 329.47,
+      "max": 3283.53
+    },
+    "process_create_game": {
+      "n": 45,
+      "p50": 11.43,
+      "p95": 17.74,
+      "p99": 20.09,
+      "max": 20.09
+    },
+    "process_join_game": {
+      "n": 75,
+      "p50": 13.13,
+      "p95": 398.51,
+      "p99": 399.05,
+      "max": 399.05
+    },
+    "get_table_state": {
+      "n": 4104,
+      "p50": 17.17,
+      "p95": 58.34,
+      "p99": 225.42,
+      "max": 486.82
+    },
+    "list_waiting_games": {
+      "n": 820,
+      "p50": 11.06,
+      "p95": 22.44,
+      "p99": 43.18,
+      "max": 327.48
+    },
+    "process_play_card": {
+      "n": 1000,
+      "p50": 14.27,
+      "p95": 42.99,
+      "p99": 166.53,
+      "max": 3283.69
+    }
+  },
+  "ackToAllNotificationsMs": {
+    "n": 1000,
+    "p50": 117.4,
+    "p95": 239.33,
+    "p99": 397.54,
+    "max": 513.33
+  },
+  "ackToFourViewsMs": {
+    "n": 1000,
+    "p50": 152.22,
+    "p95": 325.54,
+    "p99": 472.99,
+    "max": 571.66
+  },
+  "playToFourViewsMs": {
+    "n": 1000,
+    "p50": 168.75,
+    "p95": 364.55,
+    "p99": 517.48,
+    "max": 3578.18
+  },
+  "cleanup": {
+    "automaticMoves": 0,
+    "cancelled": 20,
+    "finished": 25,
+    "moves": 1000,
+    "receipts": 100
+  }
+}

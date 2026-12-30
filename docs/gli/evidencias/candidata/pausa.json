@@ -1,0 +1,37 @@
+{
+  "measuredAt": "2026-12-29T23:01:18.131Z",
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "baseline": "20261229204000_single_game_start",
+  "detectedBefore": [
+    "atribuição do pedido",
+    "denúncia por mesa",
+    "expiração de propostas",
+    "pausa durante a espera",
+    "resposta antes do fecho",
+    "serialização de entradas",
+    "validação antes da distribuição"
+  ],
+  "controlsAfter": 27,
+  "legacySeatBlocked": true,
+  "legacySeatRecovered": true,
+  "pauseFirst": {
+    "status": "waiting",
+    "seats": 3,
+    "cards": 0,
+    "bets": 4,
+    "refunds": 1,
+    "net": -30
+  },
+  "dealFirst": {
+    "status": "playing",
+    "seats": 4,
+    "cards": 40,
+    "bets": 4,
+    "refunds": 0,
+    "net": -40
+  },
+  "simultaneousTables": 2,
+  "duplicateRefunds": 0,
+  "balancesChecked": 14,
+  "manualPlayDenied": true
+}

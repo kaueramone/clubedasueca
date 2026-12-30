@@ -1,0 +1,31 @@
+{
+  "measuredAt": "2026-12-29T23:42:18.9693672Z",
+  "target": "workspace-local",
+  "node": "v24.22.1",
+  "lint": {
+    "files": 168,
+    "errors": 0,
+    "warnings": 0,
+    "eslint": "9.39.2"
+  },
+  "exitCodes": {
+    "test": 0,
+    "test:db": 0,
+    "typecheck": 0,
+    "gli:continuity": 0,
+    "lint": 0,
+    "test:clock-monitor": 0,
+    "gli:deliveries": 0,
+    "gli:mobile": 0
+  },
+  "seconds": {
+    "test": 8.9,
+    "test:db": 8.5,
+    "typecheck": 3.3,
+    "gli:continuity": 0.5,
+    "lint": 9.3,
+    "test:clock-monitor": 0.6,
+    "gli:deliveries": 0.6,
+    "gli:mobile": 0.5
+  }
+}

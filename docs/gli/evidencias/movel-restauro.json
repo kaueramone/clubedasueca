@@ -1,0 +1,51 @@
+{
+  "measuredAt": "2026-12-29T18:06:04.538Z",
+  "target": "isolated-local-postgresql",
+  "method": "COPY binary in memory",
+  "scope": "selected data only, schema and grants rebuilt by migrations",
+  "tables": [
+    "auth.users",
+    "public.profiles",
+    "public.profile_cards",
+    "private.welcome_credits",
+    "private.participation_controls",
+    "public.wallets",
+    "public.user_metrics",
+    "public.user_vip",
+    "public.games",
+    "public.game_players",
+    "public.game_moves",
+    "public.transactions",
+    "public.audit_logs"
+  ],
+  "interruptedAfterMoves": 6,
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "exportMs": 5.82,
+  "archiveBytes": 8242,
+  "distinctClusters": true,
+  "destinationSetupMs": 10285.28,
+  "importMs": 59.29,
+  "checkMs": 21.53,
+  "exportCompleteToVerifiedRecoveryMs": 11405.12,
+  "verified": {
+    "matchingTables": 13,
+    "matchingHands": 4,
+    "matchingWallets": 4,
+    "balancePerPlayer": 90,
+    "unplayedCards": 34,
+    "turnAndDeadlineMatched": true,
+    "hiddenOpponentHands": true
+  },
+  "resumed": {
+    "movesAfterRecovery": 34,
+    "automaticMoves": 0,
+    "status": "finished",
+    "points": 120,
+    "moves": 40,
+    "cards": 40,
+    "settlements": 1,
+    "receipts": 4,
+    "debits": 4,
+    "credits": "400.00"
+  }
+}

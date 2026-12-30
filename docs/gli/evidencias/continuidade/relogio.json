@@ -1,0 +1,23 @@
+{
+  "source": "Hyper-V PTP",
+  "adjustedWallClock": false,
+  "before": {
+    "guestMinusHostMs": 0.003,
+    "spreadMs": 0.004,
+    "hostEpochMs": 1798582953193,
+    "samples": 11
+  },
+  "after": {
+    "guestMinusHostMs": 0.003,
+    "spreadMs": 0.03,
+    "hostEpochMs": 1798582953450,
+    "samples": 11
+  },
+  "previous": {
+    "source": "hyperv_clocksource_tsc_page",
+    "timesyncdActive": false
+  },
+  "activeClocksource": "hyperv_clocksource_tsc_page",
+  "timesyncdActive": false,
+  "observedAt": "2026-12-29T22:22:33.474Z"
+}

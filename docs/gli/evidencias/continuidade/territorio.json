@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-29T22:19:06.323Z",
+  "target": "disposable-native-postgresql",
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "syntheticAccounts": 5,
+  "syntheticProvider": true,
+  "exactLocationCollected": false,
+  "betaControlAdmittedWithoutFixture": true,
+  "experimentOnly": true,
+  "challengeAndGrantLifetimeMs": 4000,
+  "deadlines": {
+    "bothBlockedBeforeExpiryMs": 3895,
+    "walletExpired": true,
+    "tableExpired": true,
+    "unansweredExpired": true,
+    "lateReplyRejected": true
+  },
+  "session": {
+    "concurrentTransferRejectedOldAttempt": true,
+    "crossAccountRejected": true,
+    "oldReplyRejected": true,
+    "supersededCheckRejected": true,
+    "acceptedOfTwoServiceReplies": 1
+  },
+  "privacy": {
+    "rawTableAccessDenied": true,
+    "selfAttestationDenied": true,
+    "declaredCountryInsufficient": true
+  },
+  "previousPermissionDiscardedOnRecheck": true,
+  "rejectedAttemptsChangedFinancialState": false,
+  "decisions": {
+    "allowed": 3,
+    "expired": 3,
+    "missing": 3,
+    "outside": 3,
+    "pending": 3,
+    "session": 3,
+    "unavailable": 2
+  },
+  "audit": {
+    "invalid": 0,
+    "experimental_debits": 2,
+    "debits": 6,
+    "refunds": 6,
+    "restored": 5,
+    "open": 0
+  }
+}

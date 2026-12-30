@@ -3,48 +3,39 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-// ============================================
-// SYSTEM WORKERS
-// ============================================
-
-/**
- * Atualizar métricas do utilizador após uma ação
- * Esta função é async mas pode ser chamada sem await (fire and forget)
- */
-export async function trackUserMetrics(userId: string, data: {
-    deposited?: number
-    withdrawn?: number
-    wagered?: number
-    won?: number
-    games_played?: number
-    games_won?: number
-}) {
-    const supabase = await createClient()
-
-    // Create metrics row if it doesnt exist initially (on register)
-    if (Object.keys(data).length === 0) {
-        try {
-            await supabase.from('user_metrics').insert({ user_id: userId, last_login_at: new Date().toISOString() }).select().single()
-        } catch (e) { }
-        return
-    }
-
-    const { error } = await supabase.rpc('increment_user_metrics', {
-        p_user_id: userId,
-        p_deposited: data.deposited || 0,
-        p_withdrawn: data.withdrawn || 0,
-        p_wagered: data.wagered || 0,
-        p_won: data.won || 0,
-        p_games_played: data.games_played || 0,
-        p_games_won: data.games_won || 0
-    })
-
-    if (error) {
-        console.error('[CRM_TRACKING]', error)
-    }
+type CrmProfile = {
+    username: string | null
+    email: string | null
 }
 
-// ============================================
+export type CrmUser = {
+    id: string
+    profile: CrmProfile | null
+    segment: string | null
+    ltv: number | null
+    total_deposited: number | null
+    games_played: number | null
+    games_won: number | null
+    last_game_at: string | null
+}
+
+export type AutomationRule = {
+    id: string
+    name: string
+    is_active: boolean | null
+    trigger: string
+    subject: string
+}
+
+export type EmailLog = {
+    id: string
+    created_at: string | null
+    profile: CrmProfile | null
+    subject: string
+    rule: Pick<AutomationRule, 'name'> | null
+    status: 'queued' | 'sent' | 'failed' | 'opened' | null
+}
+
 // ADMIN ACTIONS
 // ============================================
 
@@ -66,7 +57,7 @@ export async function getCrmUsers(filters?: { segment?: string, search?: string 
         query = query.eq('segment', filters.segment)
     }
 
-    const { data, error } = await query
+    const { data, error } = await query.overrideTypes<CrmUser[], { merge: false }>()
 
     if (error) return { error: error.message }
 
@@ -75,8 +66,8 @@ export async function getCrmUsers(filters?: { segment?: string, search?: string 
     if (filters?.search) {
         const term = filters.search.toLowerCase()
         finalData = finalData.filter(u =>
-            (u.profile as any)?.username?.toLowerCase().includes(term) ||
-            (u.profile as any)?.email?.toLowerCase().includes(term)
+            u.profile?.username?.toLowerCase().includes(term) ||
+            u.profile?.email?.toLowerCase().includes(term)
         )
     }
 
@@ -92,6 +83,7 @@ export async function getAutomationRules() {
         .from('email_automation_rules')
         .select('*')
         .order('created_at', { ascending: false })
+        .overrideTypes<AutomationRule[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { rules: data }
@@ -142,6 +134,7 @@ export async function getEmailLogs(limit = 50) {
         `)
         .order('created_at', { ascending: false })
         .limit(limit)
+        .overrideTypes<EmailLog[], { merge: false }>()
 
     if (error) return { error: error.message }
     return { logs: data }

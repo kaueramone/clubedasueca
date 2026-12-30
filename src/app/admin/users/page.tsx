@@ -1,24 +1,31 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import Image from 'next/image'
 import { getUsers, toggleBanUser, promoteToAdmin } from '../actions'
-import { User, Search, Shield, Ban, CheckCircle } from 'lucide-react'
+import { User, Search } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 
+type WalletBalance = { balance: number }
+type AdminUser = {
+    id: string
+    username: string | null
+    avatar_url: string | null
+    role: string | null
+    is_banned: boolean | null
+    wallets: WalletBalance | WalletBalance[] | null
+}
+
 export default function AdminUsers() {
-    const [users, setUsers] = useState<any[]>([])
+    const [users, setUsers] = useState<AdminUser[]>([])
     const [searchTerm, setSearchTerm] = useState('')
     const [loading, setLoading] = useState(true)
 
-    const supabase = createClient()
+    const [notice, setNotice] = useState('')
 
-    useEffect(() => {
-        loadData()
-    }, [])
 
     const loadData = async () => {
         setLoading(true)
@@ -30,20 +37,22 @@ export default function AdminUsers() {
     // Debounce search
     useEffect(() => {
         const timer = setTimeout(() => {
-            getUsers(1, searchTerm).then(res => setUsers(res.users || []))
+            getUsers(1, searchTerm).then(res => { setUsers(res.users || []); setLoading(false) })
         }, 500)
         return () => clearTimeout(timer)
     }, [searchTerm])
 
-    const handleBan = async (userId: string, current: boolean) => {
+    const handleBan = async (userId: string, current: boolean | null) => {
         if (!confirm(`Tem a certeza que quer ${current ? 'desbanir' : 'banir'} este utilizador?`)) return
-        await toggleBanUser(userId, current)
+        const result = current === null ? { error: 'Estado inválido.' } : await toggleBanUser(userId, current)
+        setNotice(result.error || 'Estado da conta atualizado.')
         loadData()
     }
 
     const handlePromote = async (userId: string) => {
         if (!confirm('Promover a Admin?')) return
-        await promoteToAdmin(userId)
+        const result = await promoteToAdmin(userId)
+        setNotice(result.error || 'Acesso administrativo atribuído. O segundo fator é obrigatório.')
         loadData()
     }
 
@@ -52,10 +61,11 @@ export default function AdminUsers() {
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-serif font-bold text-foreground">Utilizadores</h1>
-                    <p className="text-muted-foreground mt-1">Gestão de acessos e baniuamentos.</p>
+                    <p className="text-muted-foreground mt-1">Gestão de acessos e bloqueios.</p>
                 </div>
             </div>
 
+            {notice && <p role="status">{notice}</p>}
             <Card className="p-6">
                 <div className="relative mb-6 max-w-md">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -69,7 +79,7 @@ export default function AdminUsers() {
                 </div>
 
                 {loading ? (
-                    <div className="text-center py-12 text-muted-foreground animate-pulse">A procurar carteiras de identidade...</div>
+                    <div className="text-center py-12 text-muted-foreground animate-pulse">A procurar contas…</div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm text-muted-foreground">
@@ -87,12 +97,12 @@ export default function AdminUsers() {
                                     <tr key={user.id} className="hover:bg-muted/30 transition-colors">
                                         <td className="px-6 py-4 flex items-center gap-3">
                                             <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden border border-border">
-                                                {user.avatar_url ? <img src={user.avatar_url} className="h-full w-full object-cover" /> : <User className="h-4 w-4 text-primary" />}
+                                                {user.avatar_url ? <Image unoptimized src={user.avatar_url} alt="" width={32} height={32} className="h-full w-full object-cover" /> : <User className="h-4 w-4 text-primary" />}
                                             </div>
                                             <span className="font-semibold text-foreground">{user.username || 'Sem Nome'}</span>
                                         </td>
                                         <td className="px-6 py-4 font-semibold text-foreground">
-                                            MT{((user.wallets?.[0]?.balance) ?? 0).toFixed(2)}
+                                            {(Array.isArray(user.wallets) ? user.wallets[0] : user.wallets)?.balance?.toFixed(2) ?? '—'} créditos
                                         </td>
                                         <td className="px-6 py-4">
                                             <Badge variant={user.role === 'admin' ? 'secondary' : 'outline'}>
@@ -105,7 +115,7 @@ export default function AdminUsers() {
                                             </Badge>
                                         </td>
                                         <td className="px-6 py-4 text-right space-x-2">
-                                            {user.role !== 'admin' && (
+                                            {user.role !== 'admin' && !user.is_banned && (
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"

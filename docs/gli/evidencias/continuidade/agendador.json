@@ -1,0 +1,186 @@
+{
+  "measuredAt": "2026-12-29T22:11:46.221Z",
+  "target": "local-supabase",
+  "noPlayerRequestsMs": 30170,
+  "lateMoveRefused": true,
+  "simultaneousWorkers": 2,
+  "expiredTurnsProcessed": 1,
+  "processingLagMs": 108,
+  "automatic": 1,
+  "manual": 39,
+  "receipts": 4,
+  "points": 120,
+  "clock": {
+    "samples": 41,
+    "minServerMinusClientMs": -3,
+    "maxServerMinusClientMs": 1,
+    "maxRoundTripMs": 13,
+    "overOneSecond": false
+  },
+  "periodMs": 2000,
+  "samples": [
+    {
+      "elapsedMs": 14,
+      "responseMs": 14,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 2010,
+      "responseMs": 12,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 4005,
+      "responseMs": 14,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 6009,
+      "responseMs": 12,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 8014,
+      "responseMs": 15,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 10010,
+      "responseMs": 15,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 12013,
+      "responseMs": 16,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 14004,
+      "responseMs": 18,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 16005,
+      "responseMs": 11,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 18012,
+      "responseMs": 9,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 20006,
+      "responseMs": 8,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 22009,
+      "responseMs": 11,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 24007,
+      "responseMs": 9,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 26013,
+      "responseMs": 7,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 28009,
+      "responseMs": 9,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 30006,
+      "responseMs": 16,
+      "processed": 1
+    },
+    {
+      "elapsedMs": 32000,
+      "responseMs": 12,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 34006,
+      "responseMs": 10,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 36001,
+      "responseMs": 7,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 38009,
+      "responseMs": 11,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 40012,
+      "responseMs": 8,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 42005,
+      "responseMs": 7,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 44004,
+      "responseMs": 8,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 46011,
+      "responseMs": 10,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 48002,
+      "responseMs": 6,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 50011,
+      "responseMs": 8,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 52006,
+      "responseMs": 9,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 54004,
+      "responseMs": 10,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 55999,
+      "responseMs": 10,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 58014,
+      "responseMs": 9,
+      "processed": 0
+    },
+    {
+      "elapsedMs": 60008,
+      "responseMs": 14,
+      "processed": 0
+    }
+  ],
+  "offerLagMs": 21,
+  "unauthorizedHttp": 401,
+  "offerAudit": {
+    "decisions": 1,
+    "charges": 0
+  },
+  "concurrentRetryEffects": 0,
+  "hostedSchedulerTested": false
+}

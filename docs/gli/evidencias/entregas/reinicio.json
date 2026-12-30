@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "measuredAt": "2026-12-29T21:52:47.098Z",
+  "target": "local-supabase",
+  "noPlayerRequestsMs": 31890,
+  "lateMoveRefused": true,
+  "simultaneousWorkers": 2,
+  "expiredTurnsProcessed": 1,
+  "processingLagMs": 1997,
+  "automatic": 1,
+  "manual": 39,
+  "receipts": 4,
+  "points": 120,
+  "clock": {
+    "samples": 41,
+    "minServerMinusClientMs": -1,
+    "maxServerMinusClientMs": 6,
+    "maxRoundTripMs": 22,
+    "overOneSecond": false
+  },
+  "next": "16.5.3",
+  "restart": {
+    "endpoint": "POST /api/games/tick",
+    "forcedProcessStop": true,
+    "offlineMs": 31009,
+    "connectionRefusals": 2,
+    "restartToReadyMs": 840,
+    "unauthorizedHttp": [
+      401,
+      401
+    ],
+    "earlyProcessed": 0,
+    "sameTurnAndFourFullHands": true,
+    "concurrentProcessed": [
+      0,
+      1
+    ],
+    "retryProcessed": 0,
+    "validAutomaticCard": true
+  }
+}
