@@ -49,10 +49,10 @@ Com Node 24 e as dependências locais, conferir primeiro os registos guardados s
 ```powershell
 npm run gli:continuity
 npm run gli:deliveries
-npm run gli:verify -- docs/gli/evidencias/candidata/amostra
+npm run gli:verify -- docs/gli/evidencias/websockets/amostra
 ```
 
-O último comando confere a [candidata posterior](candidata.md). Para verificar os 448 ficheiros deste registo, abrir a cópia arquivada da revisão 222200 e indicar `docs/gli/evidencias/continuidade/amostra` nessa cópia.
+O último comando confere a [revisão por WebSockets](websockets.md). Para verificar os 448 ficheiros deste registo, abrir a cópia arquivada da revisão 222200 e indicar `docs/gli/evidencias/continuidade/amostra` nessa cópia.
 
 Para repetir os cenários em PostgreSQL nativo descartável, seguir os [pré-requisitos](submissao.md) e usar `npm run test:continuity`. O ensaio adicional de cinco minutos usa `npm run test:deadlines`. A prova de perda da sonda usa `npm run local:supervisor` em Windows com WSL e PTP do Hyper-V.
 

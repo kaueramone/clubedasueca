@@ -1,0 +1,31 @@
+{
+  "measuredAt": "2026-12-30T00:27:34.068Z",
+  "target": "local-supabase",
+  "synthetic": true,
+  "snapshot": "repeatable read, read only",
+  "currency": "demo credits",
+  "accounts": 140,
+  "finished": 152,
+  "recalled": 152,
+  "cancelled": 21,
+  "open": 0,
+  "draws": 2,
+  "tricks": 1520,
+  "moves": 6080,
+  "automaticGames": 1,
+  "automatic": 1,
+  "manual": 6079,
+  "receipts": 608,
+  "transactions": 1098,
+  "debits": 629,
+  "waitingRefunds": 21,
+  "totals": {
+    "issued": 14000,
+    "debited": 6450,
+    "waitingRefunds": 210,
+    "settlementsPaid": 5008,
+    "wallets": 12768,
+    "house": 1232,
+    "difference": 0
+  }
+}

@@ -92,12 +92,12 @@ Na raiz da cópia de trabalho, com Node 24 e as dependências locais, executar s
 ```powershell
 npm run gli:deliveries
 npm run gli:continuity
-npm run gli:verify -- docs/gli/evidencias/candidata/amostra
+npm run gli:verify -- docs/gli/evidencias/websockets/amostra
 npm run test:clock-monitor
 npm run gli:mobile
 ```
 
-O [verificador da nova execução](../../scripts/check-deliveries.cjs) compara catálogos, entregas por lugar, alertas, recuperação e reconciliação. Os [15 controlos negativos](../../tests/evidence-checks.cjs) testam a detecção de alterações em cópias das provas. O último comando preserva o aviso de falha histórica. A comparação do manifesto requer os mesmos bytes, incluindo fins de linha. A recolha inclui alterações locais sem commit. Faltam uma versão fechada, assinatura e custódia independente.
+O [verificador desta execução anterior](../../scripts/check-deliveries.cjs) compara catálogos, entregas por lugar, alertas, recuperação e reconciliação. Os [15 controlos negativos](../../tests/evidence-checks.cjs) testam a detecção de alterações em cópias das provas. O último comando preserva o aviso de falha histórica. A comparação do manifesto requer os mesmos bytes, incluindo fins de linha. A recolha inclui alterações locais sem commit. Faltam uma versão fechada, assinatura e custódia independente.
 
 ## Repetir em isolamento
 

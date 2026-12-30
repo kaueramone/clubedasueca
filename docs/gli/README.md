@@ -1,6 +1,8 @@
 # Clube da Sueca · decisão de publicação e preparação GLI
 
-**29 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
+**30 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
+
+**[Revisão por WebSockets](websockets.md)** · Zero avisos de lint, 25 mesas em seis séries e 23 850 entregas conferidas em uma hora. Todas as 150 interrupções programadas recuperaram a mão e o chat. [Resultados](evidencias/websockets/hora.json) · [Reconciliação](evidencias/websockets/reconciliacao.json) · [Manifesto](evidencias/websockets/amostra/manifesto.json).
 
 **[Candidata local 231000](candidata.md)** · Actualização com dados existentes, 27 controlos, pausa antes da distribuição, correcções da carteira, convites e pesquisa no apoio. [Roteiro da demonstração](ensaio-assistido.md) · [Perguntas para o laboratório](perguntas-laboratorio.md) · [Manifesto com 17 resultados locais](evidencias/candidata/amostra/manifesto.json). A sessão assistida e a aprovação externa continuam em aberto.
 

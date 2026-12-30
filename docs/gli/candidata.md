@@ -1,5 +1,7 @@
 # Revisão local para pré-avaliação
 
+Esta página documenta a revisão anterior. Para a [nova execução de uma hora](websockets.md), usar a amostra da pasta `websockets`. O inventário original de 461 ficheiros só coincide com a cópia arquivada desta revisão.
+
 Recolha de 29 de dezembro de 2026 às 23h09 UTC, 30 de dezembro à 01h09 em Maputo. Demonstração com créditos fictícios. **Preparada para revisão interna.** O âmbito do laboratório, a versão de entrega e a aprovação da operação continuam em aberto.
 
 Começar pelo [guião da primeira conversa](perguntas-laboratorio.md). Para uma demonstração acompanhada, o [roteiro com quatro jogadores e um administrador](ensaio-assistido.md) inclui resultados esperados, cálculos, provas de privacidade, recuperação, denúncia, pausa e um modelo para anotar desvios. A sessão com os cinco perfis ainda tem de ser executada em ambiente autorizado.
@@ -44,7 +46,7 @@ O [ensaio de uma hora](entregas-realtime.md) teve 23 850 entregas esperadas e ob
 Com Node 24, dependências já instaladas e os [pré-requisitos locais](submissao.md), executar a partir da raiz. A verificação do manifesto e a criação do pacote funcionam sem arrancar uma base. O comando de actualização cria instâncias temporárias e não aceita um endereço de base de dados externa.
 
 ```powershell
-npm run gli:verify -- docs/gli/evidencias/candidata/amostra
+npm run gli:verify -- docs/gli/evidencias/websockets/amostra
 npm run gli:kit
 npm run test:upgrade
 npm run test:continuity

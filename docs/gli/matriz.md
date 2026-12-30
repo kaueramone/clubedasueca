@@ -1,6 +1,8 @@
 # Matriz de preparação para a GLI-19
 
-Clube da Sueca · 29 de dezembro de 2026 · Demonstração com créditos fictícios
+Clube da Sueca · 30 de dezembro de 2026 · Demonstração com créditos fictícios
+
+**[Revisão com WebSockets](websockets.md)** · [Rastreabilidade](evidencias/websockets/amostra/manifesto.json), [entregas da hora](evidencias/websockets/hora.json), [quatro sessões](evidencias/websockets/navegador.json) e [reconciliação](evidencias/websockets/reconciliacao.json). As provas anteriores continuam identificadas por revisão.
 
 A referência de trabalho é a revisão de 16 de dezembro de 2026. A classificação da modalidade, a edição aplicável e as eventuais adaptações de Moçambique aguardam confirmação escrita. A tabela agrupa riscos e controlos prioritários. A equipa deve desdobrar os subitens aplicáveis com o laboratório antes da submissão. [GLI-19 v4.0, texto oficial](https://gaminglabs.com/wp-content/uploads/2026/12/GLI-19-v4.0-Standards-for-Interactive-Gaming-Systems.pdf)
 

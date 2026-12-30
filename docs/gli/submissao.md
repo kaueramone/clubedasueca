@@ -15,7 +15,7 @@ A GLI disponibiliza orientações para a revisão de software e do gerador. A fe
 
 ## Como executar e conferir
 
-Começar pela [revisão local actual](candidata.md) e confirmar o [formato do ensaio](perguntas-laboratorio.md). A lista seguinte pressupõe as dependências já instaladas. Não inclui consultas ao registo de pacotes.
+Começar pela [revisão por WebSockets](websockets.md) e confirmar o [formato do ensaio](perguntas-laboratorio.md). A lista seguinte pressupõe as dependências já instaladas. Não inclui consultas ao registo de pacotes.
 
 Usar uma cópia dedicada do repositório, com Git, Node 24, npm e PostgreSQL 17 nativo com `pgcrypto` e `uuid-ossp`. Encontrar `initdb`, `postgres` e `pg_ctl` pelo `PATH` ou apontar `PG_BIN` para a pasta dos executáveis. Há também uma [opção portátil para Windows](../multiplayer-capacidade.md). Em Linux executar como utilizador comum. Os ensaios nativos criam e encerram uma base descartável em loopback. Não precisam de acesso ao serviço publicado.
 
@@ -31,21 +31,21 @@ npm run test:offers
 npm run test:restore
 npm run test:mobile
 npm run test:deadlines
-npm run gli:verify -- docs/gli/evidencias/candidata/amostra
+npm run gli:verify -- docs/gli/evidencias/websockets/amostra
 npm run gli:kit
 ```
 
 O perfil padrão conserva 140 contas sintéticas por cenário SQL. Para a execução com Auth, PostgREST, WebSockets e Chromium seguir a [nova prova de entregas](entregas-realtime.md). Conferir a coerência das provas da execução guardada com `npm run gli:deliveries` e `npm run gli:continuity`. Seguir também a [revisão de continuidade](continuidade.md) para a segunda fase local. O comando `npm run gli:mobile` confere o arquivo anterior. As consultas `npm audit` e a instalação de dependências podem contactar o registo externo e ficam fora da prova local.
 
-O comando `npm run gli:evidence -- 1000` imprime o caminho de uma nova pasta sob `output/gli`. Para conferir uma nova recolha, usar esse caminho no lugar de `docs/gli/evidencias/candidata/amostra` abaixo. O exemplo verifica a recolha que acompanha este dossiê, no estado exacto dos ficheiros desta revisão.
+O comando `npm run gli:evidence -- 1000` imprime o caminho de uma nova pasta sob `output/gli`. Para conferir uma nova recolha, usar esse caminho no lugar de `docs/gli/evidencias/websockets/amostra` abaixo. O exemplo verifica a recolha que acompanha este dossiê, no estado exacto dos ficheiros desta revisão.
 
 ```sh
-npm run gli:verify -- docs/gli/evidencias/candidata/amostra
+npm run gli:verify -- docs/gli/evidencias/websockets/amostra
 ```
 
-- [baralhos.jsonl](evidencias/candidata/amostra/baralhos.jsonl) contém uma lista de 40 identificadores por linha, em UTF-8 com fim LF. Cada execução produz novos resultados.
-- [manifesto.json](evidencias/candidata/amostra/manifesto.json) contém data UTC, plataforma, processador, versões do motor e extensão, SHA-256 da definição obtida do catálogo PostgreSQL, amostra e inventário seleccionado. O identificador Git é a base de trabalho. `modifiedInputs` sinaliza alterações locais. O manifesto não contém os conteúdos dos ficheiros inventariados.
-- A [ferramenta](../../scripts/gli-evidence.cjs) recusa cartas repetidas ou inválidas e alterações do inventário durante a geração. A conferência volta a calcular o resumo da amostra e de cada ficheiro local, valida contagem, formato e permutações. Uma pasta sem manifesto está incompleta. A comparação é byte a byte, incluindo eventuais conversões de fim de linha. Preservar os originais.
+- [baralhos.jsonl](evidencias/websockets/amostra/baralhos.jsonl) contém uma lista de 40 identificadores por linha, em UTF-8 com fim LF. Cada execução produz novos resultados.
+- [manifesto.json](evidencias/websockets/amostra/manifesto.json) contém data UTC, plataforma, processador, versões do motor e extensão, SHA-256 da definição obtida do catálogo PostgreSQL, amostra e inventário seleccionado. O identificador Git é a base de trabalho. `modifiedInputs` sinaliza alterações locais. O manifesto não contém os conteúdos dos ficheiros inventariados.
+- A [ferramenta](../../scripts/gli-evidence.cjs) recusa cartas repetidas ou inválidas e alterações do inventário durante a geração. A conferência volta a calcular o resumo da amostra e de cada ficheiro local, valida contagem, formato e permutações. Uma pasta sem manifesto está incompleta. A última recolha inclui dois inventários completos, um dos ficheiros ensaiados e outro com terminações LF para o Git. A cópia tem de coincidir byte a byte com um dos dois conjuntos. Preservar os originais.
 - O manifesto tem de ser guardado por um responsável independente, assinado e associado à entrega. A conferência local por si só não autentica quem o produziu nem a versão instalada. Os binários, dependências transitivas instaladas, imagens do sistema, configurações e funções do serviço publicado ainda carecem de identificação independente.
 
 Para verificar a compilação, correr `npm run build` com `PLATFORM_MODE=beta`, `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co` e `NEXT_PUBLIC_SUPABASE_ANON_KEY=local-audit-placeholder`. Esta configuração verifica a compilação. Para ensaios de integração, configurar os serviços exclusivos de homologação e nunca reutilizar os dados de produção.

@@ -1,10 +1,14 @@
-# Registo local de verificação · 29 de dezembro de 2026
+# Registo local de verificação · 30 de dezembro de 2026
 
 Clube da Sueca · Windows x64 · Node 24.22.1 · Next.js 16.5.3 · React 19.3.0
 
+## Revisão de uma hora com WebSockets
+
+O [ensaio local](../websockets.md) da versão com lint limpo confirmou 23 850 entregas, 150 recuperações e 600 recibos durante a hora. Com os dois controlos adicionais foram reconciliados 608 recibos. Usar `node scripts/check-websocket-hour.cjs` e `npm run gli:verify -- docs/gli/evidencias/websockets/amostra`. A versão ensaiada corresponde ao commit `8d2aee0`.
+
 ## Revisão candidata 231000
 
-A [revisão das 23h09 UTC](../candidata.md) associa a [amostra](candidata/amostra/manifesto.json) a 461 ficheiros e 17 resultados. Usar `npm run gli:verify -- docs/gli/evidencias/candidata/amostra`. A [actualização](candidata/atualizacao.json) preservou dados e igualou a instalação limpa. A [pausa na espera](candidata/pausa.json) foi testada nos dois sentidos da concorrência. A execução SQL e a compilação pública desta revisão são distintas das anteriores.
+A [revisão das 23h09 UTC](../candidata.md) associa a [amostra](candidata/amostra/manifesto.json) a 461 ficheiros e 17 resultados. A respectiva verificação exige a cópia original de 461 ficheiros. A [actualização](candidata/atualizacao.json) preservou dados e igualou a instalação limpa. A [pausa na espera](candidata/pausa.json) foi testada nos dois sentidos da concorrência. A execução SQL e a compilação pública desta revisão são distintas das anteriores.
 
 ## Revisão anterior de continuidade e acesso
 

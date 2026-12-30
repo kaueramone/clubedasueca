@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-30T00:26:00.659Z",
+  "target": "local-supabase",
+  "noPlayerRequestsMs": 30151,
+  "lateMoveRefused": true,
+  "simultaneousWorkers": 2,
+  "expiredTurnsProcessed": 1,
+  "processingLagMs": 204,
+  "automatic": 1,
+  "manual": 39,
+  "receipts": 4,
+  "points": 120,
+  "clock": {
+    "samples": 41,
+    "minServerMinusClientMs": 0,
+    "maxServerMinusClientMs": 2,
+    "maxRoundTripMs": 10,
+    "overOneSecond": false
+  }
+}
