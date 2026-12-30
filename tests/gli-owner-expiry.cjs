@@ -4,7 +4,8 @@ const path=require('node:path')
 const assert=require('node:assert/strict')
 const {withIsolatedPostgres}=require('./isolated-postgres.cjs')
 const {restoreExtras}=require('./gli-schema-extra.cjs')
-const patch=fs.readFileSync(path.join(__dirname,'../supabase/maintenance/owner-expiry-audit.sql'),'utf8')
+const candidate=process.argv.includes('--candidate')
+const patch=fs.readFileSync(path.join(__dirname,candidate?'../supabase/migrations/20261230113900_expiry_audit.sql':'../supabase/maintenance/owner-expiry-audit.sql'),'utf8')
 let stage='install'
 async function exercise(sql){
   await restoreExtras(sql)
@@ -15,7 +16,14 @@ async function exercise(sql){
   const legacy=original.replace(stake,"'reason','owner_inactive','minutes',p_minutes")
   assert.notEqual(legacy,original)
   stage='negative controls'
-  await assert.rejects(sql.begin(apply),{code:'P0001'})
+  if(candidate) {
+    await sql.begin(apply)
+    assert.equal(await get(sql),original)
+    await assert.rejects(sql.begin(async tx=>{
+      await tx.unsafe(legacy.replace("'owner_inactive','minutes'","'unrecognized','minutes'"))
+      await apply(tx)
+    }),{code:'P0001'})
+  } else await assert.rejects(sql.begin(apply),{code:'P0001'})
   await sql.unsafe(legacy)
   await assert.rejects(sql.begin(async tx=>{
     await tx`grant execute on function public.expire_owner_inactive_games(integer) to authenticated`

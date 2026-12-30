@@ -145,13 +145,17 @@ BEGIN
   IF problem IS NOT NULL THEN RAISE EXCEPTION 'IDENTITY_REQUIRED: %',problem USING ERRCODE='P7120'; END IF;
   PERFORM private.assert_player_limits(NEW.user_id,(SELECT stake FROM public.games WHERE id=NEW.game_id));
   FOR participant IN SELECT user_id FROM public.game_players WHERE game_id=NEW.game_id ORDER BY user_id LOOP
-    PERFORM 1 FROM public.profiles WHERE id=participant FOR SHARE;
-    PERFORM 1 FROM public.profile_identity_documents WHERE user_id=participant FOR SHARE;
+    -- A cancellation can already hold the owner's profile and be waiting on this game.
+    -- Never wait on another participant while holding the table lock.
+    PERFORM 1 FROM public.profiles WHERE id=participant FOR SHARE NOWAIT;
+    PERFORM 1 FROM public.profile_identity_documents WHERE user_id=participant FOR SHARE NOWAIT;
     IF private.document_error(participant) IS NOT NULL THEN
       RAISE EXCEPTION 'Um participante deixou de ser elegível. Escolha outra mesa.' USING ERRCODE='P7120';
     END IF;
   END LOOP;
   RETURN NEW;
+EXCEPTION WHEN lock_not_available THEN
+  RAISE EXCEPTION 'Mesa em atualização. Tente novamente.' USING ERRCODE='55P03';
 END $$;
 REVOKE ALL ON FUNCTION private.authorize_seat() FROM PUBLIC,anon,authenticated,service_role;
 CREATE TRIGGER authorize_seat BEFORE INSERT ON public.game_players FOR EACH ROW EXECUTE FUNCTION private.authorize_seat();

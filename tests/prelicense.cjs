@@ -15,6 +15,10 @@ async function main(){
     const {legalDocuments}=load('src/lib/legal-content.ts');
     for(const slug of ['sobre','termos','privacidade','cookies','jogo-responsavel','prevencao-fraude','regulamento','contactos','seguranca']) assert.ok(legalDocuments[slug]?.sections.length);
     const privacy=JSON.stringify(legalDocuments.privacidade);for(const name of ['Anthropic','Groq','Cloudflare','Resend','Vercel','Supabase']) assert.ok(privacy.includes(name),name);
+    assert.match(privacy,/dados e imagens fictícios.*segundo factor.*armazenamento privado.*Google Gemini/);
+    assert.match(JSON.stringify(legalDocuments.regulamento),/Suspensão e anulação.*Outro administrador.*quatro jogadores/);
+    assert.match(JSON.stringify(legalDocuments['jogo-responsavel']),/últimas 24 horas.*redução é imediata.*aumento exige confirmação/);
+    assert.doesNotMatch(JSON.stringify(legalDocuments),/não recebe documentos|não permite enviar documentos|pode exigir um registo de identidade/i);
     console.log('PASS prelicense: operational states, real payment refusal, deceptive hosts, legal routes and provider disclosures');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

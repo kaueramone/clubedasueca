@@ -12,9 +12,14 @@ const schema = {
   },
   required: ['full_name', 'document_number', 'birth_date', 'expiry_date', 'country', 'document_type', 'photo_present', 'front_visible', 'back_visible', 'same_document'],
 }
+// A legacy API key in the environment must never be enough to export documents.
+export function identityReaderEnabled() {
+  return process.env.IDENTITY_READER_MODE === 'approved_gemini' && !!process.env.GEMINI_API_KEY
+    && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL || '')
+}
 export async function extractIdentityDocument(photos: Uint8Array[]) {
   const key = process.env.GEMINI_API_KEY
-  if (!key) throw new Error('Leitura do BI temporariamente indisponível. Contacte o apoio.')
+  if (!key || !identityReaderEnabled()) throw new Error('Leitura do BI temporariamente indisponível. Contacte o apoio.')
   let response: Response
   try {
     response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {

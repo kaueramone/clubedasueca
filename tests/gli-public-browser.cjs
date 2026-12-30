@@ -3,12 +3,12 @@ const { chromium } = require(process.env.SUECA_PLAYWRIGHT || 'playwright-core')
 const { prepare, serve, stop, clean, inventory } = require('./local-browser.cjs')
 const assert = require('node:assert/strict')
 const checks = [
-  ['/', /verificação de identidade/i],
-  ['/p/kyc', /não recebe documentos/i],
-  ['/p/deposito-saque', /sem enviar o BI/i],
-  ['/p/regulamento', /60–60 é empate/i],
-  ['/p/termos', /mesa em espera é cancelada/i],
-  ['/p/jogo-responsavel', /todos recuperam a entrada/i],
+  ['/', /segundo factor.*verificação de identidade.*dados e imagens fictícios/is],
+  ['/p/kyc', /não envie documentos reais.*segundo factor.*revisão manual.*mesmo documento/is],
+  ['/p/deposito-saque', /segundo factor.*documento aprovado.*sem enviar o BI/is],
+  ['/p/regulamento', /60–60 é empate.*suspensão e anulação.*outro administrador/is],
+  ['/p/termos', /segundo factor.*aprovação do documento.*mesa em espera é cancelada/is],
+  ['/p/jogo-responsavel', /todos recuperam a entrada.*últimas 24 horas.*redução é imediata/is],
 ]
 let stage = 'build'
 async function main() {
@@ -38,7 +38,13 @@ async function main() {
         const response = await page.goto(app.origin+route,{waitUntil:'load',timeout:20000})
         assert.equal(response.status(),200)
         assert.equal(page.url(),app.origin+route)
-        assert.match(await page.locator('main').textContent(),pattern)
+        const content = await page.locator('main').textContent()
+        assert.match(content,pattern)
+        assert.doesNotMatch(content,/não recebe documentos|pode exigir verificação de identidade/i)
+        if(route==='/p/kyc') {
+          for(const href of ['/dashboard/limits','/dashboard/profile#documento','/demo'])
+            assert.equal(await page.locator('main a[href="'+href+'"]').count(),1)
+        }
         assert.equal(await page.locator('main h1').count(),1)
         assert(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth))
         assert.equal(errors,0)

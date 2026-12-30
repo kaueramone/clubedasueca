@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { assertBetaMode } from '@/lib/platform-mode'
+import { lobbyProblem } from './lobby-problem'
 
 export async function createGame(prevState: { error: string | null }, formData: FormData) {
     try { assertBetaMode() } catch { return { error: 'Novas mesas temporariamente indisponíveis.' } }
@@ -27,8 +28,7 @@ export async function createGame(prevState: { error: string | null }, formData: 
     })
 
     if (error) {
-        console.error('[CREATE_GAME]', error)
-        return { error: error.message || 'Erro ao criar mesa.' }
+        return { error: lobbyProblem('join', error.message ?? '') }
     }
 
     const gameId = data?.game_id
@@ -59,7 +59,6 @@ export async function joinGame(gameId: string, formData?: FormData) {
     })
 
     if (error) {
-        console.error('[JOIN_GAME]', error)
         return { error: error.message || 'Erro ao entrar na mesa.' }
     }
 

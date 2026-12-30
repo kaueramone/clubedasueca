@@ -1,15 +1,19 @@
 // Only the loopback cluster created for this invocation. No URL or real users.
 'use strict'
 const { withIsolatedPostgres } = require('./isolated-postgres.cjs')
+const { installCandidateMigrations } = require('./database-schema.cjs')
 const assert = require('node:assert/strict')
 const { randomUUID } = require('node:crypto')
 const { setTimeout:sleep } = require('node:timers/promises')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const migration = readFileSync(join(__dirname, '../supabase/migrations/20261230113600_game_interruptions.sql'),'utf8')
+const liveUpgrade = process.argv.includes('--upgrade')
 let stage='accounts'
 
 async function main(sql) {
+  if(!liveUpgrade) await sql.begin(tx=>installCandidateMigrations(source=>
+    tx.unsafe(source.replace(/^(?:BEGIN|COMMIT);[ \t]*\r?$/gmi,'')).simple()))
   const ids = Array.from({length:7},()=>randomUUID())
   const actor=(i,work,aal='aal2')=>sql.begin(async tx=>{
     await tx`set local role authenticated`
@@ -19,10 +23,22 @@ async function main(sql) {
   })
   for(const [i,id] of ids.entries()) {
     await sql`insert into auth.users values(${id},${'review'+i+'@example.invalid'},
-      jsonb_build_object('birth_date','1990-01-01','full_name',${'Reviewer'+i}::text),now())`
+      jsonb_build_object('birth_date','1990-01-01','full_name',${'Ensaio Teste'+String.fromCharCode(65+i)}::text),now())`
     await actor(i,tx=>tx`select public.confirm_demo_eligibility('MZ',true)`,'aal1')
   }
   await sql`update public.profiles set role='admin' where id=any(${ids.slice(4,6)}::uuid[])`
+  if(!liveUpgrade) {
+    stage='synthetic admission'
+    for (const i of [0,1,2,3,6]) {
+      const id=ids[i],revision=randomUUID(),front=id+'/'+revision+'/front.jpg'
+      await sql`insert into storage.objects(bucket_id,name) values('identity-documents',${front})`
+      await sql`insert into public.profile_identity_documents(user_id,revision,full_name,document_number,
+          birth_date,expiry_date,country,document_type,source,front_path,consent_version)
+        select id,${revision},full_name,${'LOCAL00'+i},birth_date,'2099-12-31','MOZ','passport','manual_submission',
+          ${front},'manual-review-v1' from profiles where id=${id}`
+      await actor(4,tx=>tx`select public.review_identity_document(${id},${revision},'confirmed')`)
+    }
+  }
   const [{r}]=await actor(0,tx=>tx`select public.process_create_game(${ids[0]},10.01) r`)
   const game=r.game_id
   for(const i of [6,1,2,3]) {
@@ -38,8 +54,8 @@ async function main(sql) {
   const card=own(first)[0]
   assert((await play(1,card,first.game.turn_started_at)).success)
   const before=await views()
-  stage='upgrade during a live turn'
-  await sql.unsafe(migration).simple()
+  stage='live turn'
+  if(liveUpgrade) await sql.begin(tx=>tx.unsafe(migration).simple())
   const live=await snapshot(2)
   assert.deepEqual(live.players,before[2].players)
   const start=live.game.turn_started_at
@@ -117,6 +133,7 @@ async function main(sql) {
   assert.equal((await list(5))[0].own_review,false)
   assert.equal((await list(5))[0].operation,'propose_void')
   await assert.rejects(decide(4,'void',5),denied)
+  await assert.rejects(decide(5,'void',5,{reason:'invalid_state'}),denied)
   await assert.rejects(decide(5,'resume',3),stale)
   await sql`update public.profiles set is_banned=true where id=${ids[4]}`
   await assert.rejects(decide(5,'void',5),denied)
@@ -153,6 +170,11 @@ async function main(sql) {
     (select count(*)::int from public.audit_logs where action like 'game_interruption_%' and entity_id=${game}
       and details->>'reason' is not null and user_id=any(${ids.slice(4,6)}::uuid[])) actions`
   assert.deepEqual({...final},{refunds:4,balanced:7,moves:2,settlement_receipts:0,fees:0,actions:5})
+  if(!liveUpgrade) {
+    const [seats]=await sql`select count(*)::int closed from private.player_limit_seats
+      where game_id=${game} and ended_at is not null and loss=0`
+    assert.equal(seats.closed,5,'four refunded seats and the initial waiting seat must release the loss reserve')
+  }
   for(const i of ids.keys()) {
     const notes=await notices(i)
     assert.deepEqual(notes.map(n=>n.operation),i<4?['void','pause','resume','pause']:[])
@@ -163,10 +185,10 @@ async function main(sql) {
     }
   }
   return {measuredAt:new Date().toISOString(),target:'isolated-local-postgresql',synthetic:true,simulatedAdminClaims:true,
-    liveUpgrade:true,remainingMs:time.ms,resumedMs:clock.remaining,originalDeadlineExceededMs:clock.past,
+    liveUpgrade,fullCandidate:!liveUpgrade,remainingMs:time.ms,resumedMs:clock.remaining,originalDeadlineExceededMs:clock.past,
     unchangedPrivateHands:4,workerMovesDuringHold:0,rollback:{...rollback},concurrentRequests:2,
     decisions:1,noticeReaders:4,otherReaders:0,final:{...final}}
 }
-withIsolatedPostgres(main,{max:4,through:'20261230102254_isolate_authenticated_routines'})
+withIsolatedPostgres(main,{max:4,identity:!liveUpgrade,through:'20261230102254_isolate_authenticated_routines'})
   .then(result=>console.log(JSON.stringify(result,null,2)))
   .catch(error=>{console.error('FAIL',stage,error.code,error.message?.slice(0,100));process.exitCode=1})

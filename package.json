@@ -11,6 +11,11 @@
     "test": "node tests/game-rules.cjs && node tests/table-state.cjs && node tests/server-clock.cjs && node tests/banner-model.cjs && node tests/password-recovery.cjs && node tests/pwned-passwords.cjs && node tests/auth-email.cjs && node tests/login-security.cjs && node tests/community-bot.cjs && node tests/prelicense.cjs && node tests/participation-ux.cjs && node tests/admin-mfa.cjs && node tests/platform-ux.cjs && node tests/watchdog.cjs && node tests/multiplayer-sync.cjs && node tests/random-table-ui.cjs && node tests/invite-client.cjs && node tests/pending-chat.cjs && node tests/wallet-credit-access.cjs && node tests/support-pages.cjs",
     "test:db": "node tests/database-security.cjs && node tests/identity-compatibility.cjs && node tests/fair-play.cjs && node tests/invite-deadlines.cjs",
     "local:clock": "node tests/wsl-clock.cjs",
+    "local:candidate": "node tests/local-supabase.cjs prepare && node tests/local-supabase.cjs provision-candidate && node tests/gli-candidate.cjs load",
+    "local:candidate-accounting": "node tests/gli-candidate-accounting.cjs",
+    "test:candidate-recovery": "node tests/gli-restore-point.cjs --candidate",
+    "local:evaluation": "node tests/local-supabase.cjs prepare && node tests/gli-candidate.cjs install && node tests/gli-evaluation.cjs check",
+    "test:candidate": "node tests/identity-document.cjs && node tests/identity-camera.cjs && node tests/identity-document-ui.cjs && node tests/gemini-identity.cjs && node tests/gli-admission.cjs && node tests/gli-player-security.cjs && node tests/gli-player-limits.cjs && node tests/gli-interruptions.cjs && node tests/gli-interruptions.cjs --upgrade && node tests/gli-interruption-ui.cjs && node tests/gli-fair-play-reports.cjs && node tests/gli-owner-expiry.cjs --candidate && node tests/gli-evaluation-fixtures.cjs",
     "local:time-reference": "node tests/gli-time-reference.cjs",
     "local:assisted": "node tests/gli-assisted.cjs",
     "test:restore-point": "node tests/gli-restore-point.cjs",
@@ -61,6 +66,7 @@
     "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sharp": "0.35.6",
     "standardwebhooks": "1.1.1"
   },
   "devDependencies": {

@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { IdentityDocument } from '@/components/dashboard/identity-document'
 
 type Profile = {
     username: string
@@ -62,6 +63,10 @@ export default function ProfilePage() {
     useEffect(() => {
         if (avatarFile && previewUrl?.startsWith('blob:')) return () => URL.revokeObjectURL(previewUrl)
     }, [avatarFile, previewUrl])
+
+    useEffect(() => {
+        if (!loading && window.location.hash === '#documento') document.getElementById('documento')?.scrollIntoView()
+    }, [loading])
 
     const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return
@@ -256,6 +261,9 @@ export default function ProfilePage() {
                     </div>
                 </form>
             </Card>
+            <section id="documento" aria-label="Validação do documento" className="scroll-mt-24">
+                <IdentityDocument key={user.id} />
+            </section>
         </div>
     )
 }

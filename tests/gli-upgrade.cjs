@@ -1,10 +1,10 @@
-// node tests/gli-upgrade.cjs — two temporary PostgreSQL clusters on loopback.
+// node tests/gli-upgrade.cjs — two temporary PostgreSQL clusters per baseline variant.
 // stdout contains aggregate results only. No Supabase connection or real users.
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { installCurrentMigrations } = require('./database-schema.cjs');
+const { installCurrentMigrations, installCandidateMigrations, candidateNames } = require('./database-schema.cjs');
 const { withIsolatedPostgres } = require('./isolated-postgres.cjs');
 
 const baseline = '20261229204000_single_game_start';
@@ -14,12 +14,17 @@ const digest = value => sha(JSON.stringify(value));
 let stage = 'fresh installation';
 
 // Use PostgreSQL text so JS cannot truncate timestamps or round amounts.
-async function records(sql, upgraded) {
+async function records(sql, upgraded, candidate=false) {
   const tables = await sql`SELECT schemaname||'.'||tablename AS name FROM pg_tables
     WHERE schemaname IN ('public','private','dashboard_internal','auth','storage') ORDER BY 1`;
   const result = {};
   for (const { name } of tables) {
-    const rows = upgraded && name === 'public.live_conversations'
+    const rows = candidate && name === 'public.games'
+      ? await sql`SELECT (to_jsonb(t)-'suspended_at'-'suspension_revision')::text AS data FROM games t ORDER BY 1`
+      : candidate && name === 'public.profile_identity_documents'
+      ? await sql`SELECT (to_jsonb(t)-'review_status'-'reviewed_at'-'reviewed_by'-'review_reason')::text AS data
+        FROM public.profile_identity_documents t ORDER BY 1`
+      : upgraded && name === 'public.live_conversations'
       ? await sql`SELECT (to_jsonb(t)-'game_id')::text AS data FROM live_conversations t ORDER BY 1`
       : await sql`SELECT to_jsonb(t)::text AS data FROM ${sql(name)} t ORDER BY 1`;
     result[name] = { rows: rows.length, digest: digest(rows) };
@@ -92,7 +97,7 @@ function compare(before, current, clean) {
     if (newHash !== sha256) changed.push(signature);
   }
   assert.deepEqual(current.details.relations, before.details.relations);
-  assert.equal(isolated.size,28);
+  assert.equal(isolated.size,before.oids.has('public.identity_credit_status()') ? 29 : 28);
   const denied = current.details.policies.filter(p => p.schemaname==='private' &&
     ['deny_browser_participation','deny_browser_offers'].includes(p.policyname));
   assert.deepEqual(denied.map(p=>p.tablename),['participation_controls','table_offers']);
@@ -130,7 +135,7 @@ function compare(before, current, clean) {
   };
 }
 
-async function exercise(sql, clean) {
+async function exercise(sql, clean, candidate) {
   stage = '204000 baseline';
   const [{ version }] = await sql`SELECT version()`;
   const before = await catalog(sql);
@@ -229,7 +234,8 @@ async function exercise(sql, clean) {
   const expected = fs.readdirSync(migrations)
     .filter(name => /^\d{14}_.*\.sql$/.test(name) && name.slice(0,14) > baseline.slice(0,14))
     .sort().map(name => name.slice(0,-4));
-  assert.deepEqual(applied.map(m => m.name),expected);
+  // The candidate requires the identity schema and all tables to be drained.
+  assert.deepEqual([...applied.map(m => m.name),...candidateNames],expected);
   stage = 'preserved rows and catalog parity';
   assert.deepEqual(await records(sql,true), original);
   assert.equal((await sql`SELECT game_id FROM live_conversations WHERE id=${legacy}`)[0].game_id,null);
@@ -301,7 +307,30 @@ async function exercise(sql, clean) {
     ((SELECT sum(balance) FROM wallets)+(SELECT coalesce(sum(amount),0) FROM house_revenue))::text AS credits`;
   assert.deepEqual({ ...ledger,credits:Number(ledger.credits) },{ completed:3,open:0,moves:120,settlements:3,
     receipts:12,debits:15,waiting_refunds:3,mismatches:0,credits:ids.length*100 });
-  return { version, baseline, applied, parity,
+  let finalParity
+  if (candidate) {
+    stage = 'candidate on settled legacy data'
+    await sql`insert into public.profile_identity_documents(user_id,revision,full_name,document_number,
+      birth_date,expiry_date,country,document_type,source,front_path,consent_version,photo_present)
+      select id,gen_random_uuid(),full_name,'TESTEANTERIOR',birth_date,'2099-12-31','MOZ','passport',
+      'gemini_server_extraction',id::text||'/anterior/front.jpg','bi-storage-gemini-2026-10-13',true
+      from public.profiles where id=${ids[0]}`
+    const snapshot = await records(sql,false)
+    await migrateCandidate(sql,applied)
+    const after = await records(sql,false,true)
+    assert.equal((await sql`select from public.games where suspended_at is not null or suspension_revision<>0`).length,0)
+    assert.equal((await sql`select from public.profile_identity_documents where review_status='pending'
+      and reviewed_at is null and reviewed_by is null and review_reason is null`).length,1)
+    for (const [table,rows] of Object.entries(snapshot)) assert.deepEqual(after[table],rows,table)
+    assert.deepEqual(applied.map(m => m.name),expected)
+    const current = await catalog(sql)
+    for (const [type,rows] of Object.entries(candidate.details))
+      assert.equal(digest(current.details[type]),digest(rows),'candidate differs in '+type)
+    await assert.rejects(start(0,1),{code:'P7120'})
+    finalParity = {sha256:digest(current.details),cleanMatch:true,admissionDenied:true,
+      preservedTables:Object.keys(snapshot).length}
+  }
+  return { version, baseline, applied, parity, finalParity,
     preserved: { tables:Object.keys(original).length, rows:Object.values(original).reduce((n,t) => n+t.rows,0),
       accounts:ids.length, finished:1, playing:1, movesInProgress:7, waiting:2,
       priorReceipts:receipts.length, priorAuditEvents:original['public.audit_logs'].rows },
@@ -311,13 +340,30 @@ async function exercise(sql, clean) {
     ledger };
 }
 
+async function migrateCandidate(sql,applied) {
+  const connection = await sql.reserve()
+  try {
+    let i=0
+    await installCandidateMigrations(async source=>{
+      await connection.unsafe(source).simple()
+      applied.push({name:candidateNames[i++],sha256:sha(source)})
+    })
+  } finally {connection.release()}
+}
 async function main() {
   const started = performance.now();
-  const clean = await withIsolatedPostgres(catalog,{ max:2 });
-  stage = 'provisioning baseline';
-  const result = await withIsolatedPostgres(sql => exercise(sql,clean),{ max:2,through:baseline });
-  console.log(JSON.stringify({ measuredAt:new Date().toISOString(),elapsedMs:Math.round(performance.now()-started),
-    target:'disposable-native-postgresql',...result },null,2));
+  for (const identity of [false,true]) {
+    const {clean,candidate} = await withIsolatedPostgres(async sql=>{
+      const clean=await catalog(sql)
+      if(!identity)return {clean}
+      await migrateCandidate(sql,[])
+      return {clean,candidate:await catalog(sql)}
+    },{max:2,identity})
+    stage = 'provisioning baseline';
+    const result = await withIsolatedPostgres(sql => exercise(sql,clean,candidate),{ max:2,through:baseline,identity });
+    console.log(JSON.stringify({ measuredAt:new Date().toISOString(),elapsedMs:Math.round(performance.now()-started),
+      target:'disposable-native-postgresql',identity,...result },null,2));
+  }
 }
 main().catch(error => {
   console.error('FAIL gli-upgrade:',stage,error.code,error.message,error.where ?? '');

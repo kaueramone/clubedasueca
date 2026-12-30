@@ -10,6 +10,7 @@ import { isValidMove, getCardSuit, sortHand } from './utils'
 import { LastTrick } from './components/last-trick'
 import { TableRules } from './components/table-rules'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Clock, User, ArrowLeft, LogOut, RotateCcw, UserPlus, X, Check, Volume2, VolumeX } from 'lucide-react'
 
@@ -114,6 +115,7 @@ function TableSession({ game, currentUser, isTraining = false, isDemoGuest = fal
 
     const [tableRemoved, setGameCancelled] = useState(false)
     const gameCancelled = tableRemoved || gameState.status === 'cancelled'
+    const annulled = gameState.status === 'cancelled' && (gameState.suspension_revision ?? 0) > 0
 
     const [showTrumpExpanded, setShowTrumpExpanded] = useState(false)
 
@@ -599,7 +601,7 @@ function TableSession({ game, currentUser, isTraining = false, isDemoGuest = fal
         : loading ? 'A confirmar jogada…'
         : !isTraining && !turnTimeLeft ? 'A confirmar o prazo…'
         : isMyTurn ? 'A tua vez' : activeName ? `${activeName} a jogar` : 'Aguarda a tua vez'
-    const handHint = suspended ? 'O relógio está parado. Aguarda a retoma da mesa.'
+    const handHint = suspended ? 'Relógio parado. As tuas cartas estão guardadas.'
         : selectedCard ? `${cardLabel(selectedCard)} · Repete para jogar`
         : canPlay && leadSuit ? (mustFollow ? `Segue ${suitNames[leadSuit]} · Escolhe uma carta` : `Sem ${suitNames[leadSuit]} · Joga qualquer carta`)
         : canPlay ? 'Escolhe uma carta e repete para jogar'
@@ -866,10 +868,18 @@ function TableSession({ game, currentUser, isTraining = false, isDemoGuest = fal
                 <div className="fixed inset-0 z-[500] flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
                     <div className="bg-card rounded-2xl p-8 text-center max-w-sm w-full my-auto max-h-[90dvh] overflow-y-auto shadow-2xl border border-border animate-in zoom-in-95 fade-in duration-300">
                         <div className="text-5xl mb-4">🚫</div>
-                        <h2 className="text-xl font-bold text-foreground mb-2">Mesa Cancelada</h2>
-                        <p className="text-muted-foreground text-sm mb-6">
-                            A mesa foi cancelada ou expirou. Consulta a carteira para confirmar a devolução dos créditos de teste.
+                        <h2 className="text-xl font-bold text-foreground mb-2" role="status">
+                            {annulled ? 'Partida anulada' : 'Mesa cancelada'}
+                        </h2>
+                        <p className="text-muted-foreground text-sm mb-3">
+                            {annulled
+                                ? 'A partida terminou sem vencedor. A entrada foi devolvida aos quatro jogadores.'
+                                : 'A mesa foi cancelada ou expirou. Consulta a carteira para confirmar a devolução dos créditos de teste.'}
                         </p>
+                        {!isTraining && !isDemoGuest && <Link href={annulled ? '/dashboard/history#interrupcoes' : '/dashboard/history'}
+                            className="mb-3 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4" prefetch={false}>
+                            Ver histórico e créditos de teste
+                        </Link>}
                         <button
                             onClick={() => router.push('/dashboard/play')}
                             className="w-full bg-accent text-accent-foreground py-3 rounded-xl font-bold hover:bg-accent/90 transition-colors"

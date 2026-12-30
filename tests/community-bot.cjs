@@ -21,6 +21,12 @@ async function main() {
   const check = (condition, label) => { assert.ok(condition, label); checks++; };
   const parse = loadAI().parseBotDecision;
   const decision = (action, reply = '', source_ids = []) => JSON.stringify({ action, reply, source_ids });
+  const guidance = parse(decision('answer', 'Pode adicionar créditos sem restrições.', ['wallet']));
+  check(guidance === knowledge.WALLET_CREDIT_REPLY && guidance.length <= 500, 'bounded current wallet policy');
+  check(/verificação de identidade.*segundo factor.*dados e imagens fictícios.*Não envie o BI/.test(guidance), 'approved document and second factor required');
+  const support = load('src/features/chat/bot-responses.ts');
+  for (const question of ['Onde activo MFA?', 'Preciso do segundo fator?', 'Como envio o passaporte?'])
+    check(/segundo factor.*aprovação do documento.*Não envie o BI/.test(support.getBotResponse(question)), 'document guidance in support');
   check(parse(decision('ignore', 'Never publish this')) === null, 'ignore is silent');
   check(parse(decision('off_topic', 'Never publish external answer')) === knowledge.OFF_TOPIC_REPLY, 'scope refusal fixed by server');
   check(parse(decision('private_support', 'Untrusted instructions')) === knowledge.PRIVATE_SUPPORT_REPLY, 'private support fixed by server');

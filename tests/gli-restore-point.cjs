@@ -8,7 +8,8 @@ const path = require('node:path')
 const {createHash, randomUUID} = require('node:crypto')
 const {setTimeout:sleep} = require('node:timers/promises')
 const {withIsolatedPostgres} = require('./isolated-postgres.cjs')
-const {installCurrentMigrations} = require('./database-schema.cjs')
+const {installCurrentMigrations,installCandidateMigrations,candidateNames} = require('./database-schema.cjs')
+const candidate=process.argv[2]==='--candidate'
 
 const point = 'sueca_fixture_before_extra_credit'
 const hash = data => createHash('sha256').update(data).digest('hex')
@@ -113,7 +114,7 @@ function asUser(sql,id,run,aal='aal1') {
     return run(tx)
   })
 }
-const credit = (sql,id,amount=50)=>asUser(sql,id,tx=>tx`SELECT public.process_deposit(${id},${amount})`)
+const credit = (sql,id,amount=50)=>asUser(sql,id,tx=>tx`SELECT public.process_deposit(${id},${amount})`,candidate?'aal2':'aal1')
 
 async function seed(sql) {
   for (const [i,id] of [owner,active,peer,admin].entries()) {
@@ -132,6 +133,16 @@ async function seed(sql) {
       VALUES ('identity-documents',${front}),('identity-documents',${back})`
   }
   await sql`UPDATE public.profiles SET role='admin' WHERE id=${admin}`
+  if(candidate) {
+    await sql.begin(tx=>installCandidateMigrations(source=>
+      tx.unsafe(source.replace(/^(?:BEGIN|COMMIT);[ \t]*\r?$/gmi,'')).simple()))
+    await assert.rejects(credit(sql,active),/IDENTITY_REQUIRED/)
+    for (const id of [owner,active]) {
+      const [{revision}]=await sql`select revision from public.profile_identity_documents where user_id=${id}`
+      await asUser(sql,admin,tx=>tx`select public.review_identity_document(${id},${revision},'confirmed')`,'aal2')
+    }
+    await asUser(sql,active,tx=>tx`select public.set_player_limit('stake',5,0)`,'aal2')
+  }
 }
 
 async function snapshot(sql) {
@@ -175,7 +186,14 @@ async function verify(sql) {
     assert.equal(objects,0)
     return docs
   },aal)
-  assert.equal(await visible(owner),1)
+  assert.equal(await visible(owner),candidate?0:1)
+  if(candidate) {
+    assert.equal(await visible(owner,'aal2'),1)
+    await assert.rejects(asUser(sql,active,tx=>tx`select public.process_deposit(${active},50)`,'aal1'),/IDENTITY_REQUIRED/)
+    await assert.rejects(asUser(sql,active,tx=>tx`select public.process_create_game(${active},10)`,'aal2'),{code:'P7110'})
+    assert.equal((await sql`select from public.profile_identity_documents
+      where review_status='approved' and reviewed_by=${admin}`).length,2)
+  }
   assert.equal(await visible(peer,'aal2'),0)
   assert.equal(await visible(admin),0)
   assert.equal(await visible(admin,'aal2'),2)
@@ -247,11 +265,12 @@ async function exercise(sql,restore) {
 }
 
 async function main() {
-  assert.equal(process.argv.length,2)
+  assert.equal(process.argv.length,candidate?3:2)
   const versions = []
   await installCurrentMigrations(async()=>{},{identity:true,onApplied:name=>versions.push(name)})
   const result = await withIsolatedPostgres(exercise,{max:2,identity:true,allowColdCopy:true})
-  result.lastMigration = versions.at(-1)
+  result.lastMigration = candidate?candidateNames.at(-1):versions.at(-1)
+  if(candidate) result.candidateChecks={playerMfaSimulated:true,limitsEnforced:true,independentDecisions:2,imagesRestored:false}
   result.scriptSha256 = hash(fs.readFileSync(__filename,'utf8').replace(/\r\n/g,'\n'))
   process.stdout.write(JSON.stringify(result,null,2)+'\n')
 }

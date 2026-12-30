@@ -8,6 +8,10 @@ export function lobbyProblem(operation: 'join' | 'cancel', reason: string): stri
         return 'Cancelamento por confirmar. Consulte a mesa e o histórico antes de repetir.'
     }
     if (reason === 'Saldo insuficiente') return 'Saldo insuficiente para esta entrada. Consulte os créditos disponíveis na carteira.'
+    if (reason.startsWith('IDENTITY_REQUIRED:')) return 'Confirme o segundo fator e consulte a aprovação do documento no Perfil.'
+    if (reason.startsWith('Limite de ')) return 'Entrada recusada. Consulte o consumo disponível em Segurança e limites.'
+    if (reason.startsWith('Um participante deixou de ser elegível')) return 'Esta mesa está indisponível. Escolha outra mesa.'
+    if (reason.startsWith('Mesa em atualização')) return 'A mesa está em atualização. Tente novamente.'
     if (reason === 'A equipa selecionada já está cheia') return 'A equipa escolhida está completa. Seleccione outra equipa ou qualquer lugar.'
     if (reason === 'Mesa cheia' || reason === 'Jogo já começou ou terminou' || reason === 'Mesa indisponível. A entrada foi cancelada.') {
         return 'Esta mesa já não aceita entradas. Escolha outra mesa.'

@@ -2,7 +2,7 @@ const fs = require('node:fs'), ts = require('typescript'), vm = require('node:vm
 let provider, requestBody, requestHeaders;
 const valid = { full_name: 'TEST USER', document_number: 'TEST00001', birth_date: '1990-01-01', expiry_date: '2099-12-31', country: 'MOZ', document_type: 'id', photo_present: true, front_visible: true, back_visible: true, same_document: true };
 function moduleAt(path, imports, extras = {}) {
-  const box = { exports: {}, Intl, Date, Buffer, AbortSignal, process: { env: { GEMINI_API_KEY: 'fixture-key' } }, ...extras, require: name => { if (name === 'server-only') return {}; if (name in imports) return imports[name]; throw new Error(name); } };
+  const box = { exports: {}, Intl, Date, Buffer, AbortSignal, process: { env: { GEMINI_API_KEY: 'fixture-key', IDENTITY_READER_MODE: 'approved_gemini', NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.supabase.co' } }, ...extras, require: name => { if (name === 'server-only') return {}; if (name in imports) return imports[name]; throw new Error(name); } };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, box);
   return box.exports;
 }
@@ -14,6 +14,19 @@ const extractor = moduleAt('src/lib/extract-identity-document.ts', { './identity
   return { ok: provider.status === 200, status: provider.status, json: async () => ({ candidates: [{ finishReason: provider.finish || 'STOP', content: { parts: [{ text: provider.raw ?? JSON.stringify(provider.fields ?? valid) }] } }] }) };
 } });
 async function main() {
+  for (const env of [
+    { GEMINI_API_KEY: 'fixture-key', NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.supabase.co' },
+    { GEMINI_API_KEY: 'fixture-key', IDENTITY_READER_MODE: 'approved_gemini', NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:56741' },
+    { IDENTITY_READER_MODE: 'approved_gemini', NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.supabase.co' },
+  ]) {
+    let called = false;
+    const disabled = moduleAt('src/lib/extract-identity-document.ts', { './identity-document': model }, {
+      process: { env }, fetch: () => { called = true; throw Error(); },
+    });
+    assert.equal(disabled.identityReaderEnabled(), false);
+    await assert.rejects(() => disabled.extractIdentityDocument([new Uint8Array(120)]));
+    assert.equal(called, false);
+  }
   provider = { status: 200 };
   const result = await extractor.extractIdentityDocument([new Uint8Array([1,2,3]), new Uint8Array([4,5,6])]);
   assert.equal(result.document_number, valid.document_number);

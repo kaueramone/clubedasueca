@@ -1,11 +1,17 @@
 import { ReportPanel } from './report-panel'
+import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-export default function ReportsPage() {
+export default async function ReportsPage() {
+    const client = await createClient()
+    const { data, error } = await client.rpc('get_participation_controls')
+    const now = Date.parse(data?.server_now)
+    if (error || !Number.isFinite(now))
+        return <p role="alert">Não foi possível confirmar a hora do servidor. Volte a abrir os relatórios.</p>
     const yesterday = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Africa/Maputo', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).format(Date.now() - 86400000)
+    }).format(now - 86400000)
 
     return <div className="mx-auto max-w-5xl space-y-6 [--font-serif:var(--font-playfair)]">
         <header className="space-y-2">

@@ -9,7 +9,7 @@ export function ParticipationForm() {
     return <div className="space-y-8">
         <form action={action} className="space-y-4 rounded-xl border border-border p-5">
             <h2 className="text-xl font-bold">Elegibilidade para demonstração</h2>
-            <p>Esta declaração não substitui verificação de identidade, residência ou localização.</p>
+            <p>Além da declaração, as mesas online e a adição de créditos exigem o segundo factor em <Link href="/dashboard/limits" className="underline">Segurança e limites</Link> e a <Link href="/p/kyc" className="underline">aprovação do documento</Link>. O país declarado não comprova a residência nem a localização.</p>
             <label className="flex items-start gap-3"><input type="checkbox" name="territory" required className="mt-1" />Declaro residir em Moçambique e participar a partir de Moçambique.</label>
             <label className="flex items-start gap-3"><input type="checkbox" name="terms" required className="mt-1" /><span>Aceito os <Link href="/p/termos" className="underline">Termos e Condições de demonstração</Link> (11/10/2026). Compreendo que os créditos não têm valor monetário.</span></label>
             <button name="action" value="confirm" disabled={pending} className="rounded-lg bg-primary px-4 py-3 text-white disabled:opacity-50">Confirmar declaração</button>

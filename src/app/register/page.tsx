@@ -21,6 +21,10 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
                     Os créditos não podem ser levantados e todos os saldos serão repostos a zero no lançamento oficial.
                 </div>
                 <p className="mb-5 text-sm text-gray-600">
+                    Na avaliação, usa apenas dados e imagens fictícios. Para entrar em mesas online ou adicionar créditos,
+                    precisas do segundo factor e da <Link href="/p/kyc" className="underline">aprovação do documento</Link>.
+                </p>
+                <p className="mb-5 text-sm text-gray-600">
                     Antes de criar a conta, consulta os <Link href="/p/termos" className="underline">termos de utilização</Link> e a <Link href="/p/privacidade" className="underline">política de privacidade</Link>.
                 </p>
                 <RegisterForm refCode={refCode} />

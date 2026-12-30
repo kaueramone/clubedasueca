@@ -14,11 +14,13 @@ import styles from './clube.module.css'
 
 const questions = [
     ['Posso experimentar sem criar conta?', 'Sim. Escolhe “Jogar sem conta” para fazer dupla com um jogador automático contra dois adversários automáticos. Podes treinar no telemóvel ou no computador. Não gastas créditos.'],
-    ['Como convido alguém para uma mesa?', 'Depois de criar conta e confirmar a participação em Moçambique, adiciona a pessoa aos teus amigos. Cria uma mesa e envia o convite. Podes também procurar uma mesa aberta ou receber uma proposta de mesa.'],
+    ['O que preciso para jogar online?', 'Confirma que tens pelo menos 18 anos, resides e jogas em Moçambique. Em Segurança e limites, activa o segundo factor. No Perfil, apresenta um documento com foto para verificação de identidade. Aguarda a aprovação antes de criar ou entrar numa mesa e de adicionar créditos. Na avaliação, usa apenas dados e imagens fictícios.'],
+    ['Como convido alguém para uma mesa?', 'Depois de obteres aprovação, adiciona a pessoa aos teus amigos, cria uma mesa e envia o convite. Quem aceita o convite também precisa de ter o documento aprovado e o segundo factor confirmado.'],
     ['Posso participar a partir de Portugal?', 'O clube partilha a tradição da Sueca com Portugal, mas as mesas online desta demonstração destinam-se a maiores de 18 anos que residam e joguem em Moçambique.'],
-    ['Há pagamentos ou prémios em dinheiro?', 'Não. Os créditos de teste são gratuitos, não têm valor monetário e não podem ser levantados. A adição de créditos pode exigir verificação de identidade. Esta versão não recebe documentos. Não envies fotos do BI pelo chat ou por email.'],
+    ['Há pagamentos ou prémios em dinheiro?', 'Não. Os créditos de teste são gratuitos, não têm valor monetário e não podem ser levantados. Não envies fotos do BI, códigos do autenticador ou dados de pagamento pelo chat ou por email.'],
     ['Como se calcula a taxa simulada?', 'Quatro entradas de 100 créditos formam um total de 400. A taxa simulada de 20% deixa 320 para a dupla vencedora, ou 160 por jogador. Num empate, cada jogador recupera a entrada e a taxa é zero.'],
     ['O que acontece se a rede falhar?', 'Volta ao painel e abre a partida em curso. O relógio continua a contar. Se os 30 segundos terminarem, o servidor joga por ti uma carta permitida com o menor valor em pontos.'],
+    ['Posso limitar o tempo à mesa?', 'Em Segurança e limites, define os minutos à mesa, as entradas e as perdas para as últimas 24 horas. Ao atingir um limite, podes terminar a partida em curso, mas não entrar noutra.'],
     ['Como faço uma pausa?', 'Na conta, abre Participação responsável e escolhe 1, 7, 30, 90 ou 365 dias. Não podes encurtar o prazo. Continuas a poder consultar a conta e contactar o apoio.'],
 ]
 
@@ -119,7 +121,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                         </div>
                         <div>
                             <h3>Mesa online</h3>
-                            <p>Cria a tua conta, confirma a participação e consulta o saldo na Carteira. Escolhe uma mesa, convida amigos ou aceita uma proposta.</p>
+                            <p>Confirma a participação, o segundo factor e a aprovação do teu documento. Escolhe uma mesa e convida amigos.</p>
                             {demoCreditsEnabled ? <Link href={signupHref} className={styles.more}>Criar conta grátis <ArrowRight size={17} aria-hidden /></Link> : <p>Mesas temporariamente indisponíveis.</p>}
                         </div>
                     </div>

@@ -1,7 +1,7 @@
 export const botFaqResponses = [
     {
-        keywords: ['deposito', 'depositar', 'mpesa', 'm-pesa', 'emola', 'e-mola', 'mkesh', 'pagamento', 'saldo', 'carteira', 'dinheiro', 'recarga', 'carregar creditos', 'adicionar creditos', 'identidade', 'documento'],
-        response: 'Consulte a Carteira para verificar se pode adicionar créditos de teste. A operação é gratuita quando disponível e pode exigir verificação de identidade. Esta versão não recebe documentos. Não envie o BI nem fotografias por chat ou email. Não há pagamentos móveis nem valor monetário.'
+        keywords: ['deposito', 'depositar', 'mpesa', 'm-pesa', 'emola', 'e-mola', 'mkesh', 'pagamento', 'saldo', 'carteira', 'dinheiro', 'recarga', 'carregar creditos', 'adicionar creditos', 'identidade', 'documento', 'passaporte', 'segundo fator', 'segundo factor', 'mfa', 'autenticador'],
+        response: 'Consulte a Carteira para saber se pode adicionar créditos fictícios. A adição e a entrada em mesas online exigem verificação de identidade e segundo factor. Confirme o código em Segurança e limites e aguarde a aprovação do documento no Perfil. Durante a avaliação, use apenas dados e imagens fictícios. Não envie o BI, fotografias ou códigos por chat ou email. Não há pagamentos móveis nem valor monetário.'
     },
     {
         keywords: ['levantamento', 'levantar', 'saque', 'sacar', 'receber'],

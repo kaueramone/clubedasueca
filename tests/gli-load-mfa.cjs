@@ -58,4 +58,4 @@ async function upgradeLogin(client, session) {
   return upgraded
 }
 
-module.exports = {upgradeLogin}
+module.exports = {upgradeLogin,currentCode}

@@ -4,13 +4,16 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { ArrowLeft, Users, BarChart2, MessageSquare, Image as ImageIcon, FileText, Gift, Award, Bot, ReceiptText, ShieldCheck, Menu, X, LayoutDashboard, ScanSearch } from 'lucide-react'
+import { ArrowLeft, Users, BarChart2, MessageSquare, Image as ImageIcon, FileText, Gift, Award, Bot, ReceiptText, ShieldCheck, Menu, X, LayoutDashboard, ScanSearch, IdCard, CirclePause, Files } from 'lucide-react'
 
 const groups = [
     { title: 'Operação', links: [
         { href: '/admin', label: 'Visão geral', icon: LayoutDashboard },
         { href: '/admin/responsible', label: 'Participação responsável', icon: ShieldCheck },
         { href: '/admin/integrity', label: 'Integridade das mesas', icon: ScanSearch },
+        { href: '/admin/interruptions', label: 'Partidas interrompidas', icon: CirclePause },
+        { href: '/admin/identity', label: 'Revisão de documentos', icon: IdCard },
+        { href: '/admin/reports', label: 'Relatórios de fiscalização', icon: Files },
         { href: '/admin/users', label: 'Utilizadores', icon: Users },
         { href: '/admin/transactions', label: 'Movimentos de teste', icon: ReceiptText },
     ] },

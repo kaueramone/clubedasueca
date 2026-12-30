@@ -64,7 +64,7 @@ async function provision({sql,anonKey,serviceKey},candidate=false) {
     const email='local-'+String(i+1).padStart(3,'0')+'@example.invalid'
     const {data:created,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,
       user_metadata:{birth_date:'1990-01-01',full_name:candidate
-        ? 'Ensaio '+String.fromCharCode(65+Math.floor(i/26),65+i%26) : 'Demo'+String(i+1).padStart(3,'0')}})
+        ? fixtureName(i) : 'Demo'+String(i+1).padStart(3,'0')}})
     if(error) throw error
     // Password grant budget: 20 initial logins, then one per 2.1 s. This
     // leaves headroom under the 150 token grants/5 minutes per IP default.
@@ -119,4 +119,9 @@ if(require.main===module) main(process.argv[2]).catch(e=>{
   console.error('FAIL',e.code??'',String(e.message).replace(/eyJ[^\s]+/g,'[redacted]').slice(0,320),e.where?.slice(0,150)??'')
   process.exitCode=1
 })
-module.exports={connect,localRead,options,persist}
+function fixtureName(i) {
+  const suffix=String.fromCharCode(65+Math.floor(i/26),65+i%26)
+  // Portuguese name normalization removes these connectors when standalone.
+  return 'Ensaio '+(['DA','DE','DO'].includes(suffix)?'Local ':'')+suffix
+}
+module.exports={connect,localRead,options,persist,fixtureName}

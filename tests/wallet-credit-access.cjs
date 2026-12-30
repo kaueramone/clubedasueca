@@ -76,12 +76,14 @@ async function run(){
   const absent={status:404,error:{code:'PGRST202'},data:null}
   const accepted={status:200,error:null,data:null}
   depositResult={data:{success:true,new_balance:150},error:null}
-  for(checkResult of [absent,accepted]){
+  for(checkResult of [accepted]){
     assert.match(await walletView(),/offer/)
     assert.match(await formView(),/<form.*max="10000"/)
     assert.equal((await submit(50)).new_balance,150)
   }
-  assert.equal(writes,2)
+  assert.equal(writes,1)
+  checkResult=absent
+  await blocked(/Não foi possível confirmar/)
   checkResult={status:200,error:null,data:'Envie novamente o documento no Perfil. private-detail'}
   await blocked(/verificação de identidade.*Não envie o BI/)
   for(checkResult of [new Error('private-detail'),{status:0,error:{}},{status:401,error:{code:'42501'}},
@@ -111,16 +113,16 @@ async function run(){
   balance=99950
   assert.match(await formView(),/max="50".*value="50"/)
   assert((await submit(51)).error)
-  assert.equal(writes,2)
+  assert.equal(writes,1)
   // Access can change between display, preflight and the atomic credit RPC.
-  checkResult=absent
+  checkResult=accepted
   depositResult={error:{message:'IDENTITY_REQUIRED: private-detail'}}
   assert.equal((await submit(50)).error,access.identityNotice)
   depositResult={error:{code:'42501'}}
   assert.match((await submit(50)).error,/participação/)
   depositResult={data:null,error:null}
   assert.match((await submit(50)).error,/histórico/)
-  assert.equal(refreshed,2,'only confirmed operations reported as successful')
+  assert.equal(refreshed,1,'only confirmed operations reported as successful')
   const faq=load('src/features/chat/bot-responses.ts')
   for(const q of ['Como adicionar créditos?', 'Envio o BI?', 'Como faço uma recarga?'])
     assert.match(faq.getBotResponse(q),/Carteira.*verificação de identidade.*Não envie o BI/)

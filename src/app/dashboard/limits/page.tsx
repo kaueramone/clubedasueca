@@ -26,7 +26,7 @@ export default async function PlayerLimitsPage() {
     const available = !error && controls.every(({ kind }) => validLimit(limits?.[kind]))
     return <section className="mx-auto max-w-2xl space-y-6">
         <header className="space-y-2">
-            <h1 className="text-3xl font-bold">Limites e segurança</h1>
+            <h1 className="text-3xl font-bold">Segurança e limites</h1>
             <p>Defina até onde pretende jogar com créditos de demonstração. Pode fazê-lo antes da primeira mesa.</p>
         </header>
         <PlayerMfa key={user.id} userId={user.id} />

@@ -22,9 +22,10 @@ interface InviteModalState {
     team: 'A' | 'B'
 }
 
-export function LobbyGrid({ initialLobby, currentUserId, onJoinGame, onCancelGame }: {
+export function LobbyGrid({ initialLobby, currentUserId, onJoinGame, onCancelGame, canJoin }: {
     initialLobby: Awaited<ReturnType<typeof fetchLobby>>
     currentUserId?: string
+    canJoin: boolean
     onJoinGame: (formData: FormData) => Promise<string | void>
     onCancelGame: (formData: FormData) => Promise<string | void>
 }) {
@@ -285,6 +286,8 @@ export function LobbyGrid({ initialLobby, currentUserId, onJoinGame, onCancelGam
                                                         </SubmitButton>
                                                     </form>
                                                 </div>
+                                            ) : !canJoin ? (
+                                                <a href="#acesso" className="py-2 text-center text-sm underline">Ver requisitos de entrada</a>
                                             ) : (
                                                 <form action={submit(onJoinGame)} className="flex flex-col gap-2">
                                                     <input type="hidden" name="gameId" value={game.id} />

@@ -94,7 +94,7 @@ DECLARE
   moment timestamptz;
   left_on_clock interval;
   returned_credit numeric(12,2):=0;
-  wallets uuid[];
+  wallet_ids uuid[];
   affected integer;
 BEGIN
   -- Keep the same profile-before-game order as the game engine. A participant
@@ -159,7 +159,7 @@ BEGIN
       END IF;
       UPDATE public.games SET suspension_revision=next_revision,updated_at=moment WHERE id=p_game;
     ELSE
-      IF prior.operation<>'propose_void' OR prior.actor=actor_id THEN
+      IF prior.operation<>'propose_void' OR prior.actor=actor_id OR prior.reason<>p_reason THEN
         RAISE EXCEPTION 'Proposta e segunda revisão necessárias' USING ERRCODE='42501';
       END IF;
       -- A revoked proposal cannot authorise credits. Do not deadlock an
@@ -167,12 +167,12 @@ BEGIN
       PERFORM 1 FROM public.profiles WHERE id=prior.actor AND role='admin' AND NOT coalesce(is_banned,false)
         FOR SHARE NOWAIT;
       IF NOT FOUND THEN RAISE EXCEPTION 'Primeira revisão inválida' USING ERRCODE='42501'; END IF;
-      SELECT array_agg(locked.id) INTO wallets FROM (
+      SELECT array_agg(locked.id) INTO wallet_ids FROM (
         SELECT w.id FROM public.wallets w JOIN public.game_players gp ON gp.user_id=w.user_id
         WHERE gp.game_id=p_game AND w.ledger_mode='beta' AND w.currency='MZN'
         ORDER BY w.id FOR UPDATE OF w
       ) locked;
-      IF cardinality(wallets) IS DISTINCT FROM 4 OR g.stake<=0 OR g.stake='NaN'::numeric THEN
+      IF cardinality(wallet_ids) IS DISTINCT FROM 4 OR g.stake<=0 OR g.stake='NaN'::numeric THEN
         RAISE EXCEPTION 'Entradas inválidas';
       END IF;
       -- Include earlier exits and re-entries in the waiting room. Each
@@ -181,16 +181,16 @@ BEGIN
         SELECT FROM public.transactions t WHERE t.reference_id=p_game GROUP BY t.wallet_id
         HAVING NOT bool_and(t.ledger_mode='beta' AND ((t.type='bet' AND t.amount=-g.stake)
           OR (t.type='refund' AND t.amount=g.stake)))
-          OR sum(t.amount)<>CASE WHEN t.wallet_id=ANY(wallets) THEN -g.stake ELSE 0 END
+          OR sum(t.amount)<>CASE WHEN t.wallet_id=ANY(wallet_ids) THEN -g.stake ELSE 0 END
       ) OR (SELECT count(DISTINCT wallet_id) FROM public.transactions
-        WHERE reference_id=p_game AND wallet_id=ANY(wallets))<>4 THEN
+        WHERE reference_id=p_game AND wallet_id=ANY(wallet_ids))<>4 THEN
         RAISE EXCEPTION 'Entradas por reconciliar';
       END IF;
       returned_credit:=g.stake;
       moment:=clock_timestamp();
       WITH refunded AS (
         UPDATE public.wallets SET balance=balance+returned_credit,updated_at=moment
-          WHERE id=ANY(wallets) RETURNING id
+          WHERE id=ANY(wallet_ids) RETURNING id
       )
       INSERT INTO public.transactions(wallet_id,amount,type,description,reference_id,ledger_mode,created_at)
         SELECT id,returned_credit,'refund','Partida anulada · créditos de teste devolvidos',p_game,'beta',moment

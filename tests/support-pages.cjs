@@ -143,9 +143,10 @@ async function lobby() {
     if (failure instanceof Error) throw failure
     return lobbyProblem(operation, failure)
   }
-  function render() {
+  function render(canJoin = true) {
     index = 0
     const tree = LobbyGrid({
+      canJoin,
       currentUserId: "owner", onJoinGame: action("join"), onCancelGame: action("cancel"),
       initialLobby: { games: ["owner", "other"].map(id => ({
         id, host_id: id, stake: 50, game_players: [], profiles: { username: id },
@@ -167,6 +168,11 @@ async function lobby() {
     return { forms, alert, chairs, send }
   }
   failure = "Saldo insuficiente"
+  assert.equal(render(false).forms.length, 2, "retain host access and cancellation but hide new joins")
+  assert.equal(render().forms.length, 3)
+  assert.match(lobbyProblem("join", "IDENTITY_REQUIRED: detalhe privado"), /segundo fator/)
+  assert.doesNotMatch(lobbyProblem("join", "IDENTITY_REQUIRED: detalhe privado"), /privado/)
+  assert.match(lobbyProblem("join", "Limite de entradas atingido"), /Segurança e limites/)
   await render().forms[2](new FormData())
   assert.match(render().alert, /Saldo insuficiente/)
   failure = "Não é possível cancelar um jogo em andamento"

@@ -1,17 +1,18 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { confirmPlayer, enrolPlayer, playerAssurance } from '@/lib/player-mfa'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 
 type Factor = { id: string; friendly_name?: string }
 type Setup = { qr: string; secret: string }
-const factorName = 'Clube da Sueca'
 
 export function PlayerMfa({ userId }: { userId: string }) {
     const router = useRouter()
@@ -24,57 +25,47 @@ export function PlayerMfa({ userId }: { userId: string }) {
     const [error, setError] = useState('')
     const [busy, setBusy] = useState(false)
     const submitting = useRef(false)
+    const invalidated = useRef(false)
 
     useEffect(() => {
         let mounted = true
+        invalidated.current = false
         const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
             if (session?.user.id !== userId) {
+                invalidated.current = true
                 setSetup(null)
                 setCode('')
+                setSelected('')
+                setFactors([])
+                setError('')
                 setStatus('failed')
             }
         })
         async function load() {
             try {
-                const { data, error } = await client.auth.getUser()
-                if (error || data.user.id !== userId) throw Error()
-                const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
-                if (assurance.error) throw Error()
-                if (!mounted) return
-                const verified = data.user.factors?.filter(f => f.factor_type === 'totp' && f.status === 'verified') ?? []
-                setFactors(verified)
-                setSelected(verified[0]?.id ?? '')
-                setStatus(verified.length && assurance.data.currentLevel === 'aal2' ? 'verified' : 'pending')
+                const { factors, verified } = await playerAssurance(client.auth, userId)
+                if (!mounted || invalidated.current) return
+                setFactors(factors)
+                setSelected(factors[0]?.id ?? '')
+                setStatus(verified ? 'verified' : 'pending')
             } catch {
                 if (mounted) setStatus('failed')
             }
         }
         void load()
-        return () => { mounted = false; subscription.unsubscribe() }
+        return () => { mounted = false; invalidated.current = true; subscription.unsubscribe() }
     }, [client, userId])
 
     async function enrol() {
-        if (submitting.current) return
+        if (submitting.current || invalidated.current) return
         submitting.current = true
         setBusy(true)
         setError('')
         try {
-            const { data, error } = await client.auth.getUser()
-            if (error || data.user.id !== userId) throw Error()
-            const factors = data.user.factors ?? []
-            if (factors.some(f => f.status === 'verified')) throw Error()
-            // Only discard an unfinished setup from this screen. Never replace a verified factor.
-            for (const factor of factors) {
-                if (factor.factor_type === 'totp' && factor.status === 'unverified' && factor.friendly_name === factorName) {
-                    const removed = await client.auth.mfa.unenroll({ factorId: factor.id })
-                    if (removed.error) throw Error()
-                }
-            }
-            const result = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: factorName, issuer: factorName })
-            if (result.error) throw Error()
-            const { qr_code: qr, secret } = result.data.totp
-            setSetup({ qr: qr.startsWith('data:image/svg+xml') ? qr : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr), secret })
-            setSelected(result.data.id)
+            const { factorId, qr, secret } = await enrolPlayer(client.auth, userId)
+            if (invalidated.current) return
+            setSetup({ qr, secret })
+            setSelected(factorId)
         } catch {
             setError('Não foi possível iniciar a configuração. Recarregue a página para confirmar a conta.')
         } finally {
@@ -85,21 +76,18 @@ export function PlayerMfa({ userId }: { userId: string }) {
 
     async function verify(event: React.FormEvent) {
         event.preventDefault()
-        if (submitting.current || !selected || !/^\d{6}$/.test(code)) return
+        if (submitting.current || invalidated.current || !selected || !/^\d{6}$/.test(code)) return
         submitting.current = true
         setBusy(true)
         setError('')
         try {
-            const result = await client.auth.mfa.challengeAndVerify({ factorId: selected, code })
-            if (result.error) {
+            const confirmed = await confirmPlayer(client.auth, userId, selected, code)
+            if (invalidated.current) return
+            if (!confirmed) {
                 setError('Não foi possível confirmar o código. Verifique a hora do telemóvel e use um código novo.')
                 return
             }
             setSetup(null)
-            const { data, error } = await client.auth.getUser()
-            const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
-            if (error || data.user.id !== userId || assurance.data?.currentLevel !== 'aal2' ||
-                !data.user.factors?.some(f => f.id === selected && f.factor_type === 'totp' && f.status === 'verified')) throw Error()
             setStatus('verified')
             router.refresh()
         } catch {
@@ -116,7 +104,10 @@ export function PlayerMfa({ userId }: { userId: string }) {
         <h2 className="flex items-center gap-2 text-xl font-semibold"><ShieldCheck aria-hidden className="size-5" />Segundo factor</h2>
         {status === 'loading' && <p role="status">A verificar a sessão…</p>}
         {status === 'failed' && <p role="alert">Não foi possível confirmar a sessão. Volte a entrar na conta.</p>}
-        {status === 'verified' && <p role="status" className="text-success">Segundo factor confirmado nesta sessão.</p>}
+        {status === 'verified' && <>
+            <p role="status" className="text-success">Segundo factor confirmado nesta sessão.</p>
+            <Link href="/dashboard/profile#documento" className="inline-block underline">Consultar ou enviar o documento de identificação</Link>
+        </>}
         {status === 'pending' && <>
             <p>Use uma aplicação de autenticação no seu telemóvel. Nunca partilhe códigos, a chave ou o QR com o apoio.</p>
             {!selected && <Button onClick={enrol} disabled={busy}>{busy ? 'A preparar…' : 'Configurar autenticador'}</Button>}

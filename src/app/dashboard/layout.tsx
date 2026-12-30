@@ -1,7 +1,7 @@
 import { BetaNotice } from '@/components/beta-notice'
 import { DashboardNavigation } from '@/components/dashboard/sidebar'
 import { signout } from '../auth/actions'
-import { LogOut } from 'lucide-react'
+import { LogOut, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { UserPresence } from '@/components/dashboard/user-presence'
@@ -43,6 +43,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         </div>
                         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
                             <HeaderBalance />
+                            <Link href="/dashboard/limits" aria-label="Segurança e limites" title="Segurança e limites" className="flex min-h-9 min-w-8 items-center justify-center gap-1 text-sm text-white hover:underline">
+                                <ShieldCheck className="size-5" aria-hidden="true" />
+                                <span className="hidden xl:inline">Segurança e limites</span>
+                            </Link>
                             <div className="hidden h-6 w-px bg-border sm:block" />
                             <Link href="/dashboard/profile" aria-label="Minha conta" className="flex items-center gap-2 hover:underline">
                                 <span className="hidden text-sm font-medium text-white/90 lg:block">Minha conta</span>

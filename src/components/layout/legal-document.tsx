@@ -5,8 +5,13 @@ import { institutional } from '@/lib/institutional'
 
 export function LegalDocument({ slug }: { slug: string }) {
     const document = legalDocuments[slug]
-    const updated = ['termos', 'jogo-responsavel'].includes(slug) ? '30 de dezembro de 2026' : '12 de Outubro de 2026'
+    const updated = ['termos', 'privacidade', 'jogo-responsavel', 'prevencao-fraude', 'regulamento', 'seguranca'].includes(slug) ? '30 de dezembro de 2026' : '12 de Outubro de 2026'
     return <DocumentStaticPage title={document.title} lastUpdated={updated}>
+        {slug === 'termos' && <aside className="space-y-3 rounded-xl border border-border p-5">
+            <h2 className="text-xl font-bold">Controlos da versão de avaliação</h2>
+            <p>Use apenas dados e imagens fictícios. Para entrar em mesas online e adicionar créditos, confirme o segundo factor na sessão e aguarde a aprovação do documento. O treino sem conta continua disponível.</p>
+            <p>Consulte as instruções de <Link href="/p/kyc" className="underline">verificação de identidade</Link>, os <Link href="/p/jogo-responsavel" className="underline">limites individuais</Link> e as regras de <Link href="/p/regulamento" className="underline">suspensão e anulação de partidas</Link>.</p>
+        </aside>}
         {slug === 'contactos' && <section className="rounded-xl border border-border p-5">
             <h2 className="text-xl font-bold">Apoio por email</h2>
             <a href={`mailto:${institutional.institutionalEmail}`} className="break-all underline">{institutional.institutionalEmail}</a>

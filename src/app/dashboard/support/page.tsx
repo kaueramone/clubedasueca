@@ -111,7 +111,11 @@ export default function SupportPage() {
       <p>
         Abra um pedido e acompanhe a resposta aqui. Durante o beta, o
         atendimento não tem horário ou prazo garantido. Não envie o BI, fotografias
-        de documentos, PIN ou dados financeiros.
+        de documentos, códigos do autenticador, PIN ou dados financeiros.
+      </p>
+      <p className="text-sm text-muted-foreground">
+        A <Link href="/p/kyc" className="underline" prefetch={false}>verificação de identidade</Link> é
+        feita no Perfil com o segundo factor confirmado. Na avaliação, use apenas dados e imagens fictícios.
       </p>
       {notice && (
         <p role="status" className="rounded border border-accent p-3">
