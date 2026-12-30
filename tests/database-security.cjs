@@ -439,6 +439,7 @@ async function main() {
   await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229222000_serialize_beta_pause.sql'),'utf8'));
   await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229222200_support_resolution.sql'),'utf8'));
   await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229231000_waiting_pause.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261230102254_isolate_authenticated_routines.sql'),'utf8'));
   await require('./certification-controls.cjs')(context);
   console.log(`PASS ${assertions} security/game assertions (local PostgreSQL; no deployed Supabase claim)`);
   await db.close();

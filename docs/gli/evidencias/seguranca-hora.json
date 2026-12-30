@@ -1,0 +1,87 @@
+{
+  "windows": {
+    "start": {
+      "utc": "2026-12-30T10:19:49.897Z",
+      "maputo": "2026-12-30T12:19:49.897+02:00"
+    },
+    "end": {
+      "utc": "2026-12-30T10:20:06.881Z",
+      "maputo": "2026-12-30T12:20:06.881+02:00"
+    },
+    "thresholdMs": 100,
+    "timeSource": "time.windows.com",
+    "references": [
+      {
+        "name": "time.windows.com",
+        "offsetsMs": [
+          15.061,
+          5.926,
+          5.035,
+          3.951,
+          5.182
+        ],
+        "medianMs": 5.182,
+        "maxAbsMs": 15.061
+      },
+      {
+        "name": "time.cloudflare.com",
+        "offsetsMs": [
+          5.497,
+          2.122,
+          2.235,
+          2.397,
+          3.559
+        ],
+        "medianMs": 2.397,
+        "maxAbsMs": 5.497
+      }
+    ],
+    "wsl": {
+      "observed": {
+        "utc": "2026-12-30T10:20:06.879Z",
+        "maputo": "2026-12-30T12:20:06.879+02:00"
+      },
+      "reference": "Hyper-V PTP",
+      "activeClocksource": "hyperv_clocksource_tsc_page",
+      "timesyncdActive": false,
+      "maxAbsOffsetMs": 0.01,
+      "maxSpreadMs": 0.008,
+      "alarms": []
+    },
+    "method": "Windows NTP stripchart and Hyper-V PTP",
+    "readOnly": true
+  },
+  "schema": {
+    "version": "20261230102254",
+    "name": "isolate_authenticated_routines",
+    "sha256": "e46c3d63df6ffbf789a42d682c92d0c6f9fc7c5a780b423ca8c78fcc400bc1b1",
+    "pairs": 29,
+    "verified": 29,
+    "elevated_public": 0,
+    "blocked_policies": 2,
+    "dependencies": 41,
+    "checksPassed": 27,
+    "checksFailed": 0,
+    "changedBusinessTotals": 0,
+    "advisorsBefore": [
+      {
+        "name": "rls_enabled_no_policy",
+        "count": 2
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "count": 29
+      },
+      {
+        "name": "auth_leaked_password_protection",
+        "count": 1
+      }
+    ],
+    "advisorsAfter": [
+      {
+        "name": "auth_leaked_password_protection",
+        "count": 1
+      }
+    ]
+  }
+}

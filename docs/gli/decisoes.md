@@ -4,13 +4,15 @@
 
 ## Registo de dependências
 
+Actualização de 30 de dezembro de 2026. A [verificação da hora e dos privilégios](seguranca-e-hora.md), o [ensaio local de apoio](ensaio-automatizado.md) e a [recuperação local com registos de transacções](recuperacao-verificada.md) avançaram os grupos 5 e 6. A confirmação formal e a validação do ambiente alojado permanecem com os respectivos responsáveis.
+
 | Grupo | Quem deve decidir ou validar | O que falta para fechar |
 |---|---|---|
 | 1 · Âmbito e jurisdição | Operador, IGJ e laboratório | Confirmação escrita da entidade operadora, classificação da Sueca em dupla, território, versão aplicável da norma e componentes incluídos. Delimitar treino, chat, bot, afiliação e eventual operação monetária. |
 | 2 · Regras de jogo e interrupção | Produto, operação e laboratório | Regulamento aprovado com prazo, ausência, saída, suspensão, retoma, empate, anulação, compensação e recurso. Identificar quem pode suspender e anular. Aprovar ou substituir a regra ensaiada. |
 | 3 · Elegibilidade e protecção do jogador | Operador, privacidade e conformidade | Política de idade e documento, contas duplicadas, limites, exclusão, encerramento e reactivação. Resolver a entrada com saldo inicial sem BI, o ponto de verificação documental e o canal seguro. O critério de BI existente protege apenas os acréscimos de créditos. |
 | 4 · Território e dispositivos | Operador e equipa de segurança | Método de localização aceite, fornecedor, sessão, duração da decisão, indisponibilidade, fronteiras e minimização de dados. Repetir em aparelhos reais, com troca de rede e operadoras locais. |
-| 5 · Operação, hora e recuperação | Operações e responsável de continuidade | Ambiente equivalente aprovado, fonte de tempo independente, prova após reinício, alertas recebidos e reconhecidos por operações, agendador real e critérios de recuperação. Aprovar tempos e perda máxima de dados. Ensaiar restauro integral, incluindo Auth, armazenamento e recuperação para um instante específico. |
+| 5 · Operação, hora e recuperação | Operações e responsável de continuidade | Aprovar ambiente equivalente e fonte de tempo, demonstrar persistência após reinício, alertas recebidos e reconhecidos e execução do agendador sob falha. Aprovar tempos e perda máxima de dados. Ensaiar restauro integral alojado, incluindo Auth e os ficheiros reais do armazenamento. |
 | 6 · Relatórios e integridade | Operador, suporte e privacidade | Campos, destinatários e retenção dos relatórios. Preservação resistente a alterações. Separação de funções, tratamento de conluio e contas relacionadas, direito de contestação e revisão fundamentada. |
 | 7 · Revisão independente | Laboratório e avaliadores autorizados | Plano aceite de ensaios do gerador, volume e formato de amostras e avaliação independente de segurança. Registar o tratamento dos resultados e repetir na versão candidata. |
 | 8 · Versão e custódia | Engenharia, operações e revisor independente | Reconciliar a sequência SQL com o destino aprovado, fixar código, dependências, imagens e compilação de entrega. Recolher os resultados finais dessa versão. Assinar e conservar a referência por canal separado, registar alterações e destinatários. |

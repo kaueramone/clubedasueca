@@ -46,8 +46,12 @@ UNION ALL SELECT 'pausa durante a espera', CASE WHEN EXISTS (
   SELECT FROM pg_trigger WHERE tgrelid=to_regclass('public.games')
   AND tgfoid=to_regprocedure('private.check_waiting_pause()') AND tgname='check_waiting_pause' AND tgenabled IN ('O','A')
 ) AND EXISTS (
-  SELECT FROM pg_proc WHERE oid=to_regprocedure('public.self_exclude_demo(integer)')
-  AND prosrc LIKE '%process_leave_game(%' AND prosrc LIKE '%process_cancel_game(%'
+  SELECT FROM pg_proc api
+    JOIN pg_depend d ON d.classid='pg_proc'::regclass AND d.objid=api.oid AND d.refclassid='pg_proc'::regclass
+    JOIN pg_proc core ON core.oid=d.refobjid AND core.oid=to_regprocedure('dashboard_internal.self_exclude_demo(integer)')
+  WHERE api.oid=to_regprocedure('public.self_exclude_demo(integer)')
+    AND NOT api.prosecdef AND core.prosecdef AND NOT has_function_privilege('anon',core.oid,'execute')
+    AND core.prosrc LIKE '%process_leave_game(%' AND core.prosrc LIKE '%process_cancel_game(%'
 ) THEN 'controlo de espera presente' ELSE 'controlo de espera ausente' END
 UNION ALL SELECT 'hora efectiva das jogadas', CASE WHEN
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('public.games')

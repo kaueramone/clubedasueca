@@ -2,6 +2,8 @@
 
 **30 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
 
+**[Controlos de segurança e hora](seguranca-e-hora.md)** · Verificação da base alojada, confirmação independente do relógio, [administração com segundo factor](ensaio-automatizado.md) e [restauro até um ponto definido](recuperacao-verificada.md).
+
 A [publicação da beta](publicacao-beta.md) documenta as alterações posteriores ao ensaio, a integração com a base de outubro e os controlos da transação. Os diagnósticos de homologação abaixo descrevem o estado observado em cada ensaio.
 
 **[Revisão por WebSockets](websockets.md)** · Zero avisos de lint, 25 mesas em seis séries e 23 850 entregas conferidas em uma hora. Todas as 150 interrupções programadas recuperaram a mão e o chat. [Resultados](evidencias/websockets/hora.json) · [Reconciliação](evidencias/websockets/reconciliacao.json) · [Manifesto](evidencias/websockets/amostra/manifesto.json).

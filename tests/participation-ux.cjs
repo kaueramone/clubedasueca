@@ -9,7 +9,8 @@ async function main() {
   let verificationCalls = 0, captured, session = null;
   const actions = load('src/app/auth/actions.ts', {
     '@/lib/registration-consent': consent,
-    '@/features/auth/recovery': { recoveryOrigin: () => 'https://example.invalid' },
+    '@/features/auth/recovery': load('src/features/auth/recovery.ts'),
+    '@/features/auth/pwned-passwords': { checkNewPassword: async () => null },
     '@/lib/supabase/server': { createClient: async () => ({ auth: { signUp: async input => { captured = input; return { data: { session, user: { id: 'fixture' } }, error: null }; } } }) },
     'next/cache': { revalidatePath() {} },
     'next/navigation': { redirect: url => { throw Object.assign(Error('redirect'), { url }); } },

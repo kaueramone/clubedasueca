@@ -19,6 +19,7 @@ function authFixture({secret='server-secret',verification={success:true},http=tr
  const actions=load('src/app/auth/actions.ts',{
  'next/cache':{revalidatePath:()=>calls.push(['revalidate'])},'next/navigation':{redirect:destination=>{throw Object.assign(new Error('redirect'),{destination})}},'next/headers':{headers:async()=>new Headers()},
  '@/lib/registration-consent':load('src/lib/registration-consent.ts',{}),
+ '@/features/auth/pwned-passwords':{checkNewPassword:async()=>{throw Error('login must not run a range lookup')}},
  '@/features/auth/recovery':{},'@/lib/supabase/server':{createClient:async()=>client},'@/features/affiliates/actions':{}
  },{Headers,crypto:require('node:crypto').webcrypto,process:{env:{TURNSTILE_SECRET_KEY:secret}},fetch:async(url,options)=>{calls.push(['verify',JSON.parse(options.body)]);if(network)throw new Error('offline');return {ok:http,json:async()=>verification}}});
  return {actions,calls};

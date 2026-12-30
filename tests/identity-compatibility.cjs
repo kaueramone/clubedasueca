@@ -79,6 +79,7 @@ async function main() {
     '20261229222000_serialize_beta_pause',
     '20261229222200_support_resolution',
     '20261229231000_waiting_pause',
+    '20261230102254_isolate_authenticated_routines',
   ]) await execFile(`supabase/migrations/${name}.sql`);
 
   assert.equal(await scalar("SELECT public FROM storage.buckets WHERE id='identity-documents'"), false);

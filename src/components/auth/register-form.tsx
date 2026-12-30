@@ -86,6 +86,10 @@ export function RegisterForm({ refCode }: { refCode?: string }) {
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={128}
+                    aria-describedby="new-password-help"
                     required
                     className="mt-1 block w-full rounded-lg border border-gray-300 bg-ios-gray6 px-4 py-3 text-gray-900 focus:border-accent focus:outline-none focus:ring-accent sm:text-sm transition-all"
                     placeholder="••••••••"
@@ -93,6 +97,9 @@ export function RegisterForm({ refCode }: { refCode?: string }) {
                 <button type="button" aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-gray-400 hover:text-gray-600 transition-colors">
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
+                <p id="new-password-help" className="mt-2 text-xs text-gray-600">
+                    Usa entre 8 e 128 caracteres. Recusamos palavras-passe conhecidas em fugas de dados.
+                </p>
             </div>
 
             <div className="relative">
@@ -101,6 +108,9 @@ export function RegisterForm({ refCode }: { refCode?: string }) {
                     id="confirmPassword"
                     name="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={128}
                     required
                     className="mt-1 block w-full rounded-lg border border-gray-300 bg-ios-gray6 px-4 py-3 text-gray-900 focus:border-accent focus:outline-none focus:ring-accent sm:text-sm transition-all"
                     placeholder="••••••••"
