@@ -25,7 +25,7 @@ function PhotoUpload({ side, file, onChange, passport = false }: { side: 'front'
   return <div className="min-w-0 rounded-xl border-2 border-accent/50 bg-accent/5 p-4 space-y-3">
     <label htmlFor={`bi-${side}`} className="block font-semibold">{label}</label>
     <Button type="button" className="h-auto w-full whitespace-normal" onClick={() => setCameraOpen(true)}>{file ? 'Fotografar novamente' : 'Abrir câmara'} · {label}</Button>
-    <p className="text-xs text-muted-foreground">Ou escolha uma fotografia da galeria.</p>
+    <p className="text-xs text-muted-foreground">Fotografe apenas uma amostra de teste ou escolha uma imagem fictícia da galeria.</p>
     <input id={`bi-${side}`} type="file" accept="image/jpeg,image/png,image/webp"
       className="block w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-3 file:font-bold file:text-accent-foreground hover:file:bg-accent/80 focus-visible:outline-2 focus-visible:outline-accent"
       onChange={e => onChange(e.target.files?.[0] || null)} />
@@ -129,7 +129,7 @@ function SubmitDocument({ record, reader, reload }: {
     </fieldset>
     <label className="mt-5 flex items-start gap-3 text-sm">
       <input type="checkbox" required disabled={busy} className="mt-1" checked={consent} onChange={e => setConsent(e.target.checked)} />
-      <span>{reader && 'Autorizo o envio das fotografias ao Google Gemini para leitura dos campos. '}Autorizo a guarda privada destas imagens e dados na minha conta e a sua consulta por administradores para revisão do documento.</span>
+      <span>Confirmo que usei apenas dados e imagens fictícios. {reader && 'Autorizo o envio das imagens ao Google Gemini para leitura dos campos. '}Autorizo a guarda privada na minha conta e a consulta por administradores para esta avaliação.</span>
     </label>
     <Button type="submit" size="lg" className="mt-4 w-full whitespace-normal sm:w-auto" disabled={busy || !front || (documentType !== 'passport' && !back) || !consent}>
       {busy ? 'A enviar…' : 'Enviar para análise'}
@@ -215,7 +215,7 @@ export function IdentityDocument({ userId, review }: { userId?: string; review?:
     <div>
       <h2 className="font-serif text-xl font-bold">Documento de identificação</h2>
       {!userId && <p className="mt-2 text-sm">É necessária aprovação antes de entrar em mesas online ou adicionar créditos de demonstração.</p>}
-      <p className="mt-2 rounded-lg border border-accent/50 bg-accent/5 p-3 text-sm font-medium">Ambiente de avaliação. Use apenas dados e imagens fictícios.</p>
+      <p className="mt-2 rounded-lg border border-accent/50 bg-accent/5 p-3 text-sm font-medium">Ambiente de avaliação. Use apenas dados e imagens fictícios. Não envie documentos reais. Se o seu perfil tiver dados reais, contacte o apoio antes de prosseguir.</p>
     </div>
     {loading && <p role="status">A consultar o documento…</p>}
     {error && <p role="alert" className="text-sm">{error}</p>}

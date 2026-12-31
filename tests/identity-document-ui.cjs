@@ -102,6 +102,8 @@ async function main() {
   await tick();
   const submit = mount(component(player.render(), 'SubmitDocument'));
   const entry = submit.render();
+  assert.match(JSON.stringify(entry), /Confirmo que usei apenas dados e imagens fictícios/)
+  assert.match(JSON.stringify(player.render()), /Não envie documentos reais/)
   assert.deepEqual(entry.filter(n => n.type === 'input' && n.props.name).map(n => n.props.name).sort(), Object.keys(fields).sort());
   assert.equal(get(entry, 'button').disabled, true);
   const photos = entry.filter(item => item.type?.name === 'PhotoUpload');
