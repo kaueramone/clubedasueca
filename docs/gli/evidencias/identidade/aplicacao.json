@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "at": "2026-12-30T23:36:10.636Z",
+  "target": "local Next production build, synthetic settings",
+  "gitType": "commit",
+  "revision": "66ed3b312b80bc943bb46ce9dc08ef8d34496d34",
+  "node": "v24.22.1",
+  "next": "16.5.3",
+  "source": {
+    "files": 337,
+    "configurationNames": 22,
+    "sha256": "1bb82ac8133c9020eb3c84519a6b594f67b6c7d91ca4f87ff217d878a46b0cd3"
+  },
+  "build": {
+    "files": 312,
+    "staticFiles": 89,
+    "sha256": "673cd4f90713fec1ed0e37247686f5150b5c6695777db0f01f7d90998de4dbd5"
+  },
+  "timings": {
+    "exportMs": 1517,
+    "installMs": 64018,
+    "buildMs": 54455,
+    "readyMs": 122023,
+    "checkedMs": 122334
+  },
+  "checked": [
+    [
+      "GET /",
+      200
+    ],
+    [
+      "GET /",
+      200
+    ],
+    [
+      "GET /",
+      200
+    ],
+    [
+      "GET /login",
+      200
+    ],
+    [
+      "GET /register",
+      200
+    ],
+    [
+      "GET /p/privacidade",
+      200
+    ],
+    [
+      "GET /p/regulamento",
+      200
+    ],
+    [
+      "GET /auth/confirm",
+      200
+    ],
+    [
+      "GET /dashboard",
+      307
+    ],
+    [
+      "GET /dashboard/wallet",
+      307
+    ],
+    [
+      "GET /dashboard/security",
+      307
+    ],
+    [
+      "GET /dashboard/support",
+      307
+    ],
+    [
+      "GET /admin",
+      307
+    ],
+    [
+      "GET /",
+      404
+    ],
+    [
+      "POST /api/games/tick",
+      401
+    ],
+    [
+      "POST /api/community/respond",
+      401
+    ],
+    [
+      "POST /api/auth/send-email",
+      503
+    ]
+  ],
+  "externalAttempts": 0
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "check",
+  "target": "loopback",
+  "players": 4,
+  "reviewers": 2,
+  "automaticTotp": true,
+  "revoked": 6,
+  "document": {
+    "aal1Denied": true,
+    "syntheticDocument": true,
+    "peerDenied": true,
+    "creditDenials": 2,
+    "independentApproval": true,
+    "authenticityVerified": false,
+    "demoCreditsAdded": 50,
+    "depositCount": 1
+  }
+}

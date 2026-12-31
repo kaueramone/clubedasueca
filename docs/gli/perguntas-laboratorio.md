@@ -17,7 +17,7 @@ Este guião é uma proposta interna. Antes de disponibilizar acessos ou ficheiro
 | Se pedirem | Mostrar primeiro | Limite a declarar |
 |---|---|---|
 | Análise documental | Inventário, relatório de actualização, matriz de requisitos e registo de pendências | Os resumos locais precisam de custódia independente. |
-| Sessão acompanhada | Quatro jogadores e um administrador, entradas recusadas, partida, perda de rede, recibos e denúncia | Usar sessões e contas de teste autorizadas. Não partilhar factores MFA nem dados de jogadores reais. |
+| Sessão acompanhada | Quatro jogadores e dois revisores, entradas recusadas, partida, perda de rede, anulação, recibos e denúncia | Usar sessões e contas de teste autorizadas. Não partilhar factores MFA nem dados de jogadores reais. |
 | Reprodução técnica | Esquema limpo e incremental, verificações de relógio, prazos, movimentos e amostra do baralho | Distinguir a base nativa da aplicação completa. Repetir na compilação e no ambiente que forem acordados. |
 
 Um pedido de acesso externo, entrega de código ou execução com valor real exige uma decisão separada do operador. As provas aqui reunidas destinam-se a revisão interna.

@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "started": "2026-12-30T23:43:59.855Z",
+  "finished": "2026-12-30T23:44:09.602Z",
+  "target": "local-native-postgresql",
+  "synthetic": true,
+  "postgres": 170012,
+  "method": "physical base backup and WAL replay to named restore point",
+  "verifiedFiles": 1243,
+  "walSegments": 2,
+  "restoredTables": 53,
+  "timesMs": {
+    "backup": 1398,
+    "stopToReady": 7572,
+    "stopToChecks": 7888,
+    "stopToWrite": 7898
+  },
+  "controls": 27,
+  "adminMfaSimulated": true,
+  "pausedEntryDenied": true,
+  "missingDocumentDenied": true,
+  "beforeStopCredits": "500.00",
+  "atRestorePoint": {
+    "documents": 2,
+    "metadata": 4,
+    "exposed": false,
+    "paused": 1,
+    "pauses": 1,
+    "deposits": 1,
+    "mismatches": 0,
+    "exposedDefiners": 0,
+    "credits": "450.00"
+  },
+  "afterNewCredit": {
+    "credits": "525.00",
+    "deposits": 2,
+    "posted": 2,
+    "mismatches": 0
+  },
+  "lastMigration": "20261230113900_expiry_audit",
+  "candidateChecks": {
+    "playerMfaSimulated": true,
+    "limitsEnforced": true,
+    "independentDecisions": 2,
+    "imagesRestored": false
+  },
+  "scriptSha256": "5ad87220be7c1b0872f4b7aafe79ce3032bcd46ef3b31cf13ef9514925eb1311"
+}

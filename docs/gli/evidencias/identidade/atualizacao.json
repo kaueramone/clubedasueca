@@ -1,0 +1,190 @@
+{
+  "measuredAt": "2026-12-30T23:39:07.926Z",
+  "elapsedMs": 49669,
+  "target": "disposable-native-postgresql",
+  "identity": true,
+  "version": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "baseline": "20261229204000_single_game_start",
+  "applied": [
+    {
+      "name": "20261229220300_validate_deck",
+      "sha256": "b38ab8245fd6529d7ff811e334c21f39677a51189e7c41b9e0bcdc75ccf1c476"
+    },
+    {
+      "name": "20261229220500_offer_expiry",
+      "sha256": "7747e7effc8f3964de8fe5e9b414625d980ce6427a7806066ab1fa10c823c662"
+    },
+    {
+      "name": "20261229221500_support_reassignment",
+      "sha256": "1d763d32d6b9c57c8776346c45e42f59fa405dc5a76972cf4f0e3d6788b25d82"
+    },
+    {
+      "name": "20261229222000_serialize_beta_pause",
+      "sha256": "de3515869dd0552ffd0b1d3f31b853438773808b5dca1199ab84aeb3c496ec3f"
+    },
+    {
+      "name": "20261229222200_support_resolution",
+      "sha256": "0e582e8b0c11e6df3a6b0f3783e7501b4593fd4553b3485ff97b1a4fce8eba87"
+    },
+    {
+      "name": "20261229231000_waiting_pause",
+      "sha256": "b5ef6e27cbc7a4b4055a93888a0537e376dcb901be57f8901409e3b84102e55c"
+    },
+    {
+      "name": "20261230102254_isolate_authenticated_routines",
+      "sha256": "e46c3d63df6ffbf789a42d682c92d0c6f9fc7c5a780b423ca8c78fcc400bc1b1"
+    },
+    {
+      "name": "20261230113500_player_limits",
+      "sha256": "4e0dec7ab372924579433d7a868846d341703f7fa808531b3b2230e0346b3b9f"
+    },
+    {
+      "name": "20261230113600_game_interruptions",
+      "sha256": "186709e28599d56076467a888c4eff3179428a3553e9b05d3640b003c02861d0"
+    },
+    {
+      "name": "20261230113700_fair_play_reports",
+      "sha256": "1c49cae28efd666e6a6c34e46d86c00799114dfa7c173d940f08369690db43df"
+    },
+    {
+      "name": "20261230113800_identity_admission",
+      "sha256": "cd2cf2f4367a58642796c4f038dfc016fa1052b033b0bc6581b0d187bd8d4e0c"
+    },
+    {
+      "name": "20261230113900_expiry_audit",
+      "sha256": "3d86e63d0cc4df622f2f36a46377de39e214264a1ff11c98c88bdacc9cd58025"
+    }
+  ],
+  "parity": {
+    "cleanMatch": true,
+    "sha256": "239d052d0a3f4f761a1a3766ccef56a76b5560fee4c508ddaed3e035745b8b36",
+    "compared": {
+      "routines": 130,
+      "namespaces": 3,
+      "grants": 13,
+      "relations": 49,
+      "columns": 364,
+      "constraints": 157,
+      "triggers": 9,
+      "indexes": 123,
+      "policies": 74
+    },
+    "legacyRoutineIdentitiesAndContracts": 95,
+    "addedSchemaUsage": "dashboard_internal for service_role",
+    "changedDefinitions": [
+      "dashboard_internal.random_table(uuid, boolean)",
+      "private.require_beta()",
+      "public.admin_apply_bonus(uuid, uuid)",
+      "public.admin_participation_controls()",
+      "public.append_support_message(uuid, text)",
+      "public.confirm_demo_eligibility(text, boolean)",
+      "public.create_support_ticket(text, text)",
+      "public.deal_cards_for_game(uuid)",
+      "public.get_participation_controls()",
+      "public.get_table_state(uuid)",
+      "public.identity_credit_status()",
+      "public.is_admin()",
+      "public.is_game_participant(uuid, uuid)",
+      "public.is_game_waiting(uuid)",
+      "public.pay_affiliate(uuid, numeric, uuid)",
+      "public.process_cancel_game(uuid, uuid)",
+      "public.process_create_game(uuid, numeric)",
+      "public.process_deposit(uuid, numeric)",
+      "public.process_expired_turns(timestamp with time zone, timestamp with time zone, uuid)",
+      "public.process_join_game(uuid, uuid, text)",
+      "public.process_leave_game(uuid, uuid)",
+      "public.process_turn_timeout(uuid)",
+      "public.process_withdrawal(uuid, numeric, text)",
+      "public.record_banner_click(uuid)",
+      "public.redeem_promo_code(uuid, text)",
+      "public.register_affiliate_referral(uuid, text)",
+      "public.resolve_support_ticket(uuid)",
+      "public.self_exclude_demo(integer)",
+      "public.send_game_message(uuid, text, uuid)",
+      "public.set_support_ticket_status(uuid, text)",
+      "public.touch_last_seen()",
+      "public.update_affiliate_status_admin(uuid, text, uuid)",
+      "public.write_community_knowledge(text, text, text, text, integer)"
+    ],
+    "additions": [
+      "dashboard_internal.admin_apply_bonus(uuid, uuid)",
+      "dashboard_internal.admin_participation_controls()",
+      "dashboard_internal.append_support_message(uuid, text)",
+      "dashboard_internal.confirm_demo_eligibility(text, boolean)",
+      "dashboard_internal.create_game_support_ticket(uuid, text, text)",
+      "dashboard_internal.create_support_ticket(text, text)",
+      "dashboard_internal.expire_table_offers()",
+      "dashboard_internal.get_participation_controls()",
+      "dashboard_internal.get_table_state(uuid)",
+      "dashboard_internal.identity_credit_status()",
+      "dashboard_internal.is_admin()",
+      "dashboard_internal.is_game_participant(uuid, uuid)",
+      "dashboard_internal.is_game_waiting(uuid)",
+      "dashboard_internal.pay_affiliate(uuid, numeric, uuid)",
+      "dashboard_internal.process_cancel_game(uuid, uuid)",
+      "dashboard_internal.process_create_game(uuid, numeric)",
+      "dashboard_internal.process_deposit(uuid, numeric)",
+      "dashboard_internal.process_join_game(uuid, uuid, text)",
+      "dashboard_internal.process_leave_game(uuid, uuid)",
+      "dashboard_internal.process_turn_timeout(uuid)",
+      "dashboard_internal.process_withdrawal(uuid, numeric, text)",
+      "dashboard_internal.record_banner_click(uuid)",
+      "dashboard_internal.redeem_promo_code(uuid, text)",
+      "dashboard_internal.register_affiliate_referral(uuid, text)",
+      "dashboard_internal.resolve_support_ticket(uuid)",
+      "dashboard_internal.self_exclude_demo(integer)",
+      "dashboard_internal.send_game_message(uuid, text, uuid)",
+      "dashboard_internal.set_support_ticket_status(uuid, text)",
+      "dashboard_internal.touch_last_seen()",
+      "dashboard_internal.update_affiliate_status_admin(uuid, text, uuid)",
+      "dashboard_internal.write_community_knowledge(text, text, text, text, integer)",
+      "private.check_waiting_pause()",
+      "private.lock_support_ticket(uuid, boolean)",
+      "private.require_game_reply()",
+      "public.create_game_support_ticket(uuid, text, text)"
+    ]
+  },
+  "finalParity": {
+    "sha256": "39ba14c93056cb129ca98808405f8d8c4af1b50c152d9dc5579d63549a2688e2",
+    "cleanMatch": true,
+    "admissionDenied": true,
+    "preservedTables": 49
+  },
+  "preserved": {
+    "tables": 49,
+    "rows": 324,
+    "accounts": 17,
+    "finished": 1,
+    "playing": 1,
+    "movesInProgress": 7,
+    "waiting": 2,
+    "priorReceipts": 4,
+    "priorAuditEvents": 51
+  },
+  "postUpgrade": {
+    "oldPauseBlockedFinalSeat": true,
+    "hostPauseRefundedAll": true,
+    "decisions": {
+      "total": 2,
+      "legacy": 1,
+      "current": 1
+    },
+    "retriedAcceptanceSingleDebit": true,
+    "watchdogInvoked": true,
+    "linkedResolutionRequiredReply": true,
+    "generalTicketReopenedAndResolved": true,
+    "aal1Denied": true,
+    "originalReceiptsUnchanged": true
+  },
+  "ledger": {
+    "completed": 3,
+    "open": 0,
+    "moves": 120,
+    "settlements": 3,
+    "receipts": 12,
+    "debits": 15,
+    "waiting_refunds": 3,
+    "mismatches": 0,
+    "credits": "1700.00"
+  }
+}

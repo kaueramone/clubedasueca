@@ -1,5 +1,7 @@
 # Ponto de retoma da homologação local
 
+**Registo histórico da pausa.** O trabalho foi retomado e os resultados encontram-se no [dossiê da candidata de 31 de dezembro](candidata-identidade.md). A lista abaixo descreve apenas o estado anterior à retoma.
+
 Pausa solicitada em 30/12/2026. Trabalho parcial no ramo `codex/gli-identidade`. Não publicar nem aplicar à base alojada. A instância descartável de testes foi encerrada durante a preparação das contas fictícias. O novo ensaio de uma hora ainda não começou.
 
 - Recuperámos os ficheiros do fluxo documental do ramo `codex/blinkid-trial`, revisão `0e74243`. A API antiga ainda usa Gemini. Antes de a ativar, exigir MFA, tornar a revisão manual o caminho padrão sem envio externo, proteger os anexos e ligar Perfil, revisão administrativa, carteira e entrada nas mesas. A carteira deve recusar a operação se a validação estiver indisponível. Usar só dados fictícios.

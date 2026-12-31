@@ -1,6 +1,8 @@
 # Clube da Sueca · decisão de publicação e preparação GLI
 
-**30 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
+**31 de dezembro de 2026 · Moçambique · demonstração com créditos fictícios**
+
+**[Candidata com validação documental e segundo fator](candidata-identidade.md)** · Esta revisão local inclui limites pessoais, revisão de interrupções, indicadores de conluio e um [kit com seis contas de avaliação](contas-avaliacao.md). Os relatórios sobre o serviço alojado abaixo referem-se a versões anteriores.
 
 **[Serviços alojados e continuidade](operacao-alojada.md)** · Versão publicada reconstruída do GitHub, [contacto HTTPS e DNS](servico-publico.md), [comparação das bases](esquema.md), [reconciliação de carteiras](evidencias/reconciliacao-alojada.json) e [recuperação do segundo factor em ambiente local](restauro-mfa.md). Continuam em aberto o restauro alojado integral e as provas em telemóveis reais. A [ficha de campo](dispositivos/index.html#planning) inclui um planeador sem ligação à rede.
 

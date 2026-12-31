@@ -1,0 +1,50 @@
+{
+  "migrationFiles": [
+    "20261230113500_player_limits",
+    "20261230113600_game_interruptions",
+    "20261230113700_fair_play_reports",
+    "20261230113800_identity_admission",
+    "20261230113900_expiry_audit"
+  ],
+  "sqlSha256": "8fac6207a9ca51ecb776e7ac41e537ec04c962397976c5f7bba6a1f04cdb3924",
+  "controls": {
+    "administrators": 0,
+    "approvals": 140,
+    "factors": 140,
+    "admissions": 620,
+    "inconsistent": 0,
+    "interventions": 0,
+    "decisions": 140
+  },
+  "ledger": {
+    "measuredAt": "2026-12-31T00:27:22.861Z",
+    "target": "local-supabase",
+    "synthetic": true,
+    "snapshot": "repeatable read, read only",
+    "currency": "demo credits",
+    "accounts": 140,
+    "finished": 150,
+    "recalled": 150,
+    "cancelled": 20,
+    "open": 0,
+    "draws": 4,
+    "tricks": 1500,
+    "moves": 6000,
+    "automaticGames": 0,
+    "automatic": 0,
+    "manual": 6000,
+    "receipts": 600,
+    "transactions": 1088,
+    "debits": 620,
+    "waitingRefunds": 20,
+    "totals": {
+      "issued": 14000,
+      "debited": 6200,
+      "waitingRefunds": 200,
+      "settlementsPaid": 4832,
+      "wallets": 12832,
+      "house": 1168,
+      "difference": 0
+    }
+  }
+}

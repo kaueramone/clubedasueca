@@ -1,0 +1,59 @@
+{
+  "revision": "66ed3b312b80bc943bb46ce9dc08ef8d34496d34",
+  "checks": [
+    {
+      "suite": "lint",
+      "startedAt": "2026-12-30T23:34:29.5520882Z",
+      "endedAt": "2026-12-30T23:34:51.5345606Z",
+      "exit": 0
+    },
+    {
+      "suite": "typecheck",
+      "startedAt": "2026-12-30T23:34:51.6340561Z",
+      "endedAt": "2026-12-30T23:34:58.8559160Z",
+      "exit": 0
+    },
+    {
+      "suite": "test",
+      "startedAt": "2026-12-30T23:34:58.8599114Z",
+      "endedAt": "2026-12-30T23:35:12.3848351Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:candidate",
+      "startedAt": "2026-12-30T23:35:12.3905875Z",
+      "endedAt": "2026-12-30T23:38:07.4745562Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:db",
+      "startedAt": "2026-12-30T23:38:07.4762823Z",
+      "endedAt": "2026-12-30T23:38:17.6609501Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:upgrade",
+      "startedAt": "2026-12-30T23:38:17.6642431Z",
+      "endedAt": "2026-12-30T23:39:20.0272611Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:continuity",
+      "startedAt": "2026-12-30T23:39:20.0323481Z",
+      "endedAt": "2026-12-30T23:42:58.8209859Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:public",
+      "startedAt": "2026-12-30T23:42:58.8252514Z",
+      "endedAt": "2026-12-30T23:43:48.9096083Z",
+      "exit": 0
+    },
+    {
+      "suite": "test:candidate-recovery",
+      "startedAt": "2026-12-30T23:43:48.9111629Z",
+      "endedAt": "2026-12-30T23:44:10.8584998Z",
+      "exit": 0
+    }
+  ]
+}
