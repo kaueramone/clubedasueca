@@ -111,9 +111,11 @@ async function unusedPort() {
   return port
 }
 
-function request(port, route, { method='GET', domain=host+':'+port, age='adult-v1' }={}) {
+function request(port, route, { method='GET', domain=host+':'+port, age='adult-v1', origin, protocol }={}) {
   return new Promise((resolve,reject) => {
     const headers = { host:domain, 'user-agent':'offline-recovery' }
+    if (origin) headers.origin = origin
+    if (protocol) headers['x-forwarded-proto'] = protocol
     if (age) headers.cookie = 'sueca_age_v1=' + age
     const req = http.request({host,port,path:route,method,headers,agent:false,signal:AbortSignal.timeout(10000)},res=>{
       let html = ''
@@ -130,7 +132,7 @@ function request(port, route, { method='GET', domain=host+':'+port, age='adult-v
 async function checkRoutes(port) {
   const checked = []
   async function check(route, expected, options={}, text) {
-    stage = options.method === 'POST' ? 'POST ' + route : 'GET ' + route.split('?')[0]
+    stage = (options.method || 'GET') + ' ' + route.split('?')[0]
     const {code,headers,html} = await request(port,route,options)
     assert.ok(!html.includes(canary) && !JSON.stringify(headers).includes(canary))
     if (code !== 404) {
@@ -178,6 +180,27 @@ async function checkRoutes(port) {
   await check('/api/games/tick',401,{method:'POST'})
   await check('/api/community/respond',401,{method:'POST'})
   await check('/api/auth/send-email',503,{method:'POST'})
+  if (process.env.SUECA_RESTORE_IDENTITY === '1') {
+    await check('/p/kyc',200,{},/revisão manual/i)
+    await check('/demo',200)
+    for (const route of ['/dashboard/limits','/admin/identity','/admin/reports','/dashboard/profile'])
+      await check(route,'login')
+    const api = '/api/profile/identity'
+    assert.match((await check(api,401)).headers['cache-control'],/no-store/)
+    // The TCP destination stays on loopback, including the simulated HTTPS proxy.
+    for (const method of ['POST','PATCH']) {
+      for (const [domain,protocol,origin,expected] of [
+        [host+':'+port,'http','http://'+host+':'+port,401],
+        ['localhost:'+port,'http','http://localhost:'+port,401],
+        ['clubedasueca.co.mz','https','https://clubedasueca.co.mz',401],
+        ['clubedasueca.co.mz','https','https://clubedasueca.pt',403],
+        ['clubedasueca.co.mz','https',undefined,403],
+      ]) {
+        const result = await check(api,expected,{method,domain,protocol,origin})
+        assert.match(result.headers['cache-control'],/no-store/)
+      }
+    }
+  }
   return checked
 }
 

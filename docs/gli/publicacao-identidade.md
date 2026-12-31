@@ -20,6 +20,8 @@ O resultado de `node supabase/maintenance/identity-release.cjs` em UTF-8 com LF 
 
 ## Verificação e recuperação
 
+Para ensaiar a aplicação a partir do commit local, definir `SUECA_RESTORE_IDENTITY=1` ao correr `node tests/gli-app-restore.cjs`. O teste adicional simula o domínio público com HTTPS nos cabeçalhos, mantendo as ligações em loopback. Na API documental, pedidos anónimos da mesma origem devem receber 401. O envio e a revisão com origens divergentes ou ausentes devem receber 403.
+
 1. Correr `node tests/identity-release.cjs` com PostgreSQL local isolado. O [ensaio](../../tests/identity-release.cjs) reproduz a rotina antiga, uma mesa em espera, uma escrita concorrente e uma falha no controlo final. Confirma a reversão, a correcção da auditoria, os privilégios das sete funções e a recusa de repetição.
 2. Conferir os [27 controlos](preflight.sql), [saldos e movimentos](reconciliacao-alojada.sql), agendamentos, isolamento do armazenamento e ausência de mesas abertas. Preparar a aplicação correspondente antes de alterar a base. A interface anterior não permite submeter documentos para revisão.
 3. Aplicar o conjunto uma só vez. Se uma mesa abrir ou outra sessão estiver a escrever nas mesas, a transacção recusa a actualização. Aguardar o fim da actividade antes de repetir. Em caso de interrupção da ligação, verificar o histórico e o estado da base antes de qualquer nova tentativa.

@@ -9,7 +9,9 @@ const check = (ok, message) => { assert.ok(ok, message); checks++; };
 function load(file) {
   const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   const box = { exports: {}, URL, Response, File, FormData, Blob, Intl, Date, Uint8Array, crypto, Buffer,
+    process: { env: { VERCEL_URL: 'fixture.invalid', VERCEL_PROJECT_PRODUCTION_URL: '127.0.0.1' } },
     require(name) {
+      if (name === '@/lib/allowed-host') return load('src/lib/allowed-host.ts');
       if (name === 'sharp') return sharp;
       if (name === '@/lib/extract-identity-document') return {
         identityReaderEnabled: () => reader,
@@ -104,6 +106,25 @@ async function main() {
   check(model.validateIdentityFields({ ...valid, expiry_date: '2026-10-13' }, '2026-10-13').expiry_date === '2026-10-13', 'expiry day inclusive');
   for (const bad of [{ expiry_date: '2026-10-12' }, { expiry_date: '' }, { birth_date: '2026-10-14' }, { country: 'PT' }, { document_type: 'driving_license' }, { photo_present: false }, { birth_date: '2010-01-01' }, { full_name: '<script>' }, { document_number: '' }]) {
     assert.throws(() => model.validateIdentityFields({ ...valid, ...bad }, '2026-10-13')); checks++;
+  }
+  for (const method of ['POST', 'PATCH']) {
+    const calls = fixture({ anonymous: true });
+    for (const [url, host, origin, status] of [
+      ['https://localhost:3000', 'clubedasueca.co.mz', 'https://clubedasueca.co.mz', 401],
+      ['http://localhost:3000', '127.0.0.1:3000', 'http://127.0.0.1:3000', 401],
+      ['https://localhost:3000', 'clubedasueca.co.mz', 'https://localhost:3000', 403],
+      [site, 'fixture.invalid', 'https://clubedasueca.co.mz', 403],
+      [site, 'fixture.invalid', 'https://fixture.invalid:444', 403],
+      [site, 'fixture.invalid', 'http://fixture.invalid', 403],
+      [site, 'unknown.invalid', 'https://unknown.invalid', 403],
+      [site, 'fixture.invalid', 'null', 403],
+      [site, 'fixture.invalid', '', 403],
+    ]) {
+      const headers = { host, 'x-forwarded-host': 'clubedasueca.co.mz' };
+      if (origin) headers.origin = origin;
+      const result = await route[method](new Request(url + '/api/profile/identity', { method, headers }));
+      check(result.status === status && !calls.length, method + ' same origin via proxy');
+    }
   }
   for (const options of [{ anonymous: true }, { guest: true }, { banned: true }, { aal2: false }]) {
     const calls = fixture(options);

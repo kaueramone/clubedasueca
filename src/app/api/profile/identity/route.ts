@@ -2,6 +2,7 @@ import sharp from 'sharp'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { hasAdminMfa } from '@/lib/admin-mfa'
+import { isAllowedHost } from '@/lib/allowed-host'
 import {
   BI_CONSENT_VERSION, BI_MAX_BYTES, DOCUMENT_TYPES, GEMINI_CONSENT_VERSION, REVIEW_REASONS,
   identityNamesMatch, isCalendarDate, mozambiqueToday, normalizedIdentityName, validateIdentityFields, type IdentityRecord,
@@ -15,6 +16,15 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie', 'X-Content-Type-Options': 'nosniff' } })
+}
+
+function sameOrigin(request: Request) {
+  // Next can use the internal listener in request.url. Match the browser's
+  // authority against the same configured hosts used by the application proxy.
+  const url = new URL(request.url)
+  const host = (request.headers.get('host') ?? url.host).toLowerCase()
+  if (!isAllowedHost(host, [process.env.VERCEL_URL || '', process.env.VERCEL_PROJECT_PRODUCTION_URL || ''])) return false
+  return request.headers.get('origin') === `${url.protocol}//${host}`
 }
 
 async function authenticate() {
@@ -136,7 +146,7 @@ async function preparePhoto(file: FormDataEntryValue | null) {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get('origin') !== new URL(request.url).origin) return json({ error: 'Origem inválida.' }, 403)
+  if (!sameOrigin(request)) return json({ error: 'Origem inválida.' }, 403)
   const tooLarge = () => json({ error: 'Fotografias demasiado grandes.' }, 413)
   if (Number(request.headers.get('content-length')) > 4_300_000) return tooLarge()
   try {
@@ -215,7 +225,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (request.headers.get('origin') !== new URL(request.url).origin) return json({ error: 'Origem inválida.' }, 403)
+  if (!sameOrigin(request)) return json({ error: 'Origem inválida.' }, 403)
   try {
     const auth = await authenticate()
     if (auth instanceof Response) return auth
