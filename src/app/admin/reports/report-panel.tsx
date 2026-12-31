@@ -112,4 +112,3 @@ export function ReportPanel({ yesterday }: { yesterday: string }) {
         </>}
     </div>
 }
-

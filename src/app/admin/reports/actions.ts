@@ -24,4 +24,3 @@ export async function inspectPeriod(end: string, days: number, operation: Operat
         return null
     }
 }
-

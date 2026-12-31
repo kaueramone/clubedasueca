@@ -51,4 +51,3 @@ export function parseReport(data: unknown, end: string, days: number): Report | 
         [counts.automatic, counts.ties, counts.incompleteMoves, counts.incompleteReceipts].some(v => v > included)) return null
     return { schema: raw.schema, zone: raw.zone, start: raw.start, end, days, ...counts }
 }
-

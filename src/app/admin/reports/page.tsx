@@ -27,4 +27,3 @@ export default async function ReportsPage() {
         <ReportPanel yesterday={yesterday} />
     </div>
 }
-
