@@ -6,6 +6,7 @@ const {randomUUID} = require('node:crypto')
 const {createClient} = require('@supabase/supabase-js')
 const {createMobileNetwork} = require('./mobile-network.cjs')
 const {trackTable} = require('./mobile-delivery.cjs')
+const {scheduled}=require('./soak-schedule.cjs')
 const {connect,localRead,persist}=require('./local-supabase.cjs')
 const now=()=>performance.now()
 const round=n=>+n.toFixed(2)
@@ -317,11 +318,7 @@ async function run({sql,url,anonKey},session,mode) {
     counter.communitySent++;measure('communityChat',now()-begin)
   }
   async function periodic(interval,startOffset,task) {
-    for(let seq=0, t=liveStart+startOffset; t<liveEnd; seq++,t+=interval) {
-      await at(t)
-      await task(seq)
-      if(now()-t>interval) t=now()
-    }
+    return scheduled({start:liveStart,duration:cycles*duration,interval,offset:startOffset,now,at,task})
   }
   async function refresh(p) {
     await budget(44)
@@ -371,7 +368,7 @@ async function run({sql,url,anonKey},session,mode) {
     const sample=await checkClock()
     const [state]=await sql`select count(*) filter(where status='playing')::integer as playing,
       count(*) filter(where status='waiting')::integer as waiting from games`
-    const point={s:round((now()-liveStart)/1000),...sample,sockets:active,playing:state.playing,
+    const point={s:round((now()-liveStart)/1000),...sample,sockets:active,playing:state.playing,waiting:state.waiting,
       finished:counter.finished,moves:counter.manual,chat:counter.tableSent+counter.privateSent+counter.communitySent,
       recoveries:counter.handRecovery,renewed:counter.refreshed,peakMessages:combined.report().peakPerSecond}
     observations.push(point)

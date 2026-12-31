@@ -177,6 +177,13 @@ async function documentCheck({sql,anonKey,origin,pages,accounts}) {
       page.waitForResponse(r=>r.url()===endpoint && r.request().method()===method),
       button(page,name).click(),
     ])
+    if(!response.ok()){
+      const {error}=await response.json().catch(()=>({}))
+      const reasons=['Origem inválida.','Envio inválido.','Serviço temporariamente indisponível.',
+        'Use imagens JPEG legíveis entre 200 e 2200 píxeis por lado, até 2 MB cada.',
+        'Não foi possível confirmar o envio. Atualize a página antes de tentar novamente.']
+      stage+=' HTTP '+response.status()+' '+(reasons.includes(error)?error:'')
+    }
     check(response.ok() && response.headers()['cache-control']?.includes('no-store'))
     return response.json()
   }
@@ -261,10 +268,13 @@ async function run(mode) {
     const instance=await serve(dir,anonKey,{cronSecret:randomBytes(32).toString('hex'),serviceKey})
     server=instance.server
     check(new URL(instance.origin).hostname==='127.0.0.1')
+    // NextURL canonicalizes loopback literals to localhost. Use this same
+    // browser origin for cookies and requests. Leave the API origin check intact.
+    const origin=instance.origin.replace('://127.0.0.1:', '://localhost:')
     const env=Object.fromEntries(['PATH','SystemRoot','TEMP','TMP','HOME','USERPROFILE','LOCALAPPDATA',
       'APPDATA','DISPLAY','WAYLAND_DISPLAY','XDG_RUNTIME_DIR'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]))
     browser=await chromium.launch({headless:mode==='check',env,executablePath:process.env.SUECA_CHROMIUM || undefined,
-      args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+      args:['--disable-background-networking','--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
     browser.once('disconnected',finish)
     server.once('exit',finish)
     check(!cancelled)
@@ -278,14 +288,14 @@ async function run(mode) {
     for(const [index,account] of accounts.entries()) {
       check(!cancelled)
       stage='isolated-context-'+(index+1)
-      pages.push(await openContext(browser,instance.origin,anonKey,account,mode==='manual'))
+      pages.push(await openContext(browser,origin,anonKey,account,mode==='manual'))
     }
     if(mode!=='manual') {
       const [{verified}]=await sql`SELECT count(DISTINCT user_id)::int verified FROM auth.mfa_factors
         WHERE user_id=ANY(${accounts.map(a=>a.id)}::uuid[]) AND factor_type='totp' AND status='verified'`
       check(verified===6)
     }
-    if(mode==='check') document=await documentCheck({sql,anonKey,origin:instance.origin,pages,accounts})
+    if(mode==='check') document=await documentCheck({sql,anonKey,origin,pages,accounts})
     else {
       stage='assisted-session'
       console.log('Quatro jogadores e dois revisores fictícios. Use apenas anexos de teste. Ctrl+C para terminar.')
@@ -310,7 +320,7 @@ async function run(mode) {
 }
 
 if(require.main===module) run(process.argv[2]).then(report=>console.log(JSON.stringify(report))).catch(error=>{
-  const line=error.stack?.match(/gli-evaluation\.cjs:(\d+)/)?.[1]??'?'
+  const line=[...(error.stack||'').matchAll(/gli-evaluation\.cjs:(\d+)/g)].find(m=>Number(m[1])>20)?.[1]??'?'
   console.error('Avaliação interrompida em '+stage+' (linha '+line+'). Verifique a revogação e encerre a instância descartável.')
   process.exitCode=1
 })
